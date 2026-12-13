@@ -383,7 +383,12 @@ impl ScanContext<'_> {
         dirs.sort_by(|a, b| a.name.cmp(&b.name));
         dirs.retain(|dir| {
             let link = fs_safe::is_link(&dir.path);
-            if link {
+            if link
+                && !matches!(
+                    dir.name.as_str(),
+                    "orca-cli" | "orca-computer-use" | "orchestration"
+                )
+            {
                 self.warn(&dir.path, "링크 폴더라 건너뛴다");
             }
             !link
