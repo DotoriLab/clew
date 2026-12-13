@@ -1,0 +1,84 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 520" width="680" height="520">
+  <title>clew · 공용 실타래와 세 에이전트</title>
+  <defs>
+    <radialGradient id="light" cx=".35" cy=".23" r=".8">
+      <stop stop-color="#fff1b4"/>
+      <stop offset=".55" stop-color="#e8b54a"/>
+      <stop offset="1" stop-color="#a66a23"/>
+    </radialGradient>
+    <clipPath id="edge"><circle r="103"/></clipPath>
+    <path id="fiber" d="M-140 -19 Q0 -108 140 -19"/>
+    <g id="bundle" fill="none" stroke-linecap="round">
+      <use href="#fiber" y="-54"/><use href="#fiber" y="-45"/>
+      <use href="#fiber" y="-36"/><use href="#fiber" y="-27"/>
+      <use href="#fiber" y="-18"/><use href="#fiber" y="-9"/>
+      <use href="#fiber"/><use href="#fiber" y="9"/>
+      <use href="#fiber" y="18"/><use href="#fiber" y="27"/>
+    </g>
+    <g id="yarn">
+      <circle r="103" fill="#172e4d"/>
+      <g clip-path="url(#edge)" stroke="url(#light)" stroke-width="6.7" fill="none">
+        <use href="#bundle" transform="rotate(-25) translate(0 35)"/>
+        <use href="#bundle" transform="rotate(155) translate(0 35)"/>
+        <use href="#bundle" transform="rotate(83)"/>
+        <use href="#bundle" transform="rotate(-122)"/>
+        <use href="#bundle" transform="rotate(165) translate(0 -21)"/>
+        <use href="#bundle" transform="rotate(-48) translate(0 -31)"/>
+      </g>
+      <circle r="103" stroke="#f4c866" fill="none" stroke-width="2"/>
+    </g>
+    <g id="moon" stroke="currentColor" stroke-width="1.7" fill="none">
+      <circle r="28" fill="#12305c"/>
+      <ellipse rx="12" ry="28"/><ellipse rx="22" ry="28"/>
+      <ellipse rx="28" ry="12"/><ellipse rx="28" ry="22"/>
+      <path d="M-28 0H28 M0 -28V28"/>
+    </g>
+    <path id="star" d="M0 -9Q1 -1 8 0Q1 1 0 9Q-1 1 -8 0Q-1 -1 0 -9" fill="#ffe4a7"/>
+    <path id="cross" d="M-7 0H7M0 -7V7" stroke="#9ebad8"/>
+    <g id="ticks" stroke="#a7c5df">
+      <path d="M0 -228v16 M0 228v-16"/>
+      <path d="M0 -225v5 M0 225v-5" transform="rotate(5)"/>
+      <path d="M0 -225v5 M0 225v-5" transform="rotate(10)"/>
+      <path d="M0 -225v9 M0 225v-9" transform="rotate(15)"/>
+      <path d="M0 -225v5 M0 225v-5" transform="rotate(20)"/>
+      <path d="M0 -225v5 M0 225v-5" transform="rotate(25)"/>
+    </g>
+  </defs>
+  <g transform="translate(340 260)">
+    <g opacity=".65">
+      <use href="#ticks"/><use href="#ticks" transform="rotate(30)"/>
+      <use href="#ticks" transform="rotate(60)"/><use href="#ticks" transform="rotate(90)"/>
+      <use href="#ticks" transform="rotate(120)"/><use href="#ticks" transform="rotate(150)"/>
+    </g>
+    <g fill="none" stroke="#91b5db">
+      <circle r="219" opacity=".5"/><circle r="156" stroke-dasharray="2 5"/>
+      <path d="M0 -247V247M-323 0H323" opacity=".5" stroke-dasharray="5 7"/>
+      <ellipse rx="322" ry="132" transform="rotate(-19)"/>
+      <ellipse rx="279" ry="144" transform="rotate(27)"/>
+      <ellipse rx="212" ry="109" transform="rotate(-68)" stroke-dasharray="6 5"/>
+    </g>
+    <g fill="#ffe4a7">
+      <circle cx="-270" cy="-102" r="2"/><circle cx="-242" cy="201" r="1.7"/>
+      <circle cx="179" cy="-171" r="2"/><circle cx="76" cy="172" r="2"/>
+      <circle cx="278" cy="32" r="2"/><circle cx="-26" cy="-163" r="1.8"/>
+      <circle cx="-152" cy="-140" r="2"/><circle cx="-114" cy="161" r="3"/>
+    </g>
+    <use href="#cross" x="-312" y="-227"/><use href="#cross" x="312" y="-227"/>
+    <use href="#cross" x="-312" y="227"/><use href="#cross" x="312" y="227"/>
+    <use href="#star" x="-227" y="52"/><use href="#star" x="133" y="-121"/>
+    <use href="#star" x="39" y="190"/><use href="#star" x="-87" y="-211"/>
+    <use href="#star" x="284" y="-74"/>
+    <path d="M-68 71C-125 155 -28 190 21 135S-6 82 -18 123S60 198 178 145S353 35 299 -46" fill="none" stroke="#e8b54a" stroke-width="3.5" stroke-linecap="round"/>
+    <use href="#yarn"/>
+    <path d="M-148 24C-170 106 66 54 141 -31Q163 -57 126 -64" fill="none" stroke="#12305c" stroke-width="9"/>
+    <path d="M-148 24C-170 106 66 54 141 -31Q163 -57 126 -64" fill="none" stroke="#ffdc88" stroke-width="2.5"/>
+    <use href="#moon" transform="translate(-207 -151) rotate(26)" color="#ffae8a"/>
+    <use href="#moon" transform="translate(238 -155) rotate(-32) scale(.85)" color="#96dcff"/>
+    <use href="#moon" transform="translate(154 155) rotate(38) scale(1.16)" color="#dfc6ff"/>
+    <g font-family="Georgia,serif" font-size="24" fill="#fff5dd" text-anchor="middle" stroke="#12305c" stroke-width="8" paint-order="stroke">
+      <text x="-207" y="-199">Claude Code</text>
+      <text x="238" y="-199">Codex</text>
+      <text x="184" y="221">Antigravity</text>
+    </g>
+  </g>
+</svg>

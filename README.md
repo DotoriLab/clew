@@ -1,314 +1,146 @@
-English | [한국어](README.ko.md) | [Website](https://dotorilab.github.io/clew/) | [Download clew.exe (v1.2.0)](https://github.com/DotoriLab/clew/releases/latest/download/clew.exe)
-
 <p align="center">
-  <img src="assets/clew-mascot.jpg" alt="clew (실타래)" width="148" />
+  <a href="https://dotorilab.github.io/clew/"><img src="assets/clew-emblem.svg" width="96" alt="clew"></a>
 </p>
 
-<h1 align="center">clew (실타래) v1.2</h1>
+<h1 align="center">clew · 실타래</h1>
+
+<p align="center">Manage instructions and hooks for Claude Code, Codex and Antigravity in one place, and switch skills as your work changes.</p>
 
 <p align="center">
-  An evolving harness that manages instruction files and hooks for Claude Code, Codex, and Antigravity from one place,<br/>
-  and keeps only the rules a human approved in local git.
-</p>
-
-<p align="center">
-  <a href="https://github.com/DotoriLab/clew/actions/workflows/ci.yml"><img src="https://github.com/DotoriLab/clew/actions/workflows/ci.yml/badge.svg" alt="CI" /></a>
-  <a href="https://github.com/DotoriLab/clew/actions/workflows/pages.yml"><img src="https://github.com/DotoriLab/clew/actions/workflows/pages.yml/badge.svg" alt="Pages" /></a>
-  <a href="https://github.com/DotoriLab/clew/releases/latest"><img src="https://img.shields.io/github/v/release/DotoriLab/clew?color=e8b54a" alt="Release" /></a>
+  <a href="https://dotorilab.github.io/clew/"><img src="https://img.shields.io/badge/DotoriLab-clew-12305c?labelColor=e8b54a" alt="Official website"></a>
+  <a href="https://github.com/DotoriLab/clew/releases/tag/v1.3.3"><img src="https://img.shields.io/badge/release-v1.3.3-e8b54a?labelColor=12305c" alt="v1.3.3"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-12305c" alt="MIT"></a>
 </p>
 
 <p align="center">
-  <a href="https://dotorilab.github.io/clew/"><b>Official Site (Cyanotype Atlas)</b></a> ·
-  <a href="https://github.com/DotoriLab/clew/releases/latest/download/clew.exe"><b>Download clew.exe (Windows)</b></a> ·
-  <a href="#quick-start"><b>Quick start</b></a>
+  <strong><a href="https://dotorilab.github.io/clew/">Official website</a></strong> ·
+  <a href="README.md">English</a> · <a href="README.ko.md">한국어</a> ·
+  <a href="https://github.com/DotoriLab/clew/releases/download/v1.3.3/clew.exe">clew.exe for Windows</a>
 </p>
 
-| Supported OS | Supported agents | Runtime dependencies | License |
-|:---:|:---:|:---:|:---:|
-| Windows · macOS · Linux | Claude Code · Codex · Antigravity | 0 (Python 3.11+ stdlib · single Rust GUI binary) | [MIT](LICENSE) |
+## At a glance
 
-## 3D Yarn Orrery GUI (`clew.exe`)
+Keep common rules in one local profile. `clew sync` updates only the block between `<!-- BEGIN CLEW -->` and `<!-- END CLEW -->` in each instruction file. Keep personal notes outside that block.
 
-`clew-ui` lays out scattered hooks, MCP servers, skills, and plugins across a 3D yarn planetary system. It ships as a single Rust + WebView2 + pure WebGL2 binary (~1.8 MB) and masks tokens and secrets as `***` before anything reaches the screen.
+| Agent | Global instructions | Default hooks |
+| --- | --- | --- |
+| Claude Code | `~/.claude/CLAUDE.md` | `UserPromptSubmit` · `Stop` |
+| Codex | `~/.codex/AGENTS.md` | `UserPromptSubmit` · `Stop` |
+| Antigravity | `~/.gemini/config/GEMINI.md` | `PreInvocation` · `Stop` |
 
-<p align="center">
-  <img src="assets/clew-ui-hero.png" alt="clew-ui 3D yarn planetary system overview showing central golden yarn star orbited by Claude, Codex, Antigravity, Shared planets and outer nebulae" width="100%" />
-</p>
+Inspect hooks, skills, MCP servers and modes in `clew.exe` v1.3.3 for Windows using the flat control panel and Loom view.
 
-| Planet 285% focus (click `Claude`) | Five-layer core panel (click the star) |
-|:---:|:---:|
-| <img src="assets/clew-ui-focus.png" alt="Claude planet 285% zoom view" width="100%" /> | <img src="assets/clew-ui-core.png" alt="L0 to L4 five-layer architecture panel" width="100%" /> |
+| Dark theme (v1.3.3) | Light theme (v1.3.3) |
+| --- | --- |
+| ![clew v1.3.3 dark mode](assets/clew-ui-v133-dark.png) | ![clew v1.3.3 light mode](assets/clew-ui-v133-light.png) |
 
-- **Star**: the shared core (rules, security contract, sync engine). Click it to open the L0–L4 architecture panel.
-- **Planets, moons, nebulae**: Claude, Codex, Antigravity, and Shared planets orbit with hook, MCP, skill, and plugin moons. External MCP servers and plugins live in outer nebulae.
-- **Download**: grab [`clew.exe` from the latest release](https://github.com/DotoriLab/clew/releases/latest/download/clew.exe), or run `.\install.cmd --with-gui` on Windows to install the CLI and drop `clew.exe` onto your Desktop.
+Explore the Loom view in the [gallery](https://dotorilab.github.io/clew/#p1).
 
-## Architecture at a glance
+## Features
 
-<p align="center">
-  <img src="assets/clew-architecture.svg" alt="clew architecture connecting the shared core to 3 agents and feature modules" width="100%" />
-</p>
-
-### Five-layer module structure
-
-| Tier | Scope | Details |
-|:---:|---|---|
-| **L0** | Core rules & security contract | Safety and collaboration rules plus the `***` secret-masking invariant |
-| **L1** | CLI, sync & feature engine | Non-invasive sync for `CLAUDE.md` / `AGENTS.md` / `GEMINI.md` and 12 optional features |
-| **L2** | Five hook & guard modules | Blocks risky commands, secret-file reads, and `sleep` polling loops |
-| **L3** | Agent systems & skill packs | Per-agent 19+ skill packs, MCP servers, plugins, and Obsidian vault lookup |
-| **L4** | Native GUI (`clew.exe`) | WebGL2 yarn orrery visualization and live list toggling |
-
-### Core features
-
-| Feature | Key command | Why it helps |
-|---|---|---|
-| 3D Orrery GUI | `.\install.cmd --with-gui` · `clew.exe` | Inspect and toggle hooks, MCP servers, skills, and plugins across all 3 agents |
-| Rule evolution | `/evolve` → `clew approve` · `clew rollback` | Only rules your agent proposed and you approved land in local git. Undo any time |
-| Non-invasive sync | `clew sync` | Writes only between `<!-- BEGIN CLEW -->` and `<!-- END CLEW -->`. Your own text stays untouched |
-| Fast shell MCP (`clew-sh`) | `run` · `run_batch` · `session` | Runs `rg`, `fd`, `jq`, `outline`, and `fetch` in-process, avoiding Windows orphan-pipe hangs |
-| Multi-agent role table | `clew init --main-agent <claude\|antigravity\|codex>` | Assigns 5 roles automatically around your main agent |
-| Token visibility | `clew cost --detail` | Shows fixed per-turn token cost down to instruction files and skill descriptions |
-| Token & verify gate hooks | `clew init --with token-gate-claude,verify-gate` | Blocks `sleep` polling loops up front and syntax-checks edited `.py` files (`py_compile`) |
-| Skill packs & GitHub packs | `clew packs install <name\|owner/repo>` | Installs bundled packs and any GitHub skill pinned to a 40-character SHA |
-| Second brain | `clew vault search <query>` | Read-only SQLite FTS5 search over your Obsidian vault (`harvest` ↔ `recall`) |
-| MCP hub & project rules | `clew mcp print` · `clew project add` | Checks MCP configs for secrets before printing or delegating, and keeps project rules outside the team repo |
+| Task | Command | What happens |
+| --- | --- | --- |
+| Skill modes | `clew mode core +design` | Enable core and design skills from the shared pool. |
+| On-demand skills | `clew mode core` | Point agents to skills in inactive domains when they need them. |
+| Rule review | `clew pending` · `clew rules audit` | Inspect pending proposals and check where approved rules took effect. |
+| Agent roles | `clew init --main-agent codex` | Set Codex as the lead and generate an Orca table for five roles. |
+| Token estimates | `clew cost --detail` | Estimate the token cost of instructions and skill descriptions. |
+| Fast shell | `clew-sh` · `run_batch` | Run independent commands in parallel on Windows. |
+| Project rules | `clew project list` | See project rules stored outside the team repository. |
+| Test evidence | `clew proof check` | Compare current source hashes with the last recorded passing run. |
+| Profile transfer | `clew profile export` | Export a profile snapshot without private paths or secrets. |
 
 ## Quick start
 
+Start with Python 3.11 or later, Git, uv and at least one supported agent on Windows, macOS or Linux. The CLI uses only the Python standard library at runtime.
+
 ```sh
-# uv (recommended, cross-platform)
-uv tool install git+https://github.com/DotoriLab/clew
-clew init
-
-# or pipx
-pipx install git+https://github.com/DotoriLab/clew
+uv tool install git+https://github.com/DotoriLab/clew@v1.3.3
 clew init
 ```
 
-On Windows, clone and install both the CLI and Desktop `clew.exe`:
+For pipx, replace the first line with `pipx install git+https://github.com/DotoriLab/clew@v1.3.3`.
 
-```cmd
-git clone https://github.com/DotoriLab/clew clew
-cd clew
-.\install.cmd --with-gui
-```
+1. Review the changes proposed by `clew init` before approving them. Local signal collection requires separate consent.
+2. Open a new terminal and run `clew doctor`. Codex requires hook trust approval. Its hooks remain unverified in a live environment.
+3. Run `clew status` to check your setup and `clew packs` to browse available skills.
 
-In a new terminal, check health and fixed per-turn token cost (default CLI output is in Korean; set `CLEW_LANG=en` for English):
+### Download a binary
 
-```powershell
-> clew doctor
-> clew cost
-> clew pending
-```
+[Windows](https://github.com/DotoriLab/clew/releases/download/v1.3.3/clew.exe) · [macOS ARM64](https://github.com/DotoriLab/clew/releases/download/v1.3.3/clew-macos-arm64) · [Linux x64](https://github.com/DotoriLab/clew/releases/download/v1.3.3/clew-linux-x64)
 
-Each problem or warning in `clew doctor` prints the command that fixes it.
+Find the SHA-256 checksum for each file on the [v1.3.3 release page](https://github.com/DotoriLab/clew/releases/tag/v1.3.3).
 
-## Features in detail
+### Install from a checkout
 
-### 1. Non-invasive instruction file sync and rule evolution
-
-<p align="center">
-  <img src="assets/clew-workflow.svg" alt="clew evolution loop: local signals → /evolve proposal → human approval → local git commit → sync · rollback · cost" width="100%" />
-</p>
-
-1. Type `/evolve` in your agent. Proposals go into `~/.clew/pending/`.
-2. List them with `clew pending` and preview one with `clew pending --show <ID>`.
-3. Pick one:
-
-| Command | What it does |
-|---|---|
-| `clew approve <ID>` | Apply and commit |
-| `clew edit <ID>` | Edit the text, then approve |
-| `clew reject <ID>` | Delete |
-| `clew later <ID> --days 3` | Snooze the notice (1 to 30 days) |
-| `clew rollback` | Undo the latest approval |
-
-- `approve`, `edit`, `reject`, and `rollback` require human confirmation (`y` in a terminal, or the confirmation window). Piped input is refused.
-- Approved rules are committed to your local git profile (`~/.clew/profile`).
-- `clew sync` rewrites only the managed block in `CLAUDE.md`, `AGENTS.md`, and `GEMINI.md`.
-- Also: `clew status` (one-line summary) and `clew report --weeks 4` (weekly approvals and tokens).
-
-### 2. Main agent and multi-agent role table
-
-```powershell
-clew init --main-agent claude
-clew init --main-agent antigravity --role "화면 검증=Codex"
-```
-
-- `--main-agent <claude|antigravity|codex>` implies `--orca` and previews a 5-role assignment table (`orca.roles`) centered on your main agent.
-- Override specific roles with repeatable `--role "<role>=<value>"`. Role names are stored in Korean.
-
-Table for `--main-agent claude` with all 3 agents installed:
-
-| Role (stored name) | Assigned to |
-|---|---|
-| Lead (`총괄`) | Claude |
-| Design and research (`설계 · 조사`) | Claude → Antigravity |
-| Implementation (`구현`) | Claude → Codex |
-| Review and integration check (`리뷰 · 통합 검증`) | Antigravity or Codex (not the implementer) |
-| Screen check (`화면 검증`) | Antigravity |
-
-### 3. Token visibility and control gates
-
-```powershell
-clew cost            # bytes and approximate tokens per agent
-clew cost --detail   # per-item skill and agent descriptions
-```
-
-Toggle optional features with `--with` / `--without`, e.g. `clew init --with reply-guard,agents`:
-
-| Name | What it does | Default |
-|---|---|---|
-| `codex-rules` | Adds 4 confirm-only rules to Codex ([limits, Korean](docs/core/Codex_규칙_한계.md)) | on |
-| `reply-guard` | Makes Claude rewrite a mostly-English final reply in Korean | off |
-| `compact-handoff` | After a Claude compact, feeds it `HANDOFF.compact.md` or `HANDOFF.md` | off |
-| `token-gate-claude` / `codex` / `antigravity` | Blocks `sleep` polling loops and disallowed worker model calls (`antigravity` unverified) | off |
-| `session-length-claude` / `codex` | Suggests `/compact` or a new session once transcript size exceeds 1.5 MB | off |
-| `verify-gate` | On Claude `Stop`, syntax-checks edited `.py` files (`py_compile`, first 20) | off |
-| `project-rules` | Injects the current project's `clew project` rules at Claude `SessionStart` | off |
-| `clew-sh` | Registers the in-process POSIX shell MCP (`run` · `run_batch` · `session`) to avoid Windows orphan-pipe hangs | off |
-| `agents` | Installs subagent definition files | off |
-
-### 4. Skill packs and arbitrary GitHub packs
-
-```powershell
-clew packs
-clew packs install <name>
-clew packs install <owner/repo> [--path <subpath>]
-clew packs remove <name>
-```
-
-| Group | Packs | What they do |
-|---|---|---|
-| Verify & STEM | `assay` · `stem` · `anvil` · `ship` · `wire` | Paper source & retraction checks (H1–H7), SI dimension/unit verification, failing-test-first TDD, pre-push gate, STM32 breadboard checks |
-| Design & Visual | `blueprint` · `spec` · `clash` · `anatomy` · `folio` · `stageshow` | Architecture contracts, pre-code specs, 3-draft design competition, isometric SVG/WebGL/3D figures, academic PDF typesetting, product UI demos |
-| Multi-agent Ops | `maestro` · `handoff` · `refresh` | Multi-agent lead coordination, evidence-backed `HANDOFF.md`, roadmap refresh and parallel resume |
-| Vault & Prose | `recall` · `harvest` · `graphify` · `comb` · `tone` | 3-tier Obsidian vault lookup & harvest, knowledge graphs, instruction-file lint, Korean prose polish |
-| External (pinned SHA) | `humanizer` · `improve` · `nothing-design` | De-AI English prose, codebase audit plans, Nothing-style UI |
-
-- Arbitrary GitHub repos (`<owner/repo>`) resolve the 40-character commit SHA first and require human confirmation (`--yes` is not allowed).
-- User-modified pack folders are moved intact to `~/.clew/backup/packs/` on reinstall or removal.
-
-Optional plugins installed by hand (docs in Korean): [agent-guard](packs/agent-guard/README.md), [agent-band](packs/agent-band/README.md), [clew-band](packs/claude-plugins/clew-band/README.md).
-
-### 5. Two-way second brain loop
-
-| Direction | Tool | What it does |
-|---|---|---|
-| Write (session → vault) | `harvest` pack | Turns session findings into Obsidian notes |
-| Read (vault → session) | `recall` pack | Read-only 3-layer vault wiki lookup |
-| Full-text search | `clew vault search <query> [--limit N] [--no-sync]` | Incremental SQLite FTS5 `trigram` search over `wiki`, `project`, and `archive` |
-| Reindex | `clew vault reindex` | Rebuilds the derived index without touching vault files |
-| Semantic search | `tobi/qmd` MCP | Setup recipe in [MCP catalog guide (Korean)](docs/core/mcp_카탈로그_안내.md) |
-
-### 6. MCP hub and per-project isolated rules
-
-```powershell
-clew mcp print .mcp.json --agent codex
-clew mcp apply .mcp.json --agent claude --dry-run
-clew mcp remove .mcp.json --agent claude
-clew project add test-first "Read the related tests before editing"
-clew project list
-```
-
-- `clew mcp print` / `apply` / `remove` block plaintext tokens, private keys, and secret assignments, and delegate changes to the official `claude` / `codex` CLI after human approval.
-- `clew project` keeps per-project rules in a user-local folder (`projects/<proj-hash-12>/rules/`), leaving the team Git repo clean.
-
-### 7. Cross-platform and English CLI
-
-| Item | Details |
-|---|---|
-| OS | Windows (`install.cmd`) · macOS · Linux (`sh install.sh`), or `uv` / `pipx` |
-| Signal location | Windows `%LOCALAPPDATA%\clew\signals`, macOS `~/Library/Application Support/clew/signals`, Linux `~/.local/share/clew/signals` |
-| CLI language | Korean by default; set `CLEW_LANG=en` or `"language": "en"` in `profile.json` for English output |
-
-## Install
-
-### Requirements
-
-- Windows, macOS, or Linux (primarily developed and tested on Windows 11)
-- 64-bit Python 3.11 or newer
-- git
-- At least one of Claude Code, Codex, or Antigravity (`~/.claude`, `~/.codex`, `~/.gemini/config`)
-
-### Option 1: One-line install (`uv` or `pipx`, recommended)
-
-Use the commands in [Quick start](#quick-start). No cloned folder to keep around.
-
-### Option 2: Clone and install
+Hooks run code from the checkout. Choose a directory you will keep in place.
 
 ```sh
 git clone https://github.com/DotoriLab/clew clew
 cd clew
-
-# Windows (CLI only)
-.\install.cmd
-
-# Windows (CLI + download clew.exe to Desktop)
-.\install.cmd --with-gui
-
-# macOS / Linux
-sh install.sh
 ```
 
-- Lists every planned file change and writes only after you answer `y`.
-- Creates `~/.clew`, registers hooks and the `evolve` skill, and adds `~/.clew/bin` to your user PATH.
-- Asks for signal collection consent at the end; without consent, nothing is collected.
-- With the clone install, do not move or delete the cloned folder because hooks and `clew` execute from it.
-- Refuses paths containing `` % $ " ` ! `` or curly double quotes.
+| Environment | Run from the repository root |
+| --- | --- |
+| Windows PowerShell · CLI | `.\install.cmd` |
+| Windows PowerShell · CLI + GUI (WebView2) | `.\install.cmd --with-gui` |
+| macOS · Linux | `sh install.sh` |
 
-### Installing through an agent
+For an agent-assisted install in PowerShell, preview the changes with `cmd /c ".\install.cmd < NUL"`. The installer cancels when it receives no input. Install with the same options after the user approves the changes.
 
-Run these commands in **PowerShell** (Git Bash rewrites `/c` and `.\install.cmd`):
+## Modes and on-demand skills
 
-1. Clone into a permanent folder (not a temp folder).
-2. Run `cmd /c ".\install.cmd < NUL"` to print planned changes and exit with code 1 without modifying files.
-3. Show the list to the user and get confirmation.
-4. Run `.\install.cmd --yes` (with the same extra options such as `--with-gui`, `--orca`, `--with`).
-5. Open a new terminal and run `clew doctor`.
+For example, install the `tone` pack for Korean prose and activate it when working on documents.
 
-## Hooks and collected data
-
-Installation registers 2 hooks per agent (turn start and turn end). Signals are stored locally **only if you consent**, retained for 60 days, and never leave your machine. Conversation text, paths, and session IDs are never stored.
-
-| To | Run |
-|---|---|
-| Pause / resume collection | `clew privacy pause` / `clew privacy resume` |
-| Consent / refuse | `clew privacy consent` / `clew privacy consent --no` |
-| See what is stored | `clew privacy show` |
-| Delete collected data | `clew privacy wipe` |
-| Turn optional hooks off | `clew init --without reply-guard,compact-handoff` |
-| Remove all hooks | `clew uninstall` |
-
-## Update and uninstall
-
-```powershell
-clew update       # clone install: previews incoming commits, fast-forwards and syncs on approval
-clew uninstall
+```sh
+clew packs install tone
+clew mode collect
+clew mode core +docs
+clew mode
 ```
 
-- For `uv` / `pipx` updates, run `uv tool upgrade clew` (or `pipx upgrade clew`), then `clew sync` (or `clew init`).
-- For `uv` / `pipx` installs, run `clew uninstall` first to clean up agent hooks and managed blocks before running `uv tool uninstall clew` or `pipx uninstall clew`.
-- Your profile (`~/.clew/profile`), collected data, and backups (`~/.clew/backup/`) remain; run `clew privacy wipe` first if you want collected data removed.
+1. `collect` copies installed clew packs into `~/.clew/skills/`. To include eligible account-synced skills, use `clew mode collect --include-synced`.
+2. `core +docs` activates core and document skills present in the pool. Switching modes updates managed skills and instructions for each agent. Install missing packs separately.
+3. Run `clew mode -docs` to turn off document mode. Agents can still read the pooled skills at `~/.clew/skills/<name>/SKILL.md` on demand. If the path is inaccessible, use `clew mode +docs`.
 
-## Migrating from wisp
+Built-in modes include `core`, `design`, `docs`, `review`, `research`, `security`, `backend`, `mobile`, `infra`, `hw`. Run `clew mode all` to enable the whole pool and omit the on-demand guide.
 
-1. Run `wisp uninstall` before updating (or `git checkout 5727566^`, run `wisp uninstall`, then `git checkout main`).
-2. Copy `~/.wisp` to `~/.clew` (excluding `bin\`, `runtime.json`, `wisp.lock`).
-3. Copy `%LOCALAPPDATA%\wisp` to `%LOCALAPPDATA%\clew`.
-4. Install `clew`, then run `clew init`, `clew doctor`, and `clew privacy resume`.
+[Preview mode combinations](https://dotorilab.github.io/clew/#features) · [Skills by mode](clew/core/modes.json) · [Pack catalog](packs/manifest.json)
 
-## Known limitations
+## Review and sync rules
 
-- Cross-platform support for macOS and Linux is included, though primary live verification was done on Windows 11.
-- The `clew.exe` GUI binary targets Windows WebView2 only.
-- Codex hooks are unverified; Codex requires trusting hooks via `/hooks` before running them.
-- Only Claude receives the turn-start proposal notice; other agents use `clew pending` or `clew status`.
-- Proposals are generated only when you run `/evolve`.
-- Optional hooks, agent definitions, optional plugins, and pack skills in Codex / Antigravity have not been verified in live agent sessions.
-- In the optional plugins, `secret-guard` blocks `Grep` only when `path` points to a secret file.
+1. Run `/evolve` in your agent. To generate proposals from the last 14 days of local signals, run `clew evolve --auto`.
+2. Choose a proposal from `clew pending`. Review and accept it with `clew approve <ID>` or decline it with `clew reject <ID>`.
+3. Approved rules are committed to local Git in `~/.clew/profile` and synced. To undo the last change, review the preview from `clew rollback`.
 
-## License
+Install external skills with `clew packs install <owner/repo>`. For repositories outside the catalog, review the source, commit and skill text in person. Check for updates with `clew packs check`.
 
-[MIT](LICENSE). Third-party code and text inside a pack follow the `LICENSE` / `NOTICE` in that pack's folder. External packs follow their own repository's license.
+## Windows fast shell and MCP
+
+`clew-sh` provides `run` for a single command, `run_batch` for batches and `session` for a persistent shell. Supported POSIX commands run inside the server process.
+
+1. Follow the [MCP guide](docs/core/mcp_카탈로그_안내.md) in Korean to build the server. Set its executable path in a local copy of the [sample catalog](docs/core/clew-sh.mcp.json).
+2. Preview with `clew mcp print clew-sh.local.mcp.json`, then register with `clew mcp apply clew-sh.local.mcp.json --agent codex`. Use `--agent claude` for Claude Code.
+3. For a source install, run `clew init --with clew-sh` to add usage rules to agent instructions. Server registration is a separate step.
+
+## Local data and removal
+
+With consent, clew retains local turn signals for 60 days. They contain timestamps, agent names, event types, a salted project hash and agent-specific status fields. Signals exclude conversation text, paths and session IDs.
+
+| Task | Command |
+| --- | --- |
+| Inspect consent and stored data | `clew privacy show` |
+| Pause or resume collection | `clew privacy pause` · `clew privacy resume` |
+| Grant or decline consent | `clew privacy consent` · `clew privacy consent --no` |
+| Erase collected data | `clew privacy wipe` |
+
+- **Updates** · For a checkout, preview and approve changes with `clew update`. For a pinned tool install, reinstall with the new tag and run `clew sync`.
+- **Removal** · To erase signals, run `clew privacy wipe` first. Run `clew uninstall` to remove hooks and managed blocks before using `uv tool uninstall clew` or `pipx uninstall clew`, as applicable. Profiles and backups remain.
+
+## Documentation and license
+
+[Website](https://dotorilab.github.io/clew/) · [Documentation](docs/) · [Releases](https://github.com/DotoriLab/clew/releases)
+
+[MIT](LICENSE). Third-party packs and bundled materials retain their original licenses and notices.
+
+**[DotoriLab](https://github.com/DotoriLab)** · [Beot](https://dotorilab.github.io/Beot/) · [clew](https://dotorilab.github.io/clew/) · [Sky_Farm](https://dotorilab.github.io/Sky_Farm/) · [JetDeck](https://dotorilab.github.io/JetDeck/) · [Kinema](https://dotorilab.github.io/Kinema/)
