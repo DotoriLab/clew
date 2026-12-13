@@ -8,14 +8,14 @@
 
 <p align="center">
   <a href="https://dotorilab.github.io/clew/"><img src="https://img.shields.io/badge/DotoriLab-clew-12305c?labelColor=e8b54a" alt="공식 사이트"></a>
-  <a href="https://github.com/DotoriLab/clew/releases/tag/v1.3.3"><img src="https://img.shields.io/badge/release-v1.3.3-e8b54a?labelColor=12305c" alt="v1.3.3"></a>
+  <a href="https://dotorilab.github.io/clew/"><img src="https://img.shields.io/badge/release-v1.3.3-e8b54a?labelColor=12305c" alt="v1.3.3"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-12305c" alt="MIT"></a>
 </p>
 
 <p align="center">
   <strong><a href="https://dotorilab.github.io/clew/">공식 사이트</a></strong> ·
   <a href="README.md">English</a> · <a href="README.ko.md">한국어</a> ·
-  <a href="https://github.com/DotoriLab/clew/releases/download/v1.3.3/clew.exe">Windows용 clew.exe</a>
+  <a href="https://dotorilab.github.io/clew/#install">Windows용 clew.exe</a>
 </p>
 
 ## 한눈에 보기

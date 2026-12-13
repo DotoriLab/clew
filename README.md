@@ -8,14 +8,14 @@
 
 <p align="center">
   <a href="https://dotorilab.github.io/clew/"><img src="https://img.shields.io/badge/DotoriLab-clew-12305c?labelColor=e8b54a" alt="Official website"></a>
-  <a href="https://github.com/DotoriLab/clew/releases/tag/v1.3.3"><img src="https://img.shields.io/badge/release-v1.3.3-e8b54a?labelColor=12305c" alt="v1.3.3"></a>
+  <a href="https://dotorilab.github.io/clew/"><img src="https://img.shields.io/badge/release-v1.3.3-e8b54a?labelColor=12305c" alt="v1.3.3"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-12305c" alt="MIT"></a>
 </p>
 
 <p align="center">
   <strong><a href="https://dotorilab.github.io/clew/">Official website</a></strong> ·
   <a href="README.md">English</a> · <a href="README.ko.md">한국어</a> ·
-  <a href="https://github.com/DotoriLab/clew/releases/download/v1.3.3/clew.exe">clew.exe for Windows</a>
+  <a href="https://dotorilab.github.io/clew/#install">clew.exe for Windows</a>
 </p>
 
 ## At a glance
