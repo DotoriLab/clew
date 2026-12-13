@@ -1,33 +1,49 @@
 """외부 스킬 팩: 매니페스트 검사, commit SHA 고정 설치, 통째 백업 규칙으로 안전한 교체 · 제거."""
 
 import contextlib
-import errno
-import hashlib
 import json
 import os
 import re
 import shutil
-import stat
 import tempfile
-from datetime import datetime, timezone
 from pathlib import Path
 from typing import NamedTuple
 
-from clew.core import adapters, guard, lock, paths, profile_repo
+from clew.core import adapters, guard, lock, pack_store, paths, profile_repo
 from clew.core.atomic import dedupe_paths, is_link
+from clew.core.pack_store import MARK, MAX_BYTES, MAX_FILES, PackError
 from clew.core.paths import AGENTS
 
-MARK = ".clew-pack.json"
-MAX_FILES = 500
-MAX_BYTES = 5 * 1024 * 1024
 GIT_TIMEOUT = 120
 _NAME = re.compile(r"[a-z0-9][a-z0-9-]{0,39}")
 _SHA = re.compile(r"[0-9a-f]{40}")
 _GITHUB_SPEC = re.compile(r"[A-Za-z0-9._-]+/[A-Za-z0-9._-]+")
 
+# 기존 호출처 · 시험 호환용 별칭 (정본은 clew/core/pack_store.py).
+_is_pack = pack_store.is_pack
+_read_mark = pack_store.read_mark
+_remove_tree = pack_store.remove_tree
+_remove_pristine_tree = pack_store.remove_pristine_tree
+_sha256 = pack_store.sha256
+_mark_files = pack_store.mark_files
+_is_pristine = pack_store.is_pristine
+_rename_into = pack_store.rename_into
+_backup_folder = pack_store.backup_folder
+_recover_interrupted = pack_store.recover_interrupted
 
-class PackError(ValueError):
-    """매니페스트 · 출처가 규칙에 맞지 않거나 내려받지 못했다."""
+
+def _dispose_pack_folder(folder: Path, label: str, warnings: list[str]) -> None:
+    pack_store.dispose_pack_folder(folder, label, warnings, backup_fn=_backup_folder)
+
+
+def _source_files(repo: Path, origin: Path) -> tuple[Path, list[Path]]:
+    return pack_store.source_files(repo, origin, max_files=MAX_FILES, max_bytes=MAX_BYTES)
+
+
+def _replace_folder(
+    pack: dict, source: Path, files: list[Path], new_hashes: dict[str, str], target: Path, warnings: list[str]
+) -> None:
+    pack_store.replace_folder(pack, source, files, new_hashes, target, warnings, backup_fn=_backup_folder)
 
 
 class InstallResult(NamedTuple):
@@ -198,172 +214,18 @@ def _skill_roots() -> list[Path]:
     return dedupe_paths([adapters.skill_target(a).parent for a in AGENTS])
 
 
-def _is_pack(folder: Path) -> bool:
-    # 링크 폴더는 clew가 만들지 않는다. 지우면 가리키는 쪽이 지워진다.
-    return not is_link(folder) and (folder / MARK).is_file() and not is_link(folder / MARK)
-
-
-def _read_mark(folder: Path) -> dict:
-    try:
-        data = json.loads((folder / MARK).read_text(encoding="utf-8-sig"))
-    except (OSError, ValueError, RecursionError):
-        return {}
-    return data if isinstance(data, dict) else {}
-
-
 def state(pack: dict, folder: Path) -> str:
     """"설치됨" | "없음" | "다른 커밋" | "비-clew 폴더"."""
     if not os.path.lexists(folder):
         return "없음"
-    if not _is_pack(folder):
+    if not pack_store.is_pack(folder):
         return "비-clew 폴더"
-    mark = _read_mark(folder)
+    mark = pack_store.read_mark(folder)
     same = mark.get("name") == pack["name"] and mark.get("commit") == pack.get("commit")
     return "설치됨" if same else "다른 커밋"
 
 
-# --- 설치 · 백업 · 정리 -----------------------------------------------------------
-
-
-def _writable_and_retry(function, path, _) -> None:
-    mode = stat.S_IRUSR | stat.S_IWUSR | (stat.S_IXUSR if os.path.isdir(path) else 0)
-    os.chmod(path, mode)  # git 객체는 읽기 전용이라 Windows에서 지워지지 않는다. POSIX에서는 읽기 권한을 유지한다.
-    function(path)
-
-
-def _remove_tree(folder: Path) -> None:
-    shutil.rmtree(folder, onerror=_writable_and_retry)
-
-
-def _unlink_writable(path: Path) -> None:
-    try:
-        os.unlink(path)
-    except OSError:
-        os.chmod(path, stat.S_IRUSR | stat.S_IWUSR)
-        os.unlink(path)
-
-
-def _remove_pristine_tree(folder: Path) -> None:
-    """표식(`.clew-pack.json`)을 마지막에 지운다. 중간에 실패해도 재실행이 잔여 폴더를 찾을 수 있다."""
-    mark = folder / MARK
-    for entry in sorted(folder.iterdir()):
-        if entry == mark:
-            continue
-        if entry.is_dir() and not is_link(entry):
-            _remove_tree(entry)
-        else:
-            _unlink_writable(entry)
-    if os.path.lexists(mark):
-        _unlink_writable(mark)
-    folder.rmdir()
-
-
-def _sha256(path: Path) -> str:
-    return hashlib.sha256(path.read_bytes()).hexdigest()
-
-
-def _mark_files(mark: dict) -> dict[str, str] | None:
-    files = mark.get("files")
-    if isinstance(files, dict) and all(isinstance(k, str) and isinstance(v, str) for k, v in files.items()):
-        return files
-    return None
-
-
-def _is_pristine(folder: Path) -> bool:
-    """폴더가 설치한 그대로(유효한 표식 해시와 실제 파일 목록이 대소문자 포함 일치, 링크 · 정션 없음)인가."""
-    if not _is_pack(folder):
-        return False
-    mark = _read_mark(folder)
-    if type(mark.get("v")) is not int or mark["v"] != 1 or not isinstance(mark.get("name"), str):
-        return False
-    recorded = _mark_files(mark)
-    if recorded is None:
-        return False
-    recorded_dirs: set[str] = set()
-    for key in recorded:
-        parent = Path(key).parent
-        while parent != Path("."):
-            recorded_dirs.add(parent.as_posix())
-            parent = parent.parent
-    scanned: dict[str, Path] = {}
-    for current, names, found in os.walk(folder):
-        for name in names:
-            sub = Path(current, name)
-            if is_link(sub):
-                return False  # 하위 정션 · 링크가 있으면 절대 지우지 않는다.
-            rel_dir = sub.relative_to(folder)
-            if "__pycache__" in rel_dir.parts:
-                continue
-            if rel_dir.as_posix() not in recorded_dirs:
-                return False  # 기록에 없는 하위 폴더(빈 폴더 포함)도 사용자 변경으로 본다.
-        for name in found:
-            path = Path(current, name)
-            if is_link(path):
-                return False
-            rel = path.relative_to(folder)
-            if rel == Path(MARK) or "__pycache__" in rel.parts:
-                continue
-            scanned[rel.as_posix()] = path
-    if set(scanned) != set(recorded):
-        return False
-    for key, path in scanned.items():
-        if _sha256(path) != recorded[key]:
-            return False
-    return True
-
-
-def _rename_into(folder: Path, root: Path, label: str) -> Path:
-    """폴더를 `root` 아래 겹치지 않는 이름으로 `os.rename`한다."""
-    root.mkdir(parents=True, exist_ok=True)
-    stamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
-    base = f"{label}-{stamp}"
-    dest = root / base
-    seq = 1
-    while os.path.lexists(dest):
-        dest = root / f"{base}-{seq}"
-        seq += 1
-    os.rename(folder, dest)
-    return dest
-
-
-def _backup_folder(folder: Path, label: str) -> Path:
-    """폴더를 통째 `~/.clew/backup/packs/`로 `os.rename`한다. 복사 후 삭제하지 않는다.
-
-    다른 볼륨이라 옮길 수 없으면(스킬 루트가 다른 드라이브로 가는 정션) 같은 볼륨인 실제 스킬 루트의 부모 아래
-    `clew-pack-backup/`으로 옮긴다. 에이전트가 스킬로 읽는 폴더 밖이다."""
-    try:
-        return _rename_into(folder, paths.pack_backup_dir(), label)
-    except OSError as error:
-        if error.errno != errno.EXDEV:  # Windows 오류 17(ERROR_NOT_SAME_DEVICE)도 EXDEV로 온다
-            raise
-    return _rename_into(folder, Path(os.path.realpath(folder)).parent.parent / "clew-pack-backup", label)
-
-
-def _dispose_pack_folder(folder: Path, label: str, warnings: list[str]) -> None:
-    """설치한 그대로이면 삭제하고, 아니면 `~/.clew/backup/packs/`로 통째 이동한다."""
-    if _is_pristine(folder):
-        staging = _rename_into(folder, folder.parent, f".{folder.name}.clew-rm")
-        _remove_pristine_tree(staging)
-        return
-    dest = _backup_folder(folder, label)
-    warnings.append(f"{folder}: 사용자가 추가 · 수정했거나 판정할 수 없는 파일이 있어 백업으로 옮겼다: {dest}")
-
-
-def _recover_interrupted(target: Path, warnings: list[str]) -> None:
-    """다운로드 전에 직전 교체 중단 잔여물(`.clew-old`, `.clew-new`)을 복구 · 정리한다."""
-    old = target.with_name(target.name + ".clew-old")
-    new = target.with_name(target.name + ".clew-new")
-    if os.path.lexists(old):
-        if is_link(old):
-            raise PackError(f"링크인 잔여 폴더가 있다: {old}")
-        if not os.path.lexists(target):
-            os.rename(old, target)
-        else:
-            _dispose_pack_folder(old, f"{target.name}-old", warnings)
-    if os.path.lexists(new):
-        if is_link(new):
-            raise PackError(f"링크인 잔여 폴더가 있다: {new}")
-        _dispose_pack_folder(new, f"{target.name}-new", warnings)
+# --- 원격 다운로드 · 스테이징 -------------------------------------------------------
 
 
 def _download(pack: dict, temp: Path) -> Path:
@@ -390,82 +252,6 @@ def _download(pack: dict, temp: Path) -> Path:
     if head != pack["commit"]:
         raise PackError(f"{pack['name']}: 받은 커밋 {head}이 매니페스트의 {pack['commit']}와 다르다")
     return repo
-
-
-def _source_files(repo: Path, origin: Path) -> tuple[Path, list[Path]]:
-    """(원본 폴더, 복사할 파일의 상대 경로). `.git`과 링크는 뺀다."""
-    folder = origin.resolve()
-    if not folder.is_relative_to(repo.resolve()) or not folder.is_dir():
-        raise PackError(f"원본 폴더가 없거나 저장소 밖이다: {origin.name}")
-    if not (folder / "SKILL.md").is_file() or is_link(folder / "SKILL.md"):
-        raise PackError("원본 폴더에 SKILL.md가 없다")
-    files: list[Path] = []
-    size = 0
-    for current, names, found in os.walk(folder):
-        # os.walk는 정션을 따라간다. 여기서 뺀다.
-        names[:] = [n for n in names if n.lower() != ".git" and n != "__pycache__" and not is_link(Path(current, n))]
-        for name in found:
-            path = Path(current, name)
-            if name.lower() == ".git" or is_link(path):
-                continue
-            files.append(path.relative_to(folder))
-            size += path.stat().st_size
-            if len(files) > MAX_FILES or size > MAX_BYTES:
-                raise PackError(f"팩이 너무 크다 (파일 {MAX_FILES}개 · 5MB까지)")
-    return folder, files
-
-
-def _replace_folder(
-    pack: dict, source: Path, files: list[Path], new_hashes: dict[str, str], target: Path, warnings: list[str]
-) -> None:
-    """새 폴더를 옆에 만들고 이름 바꾸기로 교체한다. 기존 폴더가 그대로가 아니면 통째 백업으로 옮긴다."""
-    new = target.with_name(target.name + ".clew-new")
-    old = target.with_name(target.name + ".clew-old")
-    mark = {"v": 1, "name": pack["name"], "source": pack["source"], "commit": pack.get("commit"),
-            "license": pack["license"], "files": new_hashes}
-    if pack.get("bundle"):
-        mark["bundle"] = pack["bundle"]
-        if pack.get("bundle_path"):
-            mark["bundle_path"] = pack["bundle_path"]
-    elif pack.get("path"):
-        mark["path"] = pack["path"]
-    try:
-        new.mkdir(parents=True)
-        (new / MARK).write_text(json.dumps(mark, ensure_ascii=False) + "\n", encoding="utf-8")
-        for relative in files:
-            if relative == Path(MARK):
-                continue
-            (new / relative).parent.mkdir(parents=True, exist_ok=True)
-            shutil.copyfile(source / relative, new / relative)
-
-        if not os.path.lexists(target):
-            os.rename(new, target)
-            return
-
-        if _is_pristine(target):
-            os.rename(target, old)
-            try:
-                os.rename(new, target)
-            except OSError:
-                os.rename(old, target)
-                raise
-            try:
-                _remove_tree(old)
-            except OSError as error:
-                warnings.append(f"{old}: 옛 폴더를 지우지 못했다: {error}")
-            return
-
-        # 설치한 그대로가 아니다: 통째 백업으로 이동 실패 시 target을 건드리지 않고 그대로 실패한다.
-        dest = _backup_folder(target, target.name)
-        try:
-            os.rename(new, target)
-        except OSError:
-            os.rename(dest, target)
-            raise
-        warnings.append(f"{target}: 사용자가 추가 · 수정했거나 판정할 수 없는 파일이 있어 백업으로 옮겼다: {dest}")
-    finally:
-        if new.exists():
-            shutil.rmtree(new, ignore_errors=True)
 
 
 class Staged(NamedTuple):
