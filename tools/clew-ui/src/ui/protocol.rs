@@ -20,6 +20,8 @@ pub fn asset(path: &str) -> Option<(&'static str, &'static [u8])> {
         "/panel.js" => (JS, include_bytes!("assets/panel.js")),
         "/app.js" => (JS, include_bytes!("assets/app.js")),
         "/mascot.jpg" => ("image/jpeg", include_bytes!("assets/mascot-icon.jpg")),
+        "/atelier-desk.jpg" => ("image/jpeg", include_bytes!("assets/atelier-desk.jpg")),
+        "/atelier-sprites.png" => ("image/png", include_bytes!("assets/atelier-sprites.png")),
         _ => return None,
     })
 }

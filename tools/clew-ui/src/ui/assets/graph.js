@@ -43,20 +43,22 @@ const ClewGraph = (() => {
     Privacy: { rgb: [0.36, 0.90, 0.72], accent: [0.92, 0.99, 0.95], style: "shield-pearl", baseR: 9.0 },
   };
 
-  // 외부 독립 2대 성운 — 상단 좌·우 빈 하늘에 대칭 배치해 하단 행성계(Antigravity · Codex)와 겹침 0% 달성
+  // 외부 독립 2대 성운 — 펠트 매트 안쪽 상단 좌·우에 정밀 정렬 (원목 책상으로 삐져나감 방지)
   const EXTERNAL_NEBULAE = {
     Plugin: {
-      ax: 0.84, ay: 0.21, name: "외부 플러그인 성운", rot: -0.35,
+      ax: 0.77, ay: 0.27, name: "외부 플러그인", rot: -0.35,
       nebula: [0.92, 0.22, 0.46], outer: [0.26, 0.70, 0.94], star: [1.0, 0.86, 0.74],
     },
     McpServer: {
-      ax: 0.15, ay: 0.22, name: "외부 MCP 성운", rot: 0.32,
+      ax: 0.23, ay: 0.27, name: "외부 MCP", rot: 0.32,
       nebula: [0.16, 0.74, 0.92], outer: [0.58, 0.38, 0.96], star: [0.76, 0.92, 1.0],
     },
   };
 
   const GOLD = [229 / 255, 166 / 255, 87 / 255];
-  const WOOL = [1, 233 / 255, 194 / 255];
+  const BRASS = [212 / 255, 178 / 255, 108 / 255];
+  const TERRACOTTA = [216 / 255, 124 / 255, 92 / 255];
+  const WOOL = [1, 238 / 255, 206 / 255];
   const ROSE = [185 / 255, 107 / 255, 69 / 255];
   const SAGE = [0.78, 0.88, 0.59];
   const OFF = [0.58, 0.54, 0.52];
@@ -64,6 +66,23 @@ const ClewGraph = (() => {
   const ICE = [0.72, 0.88, 1.0];
   const LAVENDER = [0.78, 0.69, 1.0];
   const HONEY = GOLD.map((v, i) => 0.65 * v + 0.35 * WOOL[i]);
+  const YARN_TILE = {
+    "terracotta-saturn": 3.1, // Claude: 꽈배기 케이블 니트
+    "silver-geodesic": 3.2,   // Codex: 코바늘 짧은뜨기
+    "aurora-gyro": 3.3,       // Antigravity: 몽글몽글 팝콘 뜨개
+    "sage-weave": 3.4,        // Shared: 대바늘 메리야스 스웨터
+  };
+  const SPRITE_IDX = {
+    "terracotta-saturn": 1, // Claude: 코랄 꽈배기 케이블 니트
+    "silver-geodesic": 2,   // Codex: 하늘 코바늘 짧은뜨기
+    "aurora-gyro": 3,       // Antigravity: 라벤더 팝콘 뜨개
+    "sage-weave": 4,        // Shared: 민트 대바늘 스웨터
+  };
+  const spriteImg = new Image();
+  let spritesReady = false;
+  spriteImg.onload = () => { spritesReady = true; };
+  spriteImg.src = "atelier-sprites.png";
+  let spriteQueue = [];
 
   let canvas = null;
   let ctx = null;
@@ -207,7 +226,11 @@ const ClewGraph = (() => {
   }
 
   function isConstellationCandidate(item) {
-    // 실제 사용 기준: 외부에서 독립 설치한 사용자 추가 플러그인 · MCP만 수호 성운의 별로 배치 (훅·스킬은 각 행성 위성 유지)
+    // 외부 오픈소스 플러그인 · 외부 오픈소스 팩(스킬) · 외부 MCP를 상단 2대 성운의 별로 배치한다.
+    // 직접 만든 전체 공유 로컬 팩(external === false)은 공유 행성(Shared) 위성으로 유지한다.
+    if (item.external) {
+      return item.category === "Plugin" || item.category === "McpServer" || item.category === "Skill";
+    }
     if (item.origin !== "UserAdded") return false;
     return item.category === "Plugin" || item.category === "McpServer";
   }
@@ -281,6 +304,9 @@ const ClewGraph = (() => {
       const pTheta = prevTheta.has(pId) ? prevTheta.get(pId) : (INIT_ANGLES[agent] ?? (ai / Math.max(1, agents.length)) * TAU);
 
       const costEntry = tokenCosts.find((c) => c.agent === agent);
+      const tokK = costEntry && costEntry.total_tokens > 0
+        ? `${(costEntry.total_tokens / 1000).toFixed(1)}k tok`
+        : "";
       const costLine = costEntry && costEntry.total_tokens > 0
         ? ` · 약 ${costEntry.total_tokens.toLocaleString()} tok/턴`
         : "";
@@ -293,7 +319,7 @@ const ClewGraph = (() => {
         kind: "planet",
         agent,
         cfg,
-        label: AGENTS[agent] || agent,
+        label: tokK ? `${AGENTS[agent] || agent} · ${tokK}` : (AGENTS[agent] || agent),
         sub: `행성 · 켜짐 ${onCount} / ${list.length}${costLine}`,
         desc: isFocusedPlanet
           ? `${cfg.desc}.${costDetail} 다시 클릭하면 ${AGENTS[agent] || agent} 목록으로 이동합니다.`
@@ -495,8 +521,7 @@ const ClewGraph = (() => {
       const enabledCount = visibleItems.filter((i) => i.enabled).length;
       const totalTok = tokenCosts.reduce((acc, c) => acc + (c.total_tokens || 0), 0);
       const tokPart = totalTok > 0 ? ` · 약 ${totalTok.toLocaleString()} tok/턴` : "";
-      const pendPart = pendingCount > 0 ? ` · 대기 제안 ${pendingCount}` : "";
-      legendEl.textContent = `행성계 ${activePlanets.length} · 표시 ${shownItems} / 전체 ${visibleItems.length} · 켜짐 ${enabledCount}${tokPart}${pendPart}`;
+      legendEl.textContent = `행성계 ${activePlanets.length} · 표시 ${shownItems} / 전체 ${visibleItems.length} · 켜짐 ${enabledCount}${tokPart}`;
     }
     if (emptyEl) {
       const noNodes = topoNodes.length <= 1;
@@ -530,7 +555,7 @@ const ClewGraph = (() => {
   // 3D 털실 구체 (pattern: "yarn" | "banded" | "geodesic" | "aurora")
   function windBall(cx, cy, r, tint, power, spin, opts = {}) {
     const { core = false, small = false, loose = false, pattern = "yarn", altRgb = HONEY } = opts;
-    const bands = core ? 12 : loose ? 4 : small ? 5 : pattern === "geodesic" ? 8 : 7;
+    const bands = core ? 14 : loose ? 4 : small ? 5 : pattern === "geodesic" ? 8 : 7;
     const plies = core ? 6 : loose ? 1 : small ? 2 : 3;
     const steps = core && gpu ? 84 : small ? 14 : r > 40 ? 56 : 32;
     const m = camera;
@@ -548,9 +573,10 @@ const ClewGraph = (() => {
         angle = (i / bands) * 0.45 - 0.22;
         tilt = 0.25 + (i / bands) * 0.25;
       } else if (pattern === "geodesic") {
-        // Codex 정밀 격자: 경도·위도 직교 감김
-        angle = i < bands / 2 ? (i / (bands / 2)) * Math.PI : Math.PI * 0.5;
-        tilt = i < bands / 2 ? 0.12 : 1.48;
+        // Codex 정밀 격자: 앞 4개 경도 · 뒤 4개 대각 교차로 구면 전체를 빈틈없이 감쌈
+        const half = bands / 2;
+        angle = i < half ? (i / half) * Math.PI : ((i - half) / half) * Math.PI + 0.39;
+        tilt = i < half ? 1.18 : 0.42;
       } else {
         angle = i * 2.4;
         tilt = 0.46 + ((i * 1.73) % 1) * 1.04;
@@ -588,7 +614,7 @@ const ClewGraph = (() => {
           const sy = cy + r * dy;
           if (k && depth > -0.025) {
             const light = Math.max(.14, .24 + .69 * depth - .23 * dx - .32 * dy);
-            const width = (core ? 0.044 : loose ? 0.11 : small ? 0.19 : 0.135) * r * (0.72 + 0.32 * depth);
+            const width = (core ? 0.062 : loose ? 0.12 : small ? 0.21 : 0.165) * r * (0.72 + 0.32 * depth);
             if (gpu) {
               distance = strand(px, py, sx, sy, rgb, power * light, Math.max(0.55, width), distance);
             } else {
@@ -633,120 +659,112 @@ const ClewGraph = (() => {
     }
   }
 
-  // 행성 4종 특색 외관
-  function drawPlanet(n, lit, r, power) {
-    const { sx: x, sy: y, cfg } = n;
-    const spin = time * 0.16 + n.theta0;
-    const tilt = spin * 0.35 + yaw;
-    const rgb = n.enabled ? cfg.rgb : OFF;
-    const ringRgb = n.enabled ? cfg.ringRgb : OFF;
+  function drawAtelierBlueprint(w, h, cx, cy, A, B, R) {
+    // clew 정체성(경량화 · 토큰 절약 · 계층화 · 모듈화) 황동 제도 도면 각인
+    ctx.save();
+    const matL = Math.round(w * 0.175);
+    const matR = Math.round(w * 0.825);
+    const matT = Math.round(h * 0.21);
+    const matB = Math.round(h * 0.80);
 
-    if (gpu) spot(x, y, r * (lit ? 2.6 : 2.1), lit ? SAGE : rgb, power * (lit ? 0.56 : 0.36));
-
-    if (cfg.style === "terracotta-saturn") {
-      // Claude: 이중 크림 토성 고리 + 테라코타·호박 줄무늬 가스 행성
-      drawRingArc(x, y, r * 1.95, r * 0.58, ringRgb, power * 0.9, 0.34 + yaw * 0.2, false, Math.max(0.9, r * 0.08), true);
-      drawRingArc(x, y, r * 1.56, r * 0.45, rgb, power * 0.8, 0.34 + yaw * 0.2, false, Math.max(0.8, r * 0.065));
-      windBall(x, y, r, rgb, power, spin, { pattern: "banded", altRgb: ringRgb, loose: !n.enabled });
-      if (gpu) gpu.emit(x, y, x, y, ringRgb, power * 0.85, r, 1);
-      drawRingArc(x, y, r * 1.56, r * 0.45, rgb, power * 0.85, 0.34 + yaw * 0.2, true, Math.max(0.8, r * 0.065));
-      drawRingArc(x, y, r * 1.95, r * 0.58, ringRgb, power * 0.95, 0.34 + yaw * 0.2, true, Math.max(0.9, r * 0.08), true);
-    } else if (cfg.style === "silver-geodesic") {
-      // Codex: 은빛·스틸블루 정밀 지오데식 격자 행성 + 기하학 링 + 4방위 비콘 점 (백색 클리핑 방지)
-      const alt = n.enabled ? (cfg.altRgb || ringRgb) : OFF;
-      drawRingArc(x, y, r * 1.74, r * 0.56, ringRgb, power * 0.85, -0.45 + yaw * 0.3, false, Math.max(0.9, r * 0.06));
-      windBall(x, y, r, rgb, power * 0.92, spin, { pattern: "geodesic", altRgb: alt, loose: !n.enabled });
-      if (gpu) gpu.emit(x, y, x, y, ringRgb, power * 0.55, r, 1);
-      drawRingArc(x, y, r * 1.74, r * 0.56, ringRgb, power * 0.95, -0.45 + yaw * 0.3, true, Math.max(0.9, r * 0.06));
-      if (gpu) {
-        for (let i = 0; i < 4; i++) {
-          const a = i * (Math.PI * 0.5) + time * 0.4;
-          const [dx, dy] = rotate2D(r * 1.74 * Math.cos(a), r * 0.56 * Math.sin(a), -0.45 + yaw * 0.3);
-          spot(x + dx, y + dy, 3.0, ICE, power * 0.95);
-        }
-      }
-    } else if (cfg.style === "aurora-gyro") {
-      // Antigravity: 라벤더 오로라 반중력 행성 + 시안·크림금 수직 교차 이중 자이로 실고리
-      const goldRing = n.enabled ? WOOL : OFF;
-      drawRingArc(x, y, r * 1.68, r * 0.44, ringRgb, power * 0.85, tilt, false, Math.max(0.85, r * 0.07), true);
-      drawRingArc(x, y, r * 1.68, r * 0.44, goldRing, power * 0.85, tilt + 1.32, false, Math.max(0.85, r * 0.07));
-      windBall(x, y, r, rgb, power, spin, { pattern: "yarn", altRgb: ringRgb, loose: !n.enabled });
-      if (gpu) gpu.emit(x, y, x, y, ringRgb, power * 0.88, r, 1);
-      drawRingArc(x, y, r * 1.68, r * 0.44, ringRgb, power * 0.95, tilt, true, Math.max(0.85, r * 0.07), true);
-      drawRingArc(x, y, r * 1.68, r * 0.44, goldRing, power * 0.95, tilt + 1.32, true, Math.max(0.85, r * 0.07));
-    } else {
-      // Shared: 세이지·올리브 직조 구름 행성 + 이중 교차 리본 링
-      drawRingArc(x, y, r * 1.72, r * 0.58, ringRgb, power * 0.88, 0.22, false, Math.max(0.95, r * 0.085), true);
-      drawRingArc(x, y, r * 1.48, r * 0.46, rgb, power * 0.78, -0.22, false, Math.max(0.85, r * 0.07));
-      windBall(x, y, r, rgb, power, spin, { pattern: "yarn", altRgb: ringRgb, loose: !n.enabled });
-      if (gpu) gpu.emit(x, y, x, y, ringRgb, power * 0.82, r, 1);
-      drawRingArc(x, y, r * 1.48, r * 0.46, rgb, power * 0.85, -0.22, true, Math.max(0.85, r * 0.07));
-      drawRingArc(x, y, r * 1.72, r * 0.58, ringRgb, power * 0.98, 0.22, true, Math.max(0.95, r * 0.085), true);
+    // 1) 매트 네 귀 정밀 황동 제도 코너 브래킷
+    ctx.strokeStyle = "rgba(218, 188, 126, 0.34)";
+    ctx.lineWidth = 1;
+    const arm = 14;
+    for (const [bx, by, dx, dy] of [
+      [matL, matT, 1, 1], [matR, matT, -1, 1],
+      [matL, matB, 1, -1], [matR, matB, -1, -1],
+    ]) {
+      ctx.beginPath();
+      ctx.moveTo(bx + dx * arm, by);
+      ctx.lineTo(bx, by);
+      ctx.lineTo(bx, by + dy * arm);
+      ctx.stroke();
     }
+
+    // 2) 계층화·경량화 마이크로 각인 (매트 좌하단·우하단 안쪽)
+    ctx.font = "600 10.5px ui-monospace, Consolas, monospace";
+    ctx.fillStyle = "rgba(222, 198, 146, 0.56)";
+    ctx.textBaseline = "middle";
+    ctx.textAlign = "left";
+    ctx.fillText("L0 RULES  →  L1 SYNC  →  L2 HOOKS  →  L3 AGENTS", matL + 10, matB - 10);
+    ctx.textAlign = "right";
+    ctx.fillText("ZERO-DEPS · LIGHTWEIGHT HARNESS", matR - 10, matB - 10);
+
+    // 3) 동심 계층 궤도 미세 표기 (L0 CORE / L1-L2 / L3)
+    if (zoom > 0.72 && !focusedPlanetId) {
+      ctx.font = "600 9.5px ui-monospace, Consolas, monospace";
+      ctx.fillStyle = "rgba(228, 204, 152, 0.48)";
+      ctx.textAlign = "center";
+      ctx.fillText("L0 · CORE", cx, cy + R * 1.62);
+      ctx.fillText("L1–L2 · SYNC & HOOKS", cx, cy + B * 0.62);
+      ctx.fillText("L3 · AGENT ORBITS", cx, cy + B * 0.96);
+    }
+    ctx.restore();
   }
 
-  // 위성 6종 특색 외관
+  function drawSprites() {
+    if (!spritesReady || !spriteQueue.length) return;
+    ctx.save();
+    for (const s of spriteQueue) {
+      const size = s.r * 2.12;
+      ctx.save();
+      ctx.globalAlpha = s.alpha;
+      ctx.translate(s.x, s.y);
+      if (s.wobble) ctx.rotate(s.wobble);
+      // 매트 위 자연스러운 스튜디오 접지 그림자 + 호버 시 따뜻한 황금 림
+      if (s.lit) {
+        ctx.shadowColor = "rgba(255, 224, 152, 0.72)";
+        ctx.shadowBlur = Math.max(12, s.r * 0.40);
+      } else {
+        ctx.shadowColor = "rgba(6, 10, 22, 0.62)";
+        ctx.shadowBlur = Math.max(12, s.r * 0.36);
+        ctx.shadowOffsetY = Math.max(5, s.r * 0.18);
+      }
+      ctx.drawImage(spriteImg, s.idx * 160, 0, 160, 160, -size * 0.5, -size * 0.5, size, size);
+      ctx.restore();
+    }
+    ctx.restore();
+  }
+
+  // 행성 4종: 포토리얼 100% 털실 뜨개질 4종 스프라이트 + 얇은 황동 위성 링
+  function drawPlanet(n, lit, r, power) {
+    const { sx: x, sy: y, cfg } = n;
+    const rgb = n.enabled ? cfg.rgb : OFF;
+    const ringRgb = n.enabled ? BRASS : OFF;
+    const sIdx = SPRITE_IDX[cfg.style] || 4;
+    const pr = r * 1.32;
+
+    if (gpu) {
+      gpu.emit(x, y + pr * 0.78, x, y + pr * 0.78, [0, 0, 0], 0.50 * Math.min(1, power), pr * 1.08, 3.6);
+      drawRingArc(x, y, pr * 1.46, pr * 0.44, ringRgb, power * 0.55, 0.14, false, Math.max(0.8, pr * 0.035));
+      drawRingArc(x, y, pr * 1.46, pr * 0.44, ringRgb, power * 0.72, 0.14, true, Math.max(0.8, pr * 0.035));
+      if (spritesReady) {
+        spriteQueue.push({
+          idx: sIdx, x, y, r: pr,
+          alpha: n.enabled ? Math.min(1, power * 0.96 + 0.12) : 0.48,
+          wobble: Math.sin(time * 0.55 + n.theta0) * 0.032,
+          lit,
+        });
+      } else {
+        gpu.emit(x, y, x, y, rgb, power, pr, 3);
+      }
+      return;
+    }
+    windBall(x, y, r, rgb, power, time * 0.16 + n.theta0, { pattern: "yarn", altRgb: ringRgb, loose: !n.enabled });
+  }
+
+  // 위성: 경량 파스텔 양모 구슬 + 매트 그림자
   function drawMoon(n, lit, r, power) {
     const { sx: x, sy: y, mCfg } = n;
     const rgb = n.enabled ? mCfg.rgb : OFF;
-    const acc = n.enabled ? mCfg.accent : OFF;
-    const spin = time * 0.24 + n.theta0;
-
-    if (gpu) spot(x, y, r * (lit ? 2.4 : 1.8), lit ? SAGE : rgb, power * (lit ? 0.5 : 0.3));
-
-    if (mCfg.style === "beacon-crystal") {
-      // MCP: 송신 비콘 결정 + 절제된 전파 파동 링 2겹 (모행성 위계 보호)
-      windBall(x, y, r * 0.92, rgb, power, spin, { small: true, altRgb: acc, loose: !n.enabled });
-      if (gpu) {
-        const pulse1 = (time * 0.55 + n.theta0) % 1;
-        const pulse2 = (pulse1 + 0.5) % 1;
-        drawRingArc(x, y, r * (1.05 + pulse1 * 0.48), r * (1.05 + pulse1 * 0.48), acc, power * (1 - pulse1) * 0.42, 0, true, 0.85);
-        drawRingArc(x, y, r * (1.05 + pulse2 * 0.48), r * (1.05 + pulse2 * 0.48), rgb, power * (1 - pulse2) * 0.36, 0, true, 0.75);
-        spot(x, y, r * 0.48, WOOL, power * 0.72);
-      }
-    } else if (mCfg.style === "hex-dock") {
-      // Plugin: 육각 도킹 크리스탈 프레임 + 꼭짓점 도킹 핀
-      windBall(x, y, r * 0.82, rgb, power, spin, { small: true, altRgb: acc, loose: !n.enabled });
-      if (gpu) {
-        let px = 0;
-        let py = 0;
-        let dist = 0;
-        for (let i = 0; i <= 6; i++) {
-          const a = (i / 6) * TAU + time * 0.18;
-          const nx = x + Math.cos(a) * r * 1.38;
-          const ny = y + Math.sin(a) * r * 1.38;
-          if (i) {
-            dist = strand(px, py, nx, ny, acc, power * 0.92, 1.3, dist);
-            spot(nx, ny, 1.8, WOOL, power * 0.85);
-          }
-          px = nx;
-          py = ny;
-        }
-      }
-    } else if (mCfg.style === "bobbin-spool") {
-      // Skill: 다층 실타래 실패(보빈) — 위·아래 플랜지 링 + 중앙 감긴 황금 털실
-      drawRingArc(x, y - r * 0.55, r * 1.15, r * 0.34, acc, power * 0.85, 0.15, true, 1.0);
-      windBall(x, y, r * 0.92, rgb, power, spin, { pattern: "banded", small: true, altRgb: acc, loose: !n.enabled });
-      drawRingArc(x, y + r * 0.55, r * 1.15, r * 0.34, acc, power * 0.85, 0.15, true, 1.0);
-    } else if (mCfg.style === "hook-knot") {
-      // Hook: 갈고리 매듭 + 양쪽 갈고리 아크
-      windBall(x, y, r * 0.9, rgb, power, spin, { small: true, altRgb: acc, loose: !n.enabled });
-      drawRingArc(x, y, r * 1.45, r * 0.48, acc, power * 0.9, 0.65, true, 1.1, true);
-      drawRingArc(x, y, r * 1.45, r * 0.48, rgb, power * 0.85, -0.65, false, 1.0);
-    } else if (mCfg.style === "shield-pearl") {
-      // Privacy: 진주빛 코어 + 맑은 청록 보호막(실드) 링
-      windBall(x, y, r * 0.85, acc, power, spin, { small: true, altRgb: rgb, loose: !n.enabled });
-      if (gpu) {
-        gpu.emit(x, y, x, y, rgb, power * 0.95, r * 1.32, 1);
-        drawRingArc(x, y, r * 1.35, r * 1.35, rgb, power * 0.75, 0, true, 0.95);
-      }
-    } else {
-      // ClewExtra: 황금 스위치 릴레이 이중 동심 링
-      drawRingArc(x, y, r * 1.45, r * 0.52, acc, power * 0.9, -0.25, false, 1.0, true);
-      windBall(x, y, r * 0.92, rgb, power, spin, { small: true, altRgb: acc, loose: !n.enabled });
-      drawRingArc(x, y, r * 1.45, r * 0.52, acc, power * 0.95, -0.25, true, 1.0, true);
+    if (gpu) {
+      gpu.emit(x, y + r * 0.82, x, y + r * 0.82, [0, 0, 0], 0.36 * Math.min(1, power), r * 0.95, 3.6);
+      gpu.emit(x, y, x, y, rgb, power, r, 3);
+      if (lit) gpu.emit(x, y, x, y, WOOL, 0.42, r, 1);
+      return;
     }
-    if (gpu) gpu.emit(x, y, x, y, rgb, power * (lit ? 0.75 : 0.54), r, 1);
+    windBall(x, y, r * 0.92, rgb, power, time * 0.24 + n.theta0, { small: true, loose: !n.enabled });
   }
 
   // 수호 성운 안의 개별 별 (외부 MCP · 플러그인 1개 = 다이아몬드 별빛 1개)
@@ -800,29 +818,12 @@ const ClewGraph = (() => {
       gx /= members.length;
       gy /= members.length;
 
-      // 1) 외부 독립 대형 천체 사진풍 성운 (2겹 도메인 워핑 FBM + 암흑 먼지 기둥 + 보색 반사 성운)
-      const nebRad = (112 + Math.min(36, members.length * 6)) * (grpFocus ? 1.12 : 1.0);
+      // 1) 아틀리에 매트 위 은은한 황동 성좌 링 (우주 성운 얼룩 제거)
+      const nebRad = (74 + Math.min(26, members.length * 5)) * (grpFocus ? 1.1 : 1.0);
       grp.screenCenter = { x: gx, y: gy, r: nebRad, count: members.length, dim };
       if (gpu) {
-        const seedLen = 18 + (hashNum(grp.catKey) % 40);
-        const rot = grp.rot || 0;
-        const nebGain = (anyOn ? (grpFocus ? 0.82 : 0.62) : 0.28) * dim;
-        gpu.emit(gx, gy, gx + Math.cos(rot) * seedLen, gy + Math.sin(rot) * seedLen, grp.nebulaRgb, nebGain, nebRad, 2.5);
-        const [ox, oy] = rotate2D(nebRad * 0.24, -nebRad * 0.15, rot);
-        gpu.emit(
-          gx + ox, gy + oy,
-          gx + ox + Math.cos(rot + 1.15) * (seedLen * 0.72),
-          gy + oy + Math.sin(rot + 1.15) * (seedLen * 0.72),
-          grp.outerRgb, nebGain * 0.44, nebRad * 0.78, 2.5,
-        );
-        // 성운 속 보석 성진 가루 16개
-        for (let d = 0; d < 16; d++) {
-          const a = d * 2.39996 + rot;
-          const dist = 16 + ((d * 13.7) % (nebRad * 0.68));
-          const [dx, dy] = rotate2D(Math.cos(a) * dist * 1.28, Math.sin(a) * dist * 0.82, rot);
-          const dt = 0.55 + 0.45 * Math.sin(time * 2.0 + d * 1.9);
-          spot(gx + dx, gy + dy, 1.1 + (d % 2) * 0.45, d % 2 === 0 ? WOOL : grp.outerRgb, 0.48 * dt * dim);
-        }
+        drawRingArc(gx, gy, nebRad * 0.92, nebRad * 0.62, BRASS, (anyOn ? 0.36 : 0.18) * dim, 0, false, 0.85);
+        drawRingArc(gx, gy, nebRad * 0.92, nebRad * 0.62, BRASS, (anyOn ? 0.42 : 0.22) * dim, 0, true, 0.85);
       }
 
       // 2) 성운 안의 개별 외부 항목(별)들을 잇는 천구 성도 스타일 별자리 선
@@ -943,51 +944,34 @@ const ClewGraph = (() => {
 
   function drawScene(byId, focus, cx, cy, A, B, R) {
     const { emit } = gpu;
-    // 1. 심우주 인디고·바이올렛·딥틸 성운 배경
-    emit(0, 0, 0, 0, [camera[2] * 0.017, camera[5] * 0.014, 0], 1, 1, 1.5);
+    // 1. 포토리얼 원근 아틀리에 무대 배경 (다크 월넛 책상 + 스티치 딥 인디고 펠트 매트 + 황동 천구의)
+    emit(0, 0, 0, 0, [camera[2] * 0.017, camera[5] * 0.014, cx / Math.max(1, cy)], 1, 1, 1.5);
+    spriteQueue = [];
 
-    // 2. 3D 시차 별빛 입자 (금색을 빼고 웜화이트·아이스·라벤더로 통일해 금색 위성과 혼동 방지)
-    const stars = [[1.0, 0.95, 0.88], ICE, LAVENDER, WOOL, ICE];
-    for (let i = 1; i <= 1800; i++) {
-      const depth = (i * 0.75487766) % 1;
-      const drift = 0.012 + 0.056 * depth * depth;
-      const x = ((1 + i * 0.618034 + camera[2] * drift) % 1) * 2 * cx;
-      const y = ((1 + i * 0.414214 + camera[5] * drift) % 1) * 2 * cy;
-      const twinkle = 0.78 + 0.22 * Math.sin(i * 13.7 + time * (0.46 + depth));
-      const bright = i % 53 === 0;
-      const tint = stars[i % stars.length];
-      const size = 0.55 + depth * depth * 1.25;
-      spot(x, y, size, tint, twinkle * (bright ? 0.92 : 0.08 + 0.28 * depth));
-      if (bright) emit(x, y, x, y, tint, twinkle * .62, size * 2.8, 3.5);
-    }
-
-    // 2.5 배경 성좌 연결선 및 별빛 기운 스트림
+    const coreP = byId.get("core");
+    // 2.5 배경 성좌 연결선
     drawConstellations(byId, focus);
 
-    // 3. 1차 행성 털실 궤도 · 2차 위성 궤도 · 3차 위성의 위성 궤도 (궤도 자체가 소속을 입증)
+    // 3. 중앙 clew ↔ 4행성 빛나는 꼬인 황금 실타래 4가닥 (1안 시그니처) + 은은한 황동 궤도
     const origin = { x: 0, y: 0, z: 0 };
     for (const pl of activePlanets) {
-      const pRgb = pl.enabled ? pl.cfg.rgb : OFF;
       const pDim = focusedPlanetId && pl.id !== focusedPlanetId ? (1 - 0.74 * focusBlend) : 1;
       const isFocusPlanet = focus && (focus.id === pl.id || focus.parentId === pl.id || focus.planetId === pl.id);
-      drawOrbitRing3D(
-        pl.cfg,
-        origin,
-        cx, cy, A, B,
-        isFocusPlanet ? pl.cfg.ringRgb : pRgb,
-        (isFocusPlanet ? 0.8 : 0.47) * pDim,
-        isFocusPlanet ? 1.6 : 1.05,
-        208,
-        0,
-      );
-      // 1차 행성 궤도 위를 따라 흐르는 빛방울 2개 (공전 방향성 강조)
-      if (pl.enabled && pDim > 0.35) {
-        const pn = byId.get(pl.id);
-        const baseTheta = (pn ? pn.theta0 : 0) + pl.cfg.omega * time;
-        for (let k = 0; k < 2; k++) {
-          const v = orbitVec(pl.cfg.r, pl.cfg.inc, pl.cfg.phi, pl.cfg.twist, baseTheta - (k + 1) * 0.18 - k * 2.8);
-          const q = projectXYZ(v.x, v.y, v.z, cx, cy, A, B);
-          spot(q.sx, q.sy, 2.6 * q.k, pl.cfg.ringRgb, 0.72 * fog(q.z) * pDim);
+      if (isFocusPlanet) {
+        drawOrbitRing3D(pl.cfg, origin, cx, cy, A, B, WOOL, 0.55 * pDim, 1.35, 160, 0);
+      }
+      const pn = byId.get(pl.id);
+      if (coreP && pn && pl.enabled) {
+        let dist = 0;
+        let px = coreP.sx;
+        let py = coreP.sy;
+        for (let s = 1; s <= 18; s++) {
+          const t = s / 18;
+          const nx = coreP.sx + (pn.sx - coreP.sx) * t;
+          const ny = coreP.sy + (pn.sy - coreP.sy) * t;
+          dist = strand(px, py, nx, ny, isFocusPlanet ? WOOL : HONEY, (isFocusPlanet ? 1.25 : 0.92) * pDim, isFocusPlanet ? 2.5 : 1.9, dist, true);
+          px = nx;
+          py = ny;
         }
       }
     }
@@ -1080,12 +1064,20 @@ const ClewGraph = (() => {
       const dim = focusDim(n);
       const power = (lit ? 1.32 : fog(n.z) * (n.enabled ? 1.15 : 0.78)) * dim;
       if (n.kind === "core") {
-        const cr = R * n.k;
-        // 순수 앰버 · 골드 3단 플라즈마 코로나 (분홍/보라 오염 제거)
-        emit(n.sx, n.sy, n.sx, n.sy, [1, .47, .12], dim, cr, 3.25);
-        spot(n.sx, n.sy, cr * 1.9, [1.0, 0.66, 0.20], 0.44 * dim);
-        windBall(n.sx, n.sy, cr, GOLD, dim, time * 0.09, { core: true, altRgb: HONEY });
-        emit(n.sx, n.sy, n.sx, n.sy, WOOL, 0.62 * dim, cr, 1);
+        const cr = R * n.k * 1.46;
+        // 1안 시그니처: 포토리얼 중앙 clew 실타래 마스코트 + 은은한 황금 속광 + 매트 그림자
+        emit(n.sx, n.sy + cr * 0.76, n.sx, n.sy + cr * 0.76, [0, 0, 0], 0.55 * dim, cr * 1.12, 3.6);
+        spot(n.sx, n.sy, cr * 1.48, [1.0, 0.80, 0.44], 0.26 * dim);
+        if (spritesReady) {
+          spriteQueue.push({
+            idx: 0, x: n.sx, y: n.sy, r: cr,
+            alpha: dim,
+            wobble: Math.sin(time * 0.42) * 0.03,
+            lit,
+          });
+        } else {
+          windBall(n.sx, n.sy, cr, WOOL, dim, time * 0.06, { core: true, altRgb: TERRACOTTA });
+        }
       } else if (n.kind === "planet") {
         drawPlanet(n, lit, n.baseR * n.k, power);
       } else if (n.kind === "moon") {
@@ -1264,16 +1256,12 @@ const ClewGraph = (() => {
       ctx.arc(startX, startY, active ? 2.8 : 2, 0, TAU);
       ctx.fill();
 
-      // 3단 계층 라벨 칩
-      ctx.fillStyle = active ? "#20253b" : isPlanet ? "rgba(6, 12, 28, .94)" : "rgba(5, 11, 26, .72)";
-      ctx.strokeStyle = active
-        ? pal.focus
-        : isPlanet
-          ? rgbCss(nodeRgb, .56)
-          : rgbCss(nodeRgb, .16);
-      ctx.lineWidth = active ? 1.4 : 1;
+      // 1안 시그니처: 크림 페이퍼 종이 라벨 태그 + 황동 핀
+      ctx.fillStyle = active ? "#FFF9ED" : isPlanet ? "#F4EDE0" : "rgba(244, 237, 224, 0.92)";
+      ctx.strokeStyle = active ? "#D89A46" : isPlanet ? "#C9B48F" : "rgba(201, 180, 143, 0.72)";
+      ctx.lineWidth = active ? 1.6 : 1;
       ctx.beginPath();
-      ctx.roundRect(chosen.x, chosen.y, chosen.w, chosen.h, isPlanet ? 14 : 5);
+      ctx.roundRect(chosen.x, chosen.y, chosen.w, chosen.h, isPlanet ? 7 : 5);
       ctx.fill();
       ctx.stroke();
 
@@ -1283,13 +1271,13 @@ const ClewGraph = (() => {
         ctx.arc(chosen.x + 11, chosen.y + chosen.h * 0.5, 3.6, 0, TAU);
         ctx.fill();
       } else if (isMoon && n.planetRgb) {
-        ctx.fillStyle = rgbCss(nodeRgb, 0.9);
+        ctx.fillStyle = rgbCss(nodeRgb, 0.95);
         ctx.beginPath();
         ctx.roundRect(chosen.x + 4, chosen.y + 4, 3, chosen.h - 8, 1.5);
         ctx.fill();
       }
 
-      ctx.fillStyle = n.enabled || n.selected ? (isPlanet ? rgbCss(nodeRgb, 1) : "#E2E9F6") : "#A6A2B4";
+      ctx.fillStyle = n.enabled || n.selected ? "#2B211A" : "#7A6B5E";
       ctx.textAlign = "left";
       ctx.textBaseline = "middle";
       ctx.fillText(n.label, chosen.x + 8 + leadPad, chosen.y + chosen.h * 0.5 + 0.5);
@@ -1319,9 +1307,10 @@ const ClewGraph = (() => {
     const H = Math.max(180, h - 110);
     const cx = w * 0.5;
     const cy = 48 + H * 0.5;
-    const A = Math.min(0.41 * w, 0.82 * H);
-    const B = Math.min(0.46 * H, A);
-    const R = Math.max(20, Math.min(72, 0.085 * H, 0.068 * w)) * zoom;
+    // 모든 행성·위성이 인디고 펠트 매트 안쪽에 깔끔히 들어오도록 반경 정밀 정렬
+    const A = Math.min(0.32 * w, 0.65 * H);
+    const B = Math.min(0.36 * H, A);
+    const R = Math.max(20, Math.min(68, 0.082 * H, 0.064 * w)) * zoom;
 
     const elevation = pitch;
     const c = Math.cos(yaw);
@@ -1395,6 +1384,8 @@ const ClewGraph = (() => {
 
     if (gpu) {
       drawScene(byId, focusNode, cx, cy, A, B, R);
+      drawAtelierBlueprint(w, h, cx, cy, A, B, R);
+      drawSprites();
       drawLabels(w, h, coreNode, R);
       return;
     }
@@ -1429,7 +1420,7 @@ const ClewGraph = (() => {
     const drifting = moving && !REDUCED && Math.hypot(vx, vy) > 0.0002;
     if (drifting) {
       yaw += vx * dt * 60;
-      pitch = Math.max(-1.35, Math.min(1.35, pitch + vy * dt * 60));
+      pitch = Math.max(-0.22, Math.min(0.28, pitch + vy * dt * 60));
       vx *= Math.exp(-6 * dt);
       vy *= Math.exp(-6 * dt);
     }
@@ -1611,7 +1602,7 @@ const ClewGraph = (() => {
           vx = (e.clientX - drag.x) * 0.005;
           vy = (e.clientY - drag.y) * 0.005;
           yaw += vx;
-          pitch = Math.max(-1.35, Math.min(1.35, pitch + vy));
+          pitch = Math.max(-0.22, Math.min(0.28, pitch + vy));
           drag.last = e.timeStamp;
           drag.x = e.clientX;
           drag.y = e.clientY;

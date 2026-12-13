@@ -45,6 +45,7 @@ const ClewShader = (() => {
       in vec2 local;
       flat in vec4 light;
       flat in vec3 form;
+      uniform sampler2D deskTex;
       out vec4 color;
       float hash(vec2 p) {
         vec3 v = fract(p.xyx*vec3(.1031,.1030,.0973));
@@ -72,37 +73,21 @@ const ClewShader = (() => {
         float d = length(local - vec2(clamp(local.x,0.,form.x),0.));
         float gain;
         if (form.z == 1.5) {
-          // 심우주 배경: 2단 도메인 워핑 은하수 강(좌상↘우하 교차축) + 암흑 리프트 + 웜 슬레이트 기저
-          vec2 p = local + light.xy;
-          vec2 q = vec2(fbm(p * 2.4 + vec2(3.1, 7.4)), fbm(p * 2.4 + vec2(9.2, 1.8)));
-          float w = fbm(p * 3.1 + 1.85 * q);
-          float wFine = fbm(p * 6.4 - 1.3 * q + vec2(4.7, 2.3));
-          float band = p.y - .22 * p.x + .26 * (w - .5);
-          float rift = exp(-42. * band * band) * smoothstep(.42, .80, wFine);
-          float milky = exp(-7.5 * band * band) * smoothstep(.22, .84, w);
-          float ridge = pow(max(0., 1. - abs(w * 2. - 1.)), 3.0) * exp(-10. * band * band);
-          float arc = p.y + .38 * p.x + .14 + .22 * (q.x - .5);
-          float teal = exp(-11. * arc * arc) * smoothstep(.28, .82, wFine);
-          float bandRed = p.y + .26 * p.x - .22 + .22 * (w - .5);
-          float crimson = exp(-15. * bandRed * bandRed) * smoothstep(.42, .82, w);
-          vec3 sky = mix(vec3(7., 8., 17.), vec3(14., 15., 30.), exp(-3.5 * dot(local, local)));
-          sky = mix(sky, vec3(34., 23., 68.), milky * .68);
-          sky = mix(sky, vec3(13., 44., 66.), teal * .58);
-          sky += vec3(50., 17., 36.) * crimson * .36;
-          sky += vec3(44., 36., 76.) * ridge * .45;
-          sky += vec3(38., 23., 12.) * exp(-22. * band * band) * smoothstep(.54, .88, w);
-          // 은하수 중심을 가로지르는 암흑 성간 먼지 띠
-          sky *= (1. - rift * .56);
-          // 암흑대 가장자리에 성간 먼지와 작은 별무리를 집중시킨다.
-          float lane = p.y + .52*p.x - .12 + .18*(q.y-.5);
-          float dust = fbm(p*22. + 3.*q);
-          float cloud = exp(-34.*lane*lane) * smoothstep(.22,.85,.56*wFine+.44*dust);
-          float grains = pow(hash(floor(gl_FragCoord.xy)), 32.);
-          sky *= vec3(.47,.64,.82);
-          sky += mix(vec3(14.,56.,105.),vec3(110.,57.,88.),q.x) * cloud * (.48+ridge);
-          sky += (8.+110.*cloud) * grains * vec3(.84,.91,1.);
-          sky *= 1. - .39*smoothstep(.29,.98,length(local));
-          color = vec4(sky / 255., 1.);
+          // 포토리얼 35° 원근 다크 월넛 책상 + 스티치 딥 인디고 펠트 매트 + 황동 천구의 배경 (cover 매핑)
+          float viewAspect = max(0.5, light.z);
+          float imgAspect = 16.0 / 9.0;
+          vec2 uv = local / vec2(viewAspect, 1.0) + 0.5;
+          // 중앙 기준 cover 스케일링
+          vec2 centered = uv - 0.5;
+          if (viewAspect > imgAspect) {
+            centered.y *= imgAspect / viewAspect;
+          } else {
+            centered.x *= viewAspect / imgAspect;
+          }
+          // 아주 미세한 카메라 시차 이동
+          vec2 sampleUv = clamp(centered * 0.96 + 0.5 + light.xy * 0.12, 0.002, 0.998);
+          vec3 desk = texture(deskTex, sampleUv).rgb;
+          color = vec4(desk, 1.0);
           return;
         } else if (form.z == 2.5) {
           // 천체 사진풍 다층 성운: 2단 도메인 워핑 FBM + 전리 가스 능선 + 암흑 먼지 기둥 + 소프트 톤매핑
@@ -137,26 +122,22 @@ const ClewShader = (() => {
           color = vec4(gas * light.a, alpha);
           return;
         } else if (form.z == 1.) {
-          // 항성 코로나 · 행성 대기권 림 + 털실 잔털 필라멘트 (코어는 순수 웜 골드/크림, 행성은 프레넬 분산)
+          // 항성 코로나 · 행성 솜털 림 (차분한 아틀리에 스튜디오 조명)
           float edge = d - r;
-          float reach = clamp(.115 * r, 2.0, 10.5);
-          if (abs(edge) > 3.2 * reach) discard;
+          float reach = clamp(.10 * r, 1.8, 8.5);
+          if (abs(edge) > 3.0 * reach) discard;
           vec2 dir = local / max(d, .001);
           float ang = atan(dir.y, dir.x);
-          float swirl = fbm(vec2(ang * 3.2 + r * .07, edge * .22 + 2.4));
-          float tufts = mist(dir * r * 1.5 + edge * .24);
-          float fuzz = mist(dir * r * 3.1 + edge * .50);
-          float nap = smoothstep(.24, .84, .45 * tufts + .30 * fuzz + .25 * swirl);
+          float swirl = fbm(vec2(ang * 3.0 + r * .07, edge * .22 + 2.4));
+          float tufts = mist(dir * r * 1.4 + edge * .24);
+          float fuzz = mist(dir * r * 2.8 + edge * .45);
+          float nap = smoothstep(.26, .84, .45 * tufts + .30 * fuzz + .25 * swirl);
           float tips = 1. - smoothstep(0., reach * (.45 + nap), abs(edge));
-          float rim = .70 - .26 * dir.y - .18 * dir.x;
-          gain = rim * (.22 * exp(-abs(edge) / reach) + .86 * nap * tips);
-          float reflection = smoothstep(-.42, .94, dir.x - .48 * dir.y);
-          float halo = exp(-abs(edge) / (reach * 1.15)) * (.20 + .38 * reflection) * (.32 + .46 * swirl);
-          // 반경이 큰 항성(r > 32)은 청색 성분을 빼고 순수 웜 골드 코로나로 유지
-          vec3 coolAtmo = mix(vec3(.62, .74, 1.), vec3(1., .86, .66), smoothstep(-.3, .7, -dir.x + dir.y));
-          vec3 warmAtmo = vec3(1., .86, .58);
-          vec3 atmoRgb = mix(coolAtmo, warmAtmo, smoothstep(28., 40., r));
-          color = vec4(light.a * (light.rgb * gain + atmoRgb * halo), 0.);
+          float rim = .68 - .24 * dir.y - .16 * dir.x;
+          gain = rim * (.10 * exp(-abs(edge) / reach) + .42 * nap * tips);
+          float halo = exp(-abs(edge) / (reach * 0.95)) * (.10 + .16 * swirl);
+          vec3 warmAtmo = vec3(1., .91, .72);
+          color = vec4(light.a * (light.rgb * gain + warmAtmo * halo), 0.);
           return;
         } else if (form.z >= 4.) {
           // 두 올이 교차하는 고리 실: 폭신한 솜털 단면과 부드러운 보풀 후광
@@ -203,6 +184,14 @@ const ClewShader = (() => {
           float spikes = exp(-22.*min(uv.x,uv.y)-1.65*max(uv.x,uv.y));
           color = vec4(light.rgb * light.a * (spikes + .3*exp(-dot(uv,uv)*2.)),0.);
           return;
+        } else if (form.z == 3.6) {
+          // 펠트 매트 위 부드러운 타원 그림자 (입체 공방 디오라마 효과)
+          vec2 q = local / vec2(r * 1.08, r * 0.54);
+          float dist2 = dot(q, q);
+          if (dist2 > 1.8) discard;
+          float shadow = exp(-dist2 * 2.2) * light.a;
+          color = vec4(vec3(0.02, 0.03, 0.07) * shadow, shadow);
+          return;
         } else if (form.z == 3.) {
           // 3D 양모 구체 본체: 랩 디퓨즈 + 포근한 속살 밝기(검은 틈새 방지) + 벨벳 솜털 림
           vec2 p = local / r;
@@ -235,7 +224,24 @@ const ClewShader = (() => {
       }`);
     gl.linkProgram(program);
     if (!gl.getProgramParameter(program, gl.LINK_STATUS)) throw Error(gl.getProgramInfoLog(program));
+    const deskTex = gl.createTexture();
+    gl.activeTexture(gl.TEXTURE0);
+    gl.bindTexture(gl.TEXTURE_2D, deskTex);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array([30, 42, 74, 255]));
+    const deskImg = new Image();
+    deskImg.onload = () => {
+      gl.activeTexture(gl.TEXTURE0);
+      gl.bindTexture(gl.TEXTURE_2D, deskTex);
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, deskImg);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+    };
+    deskImg.src = "atelier-desk.jpg";
+
     gl.useProgram(program);
+    gl.uniform1i(gl.getUniformLocation(program, "deskTex"), 0);
     const viewport = gl.getUniformLocation(program, "viewport");
     gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
     const data = new Float32Array(16384 * 10);
