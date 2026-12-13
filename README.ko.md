@@ -32,12 +32,12 @@
 흩어진 에이전트 설정(훅, MCP, 스킬, 플러그인, 모드, 진화 제안)을 한 화면에서 바로 제어하는 네이티브 GUI입니다. Rust + 시스템 WebView2 단일 실행 파일(약 2.0 MB, WebGL2·외부 런타임 없음)이며, 화면에 띄우기 전에 비밀값과 토큰을 `***`로 가립니다.
 
 <p align="center">
-  <img src="assets/clew-ui-hero.png" alt="clew-ui v1.3.3 무카드 1px 플랫 데스크톱 제어판 (종이 테마): 상단 즉시 검색, 10개 모드 예상 토큰 스트립, 인라인 빠른 토글, 에이전트별 토큰 분해, 진화 관제소 즉시 결재" width="100%" />
+  <img src="assets/clew-ui-v133-light.png" alt="clew-ui v1.3.3 무카드 1px 플랫 데스크톱 제어판 (종이 테마): 상단 즉시 검색, 10개 모드 예상 토큰 스트립, 인라인 빠른 토글, 에이전트별 토큰 분해, 진화 관제소 즉시 결재" width="100%" />
 </p>
 
-| 밤 테마 (`종이` ↔ `밤` 전환) | 계층 도면 탭 (순수 SVG L0–L3) |
+| 밤 테마 (`종이` ↔ `밤` 전환) | 계층 도면 탭 (순수 SVG 꼬인 털실 L0–L3) |
 |:---:|:---:|
-| <img src="assets/clew-ui-dark.png" alt="clew-ui 밤 테마 화면" width="100%" /> | <img src="assets/clew-ui-loom.png" alt="clew-ui 순수 SVG 계층 도면" width="100%" /> |
+| <img src="assets/clew-ui-v133-dark.png" alt="clew-ui 밤 테마 화면" width="100%" /> | <img src="assets/clew-ui-v133-loom.png" alt="clew-ui 순수 SVG 꼬인 털실 계층 도면" width="100%" /> |
 
 - **원스크린 빠른 제어**: 상단 `Ctrl+K` 즉시 검색, 10개 모드별 예상 토큰 원클릭 전환, 페이지 이동 없는 인라인 가역 토글, 에이전트별 토큰 분해 막대, 14일 로컬 신호 기반 진화 관제소 즉시 승인/보류/거절을 한 화면에서 끝냅니다.
 - **순수 SVG 계층 도면**: 상단 `계층 도면` 탭을 누르면 L0 코어 규칙 → 공용 스킬 풀 · 가드 훅 · 외부 번들 → 3대 에이전트 구조를 얇은 실선 도면으로 한눈에 확인합니다.

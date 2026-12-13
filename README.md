@@ -32,12 +32,12 @@ English | [한국어](README.ko.md) | [Website](https://dotorilab.github.io/clew
 `clew-ui` brings scattered hooks, MCP servers, skills, plugins, modes, and evolution proposals into one crisp native desktop utility. It ships as a single Rust + system WebView2 binary (~2.0 MB, zero WebGL2 or runtime dependencies) and masks tokens and secrets as `***` before anything reaches the screen.
 
 <p align="center">
-  <img src="assets/clew-ui-hero.png" alt="clew-ui v1.3.3 flat desktop control center in warm paper light theme showing instant search, 10-mode token strip, inline toggles, per-agent token breakdown, and inline evolution approval" width="100%" />
+  <img src="assets/clew-ui-v133-light.png" alt="clew-ui v1.3.3 flat desktop control center in warm paper light theme showing instant search, 10-mode token strip, inline toggles, per-agent token breakdown, and inline evolution approval" width="100%" />
 </p>
 
-| Dark theme (`Paper` ↔ `Night`) | Pure SVG Architecture Loom tab |
+| Dark theme (`Paper` ↔ `Night`) | Pure SVG Twisted-Yarn Loom tab |
 |:---:|:---:|
-| <img src="assets/clew-ui-dark.png" alt="clew-ui dark theme view" width="100%" /> | <img src="assets/clew-ui-loom.png" alt="clew-ui pure SVG layered loom diagram" width="100%" /> |
+| <img src="assets/clew-ui-v133-dark.png" alt="clew-ui dark theme view" width="100%" /> | <img src="assets/clew-ui-v133-loom.png" alt="clew-ui pure SVG twisted-yarn layered loom diagram" width="100%" /> |
 
 - **One-screen 10-second utility**: instant `Ctrl+K` search, 10-mode matrix with live token estimates, inline reversible toggles with diff confirmation, per-agent token breakdown bars, and 14-day local-signal evolution inbox right on the main screen.
 - **Pure SVG Loom**: switch to the `Loom` tab to inspect the L0 core → shared skill pool / guard hooks / external bundles → 3-agent hierarchy at a glance.

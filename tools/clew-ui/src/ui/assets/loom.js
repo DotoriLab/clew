@@ -30,34 +30,79 @@ const ClewLoom = (() => {
     const cx = (r) => r.left - sr.left + r.width / 2;
     const topY = (r) => r.top - sr.top;
     const botY = (r) => r.bottom - sr.top;
-    const addCurve = (x1, y1, x2, y2, color, width) => {
-      const my = (y1 + y2) / 2;
+    const isDark = document.documentElement.dataset.theme === "dark";
+
+    const mkPath = (d, stroke, width, extra = {}) => {
       const p = document.createElementNS(SVG_NS, "path");
-      p.setAttribute("d", `M${x1},${y1} C${x1},${my} ${x2},${my} ${x2},${y2}`);
+      p.setAttribute("d", d);
       p.setAttribute("fill", "none");
-      p.setAttribute("stroke", color);
+      p.setAttribute("stroke", stroke);
       p.setAttribute("stroke-width", String(width));
       p.setAttribute("stroke-linecap", "round");
-      const dot = document.createElementNS(SVG_NS, "circle");
-      dot.setAttribute("cx", String(x2));
-      dot.setAttribute("cy", String(y2));
-      dot.setAttribute("r", "3");
-      dot.setAttribute("fill", color);
-      svg.append(p, dot);
+      for (const [k, v] of Object.entries(extra)) p.setAttribute(k, String(v));
+      return p;
+    };
+
+    const mkKnot = (x, y, fill, ring) => {
+      const g = document.createElementNS(SVG_NS, "g");
+      const outer = document.createElementNS(SVG_NS, "circle");
+      outer.setAttribute("cx", String(x));
+      outer.setAttribute("cy", String(y));
+      outer.setAttribute("r", "4.4");
+      outer.setAttribute("fill", fill);
+      outer.setAttribute("stroke", ring);
+      outer.setAttribute("stroke-width", "1.4");
+      const inner = document.createElementNS(SVG_NS, "circle");
+      inner.setAttribute("cx", String(x - 1));
+      inner.setAttribute("cy", String(y - 1));
+      inner.setAttribute("r", "1.5");
+      inner.setAttribute("fill", "#FFF7E8");
+      inner.setAttribute("opacity", "0.85");
+      g.append(outer, inner);
+      return g;
+    };
+
+    const addYarn = (x1, y1, x2, y2, primary) => {
+      const my = (y1 + y2) / 2;
+      const d = `M${x1},${y1} C${x1},${my} ${x2},${my} ${x2},${y2}`;
+      const dShadow = `M${x1},${y1 + 1.8} C${x1},${my + 1.8} ${x2},${my + 1.8} ${x2},${y2 + 1.8}`;
+      const shadowCol = isDark ? "rgba(0,0,0,0.42)" : "rgba(62,42,22,0.16)";
+      const baseCol = primary
+        ? (isDark ? "#D49B46" : "#D69E49")
+        : (isDark ? "#8A7A65" : "#CDBB9E");
+      const twistDark = primary
+        ? (isDark ? "#9E5632" : "#B45C36")
+        : (isDark ? "#5C5145" : "#A68C6B");
+      const twistLight = primary
+        ? "#FFF1D0"
+        : (isDark ? "#D2C4AE" : "#FAF2E2");
+
+      svg.append(
+        mkPath(dShadow, shadowCol, primary ? 6.2 : 5.2),
+        mkPath(d, baseCol, primary ? 5.0 : 4.2),
+        mkPath(d, twistDark, primary ? 3.8 : 3.1, {
+          "stroke-dasharray": "5 6",
+          "stroke-dashoffset": "2",
+          opacity: "0.88",
+        }),
+        mkPath(d, twistLight, primary ? 2.1 : 1.7, {
+          "stroke-dasharray": "3 8",
+          "stroke-dashoffset": "6",
+          opacity: "0.85",
+        }),
+        mkKnot(x2, y2, baseCol, twistDark),
+      );
     };
 
     const cr = core.getBoundingClientRect();
     const mr = mids.map((m) => m.getBoundingClientRect());
     const ar = cards.map((c) => c.getBoundingClientRect());
 
-    const mainStroke = getComputedStyle(document.documentElement).getPropertyValue("--gold").trim() || "#C28A32";
-    const subStroke = getComputedStyle(document.documentElement).getPropertyValue("--line-2").trim() || "#CFC5B6";
-
     mr.forEach((m, i) => {
-      addCurve(cx(cr), botY(cr), cx(m), topY(m), i === 1 ? mainStroke : subStroke, i === 1 ? 1.8 : 1.5);
+      addYarn(cx(cr), botY(cr), cx(m), topY(m), i === 1);
     });
     [[0, 0], [1, 1], [1, 2], [2, 3]].forEach(([mi, ci]) => {
-      addCurve(cx(mr[mi]), botY(mr[mi]), cx(ar[ci]), topY(ar[ci]), subStroke, 1.5);
+      addYarn(cx(mr[mi]), botY(mr[mi]), cx(ar[ci]), topY(ar[ci]), false);
     });
   }
 
