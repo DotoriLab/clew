@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "clew"
-version = "1.3.0"
+version = "1.3.3"
 description = "Manage Claude Code, Codex, and Antigravity global instructions, hooks, and skills from one place."
 readme = "README.md"
 license = { text = "MIT" }
@@ -36,6 +36,7 @@ clew = [
 "clew.core" = [
     "evolve_instructions.md",
     "fragments/*.md",
+    "modes.json",
 ]
 "clew._packs" = [
     "manifest.json",

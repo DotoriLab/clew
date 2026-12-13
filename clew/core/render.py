@@ -2,6 +2,7 @@
 
 from pathlib import Path
 
+from clew.core import modes
 from clew.core.paths import ORCA_ROLES, profile_dir
 from clew.core.rules import committed_rules, parse_rule
 
@@ -55,6 +56,15 @@ def _clew_sh_section(profile: dict) -> list[str]:
     return [path.read_text(encoding="utf-8-sig").strip("\n")] if path.is_file() else []
 
 
+def _skill_routing_section() -> list[str]:
+    """경량 모드일 때만 공용 스킬 풀 온디맨드 배정표(~180 tok)를 덧붙인다."""
+    try:
+        table = modes.render_routing_table()
+    except (OSError, ValueError):
+        return []
+    return [table] if table else []
+
+
 def render(
     agent: str, language: str = "ko", rules: list[tuple[str, str]] | None = None, profile: dict | None = None,
 ) -> str:
@@ -62,7 +72,13 @@ def render(
 
     `profile`은 `orca` · `extras` 키를 읽는 데만 쓴다. 호출처(sync · install · cost)가 같은 dict를 넘긴다."""
     prof = profile or {}
-    parts = _fragments(CORE_FRAGMENTS) + _fragments(ADAPTERS / agent) + _clew_sh_section(prof) + _orca_section(prof)
+    parts = (
+        _fragments(CORE_FRAGMENTS)
+        + _fragments(ADAPTERS / agent)
+        + _clew_sh_section(prof)
+        + _orca_section(prof)
+        + _skill_routing_section()
+    )
     fixed = "\n\n".join(parts)
     fixed = fixed.replace("{language}", LANGUAGE_NAMES.get(language, language))
     bodies = _profile_rules(agent, committed_rules() if rules is None else rules)

@@ -6,6 +6,7 @@ use serde_json::Value;
 
 pub(super) fn scan(context: &mut ScanContext) {
     scan_claude(context);
+    scan_codex(context);
     scan_antigravity(context);
 }
 
@@ -18,12 +19,14 @@ fn scan_claude(context: &mut ScanContext) {
         return;
     };
     for (id, value) in plugins {
+        let managed = id.starts_with("clew-");
         context.report.items.push(HarnessItem {
             id: format!("plugin:Claude:{id}"),
             name: id.clone(),
             agent: Agent::Claude,
-            origin: origin(id.starts_with("clew-")),
+            origin: origin(managed),
             category: Category::Plugin,
+            external: !managed,
             enabled: value.as_bool() != Some(false),
             toggleable: value.is_boolean(),
             source_path: path.clone(),
@@ -35,22 +38,45 @@ fn scan_claude(context: &mut ScanContext) {
     }
 }
 
+fn scan_codex(context: &mut ScanContext) {
+    scan_plugin_dir(
+        context,
+        Agent::Codex,
+        context.home.join(".codex/plugins"),
+        "Codex 플러그인",
+    );
+}
+
 fn scan_antigravity(context: &mut ScanContext) {
-    let root = context.home.join(".gemini/config/plugins");
+    scan_plugin_dir(
+        context,
+        Agent::Antigravity,
+        context.home.join(".gemini/config/plugins"),
+        "Antigravity 플러그인",
+    );
+}
+
+fn scan_plugin_dir(
+    context: &mut ScanContext,
+    agent: Agent,
+    root: std::path::PathBuf,
+    summary: &str,
+) {
     for (dir, enabled) in [(root.clone(), true), (root.join(DISABLED_PLUGINS), false)] {
         for child in context.child_dirs(&dir) {
             let managed =
                 child.path.join(".clew-pack.json").exists() || child.name.starts_with("clew-");
             context.report.items.push(HarnessItem {
-                id: format!("plugin:Antigravity:{}", child.name),
+                id: format!("plugin:{agent:?}:{}", child.name),
                 name: child.name.clone(),
-                agent: Agent::Antigravity,
+                agent,
                 origin: origin(managed),
                 category: Category::Plugin,
+                external: !managed,
                 enabled,
                 toggleable: !managed,
                 source_path: child.path,
-                summary: "Antigravity 플러그인".into(),
+                summary: summary.into(),
                 detail: String::new(),
                 tokens: 0,
                 action: ToggleAction::Folder {

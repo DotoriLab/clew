@@ -70,6 +70,7 @@ mod tests {
                 agent: Agent::Shared,
                 origin: Origin::UserAdded,
                 category: Category::Skill,
+                external: false,
                 enabled: true,
                 toggleable: true,
                 source_path: "x".into(),

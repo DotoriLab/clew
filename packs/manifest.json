@@ -39,6 +39,53 @@
     "agents": ["claude", "codex", "antigravity"]
   },
   {
+    "name": "ponytail",
+    "kind": "skill",
+    "description": "Anti-overengineering coding discipline and review/audit skill bundle ('the best code is the code you never wrote').",
+    "source": "https://github.com/DietrichGebert/ponytail.git",
+    "commit": "542ac6b59d2a178360218b27d3a4cd438fcea19e",
+    "license": "MIT",
+    "agents": ["claude", "codex", "antigravity"]
+  },
+  {
+    "name": "egm",
+    "kind": "skill",
+    "description": "Elephant-Goldfish Model multi-perspective design/plan review, brainstorm, and drift-check skill bundle.",
+    "source": "https://github.com/google/elephant-goldfish-model.git",
+    "commit": "0ea9ff6db731676878ede3385cf99a2e4fdf0c16",
+    "license": "Apache-2.0",
+    "agents": ["claude", "codex", "antigravity"]
+  },
+  {
+    "name": "frontend-design",
+    "kind": "skill",
+    "description": "Creates distinctive, production-grade frontend interfaces with high visual polish.",
+    "source": "https://github.com/anthropics/claude-plugins-official.git",
+    "commit": "c976f697a0dd0ea98e9836908c6954f490674239",
+    "path": "plugins/frontend-design/skills/frontend-design",
+    "license": "Apache-2.0",
+    "agents": ["claude", "codex", "antigravity"]
+  },
+  {
+    "name": "hwpx-docs",
+    "kind": "skill",
+    "description": "Korean HWPX document authoring, gongmun style, tables, objects, and security skill bundle.",
+    "source": "https://github.com/BlackBuddle/hwpx-docs.git",
+    "commit": "57b505d6cc3d89534ce4747856ccc1454e177c4a",
+    "license": "AGPL-3.0",
+    "agents": ["claude", "codex", "antigravity"]
+  },
+  {
+    "name": "obsidian-skills",
+    "kind": "skill",
+    "description": "Official Obsidian vault skill bundle (obsidian-markdown, obsidian-bases, json-canvas, obsidian-cli, defuddle, knap).",
+    "source": "https://github.com/obsidianmd/obsidian-skills.git",
+    "commit": "9c9560a870fd490b0e1a847f2c8401a50e2d931d",
+    "path": "plugins/obsidian/skills",
+    "license": "MIT",
+    "agents": ["claude", "codex", "antigravity"]
+  },
+  {
     "name": "harvest",
     "kind": "skill",
     "description": "Second-brain harvest pipeline for an Obsidian-style vault: sync Orca projects, triage inbox, distill notes into wiki, lint.",
@@ -178,6 +225,62 @@
     "name": "stem",
     "kind": "skill",
     "description": "공학·물리·수학 주장의 SI 차원(Tier 0)과 Pint·SymPy 단위·기호(Tier 1)를 결정론으로 검증한다.",
+    "source": "local",
+    "license": "MIT",
+    "agents": ["claude", "codex", "antigravity"]
+  },
+  {
+    "name": "sec-audit",
+    "kind": "skill",
+    "description": "웹(OWASP)·에이전트·MCP 설정과 코드의 보안 취약점·신뢰 경계·주입 위험을 통합 감사한다.",
+    "source": "local",
+    "license": "MIT",
+    "agents": ["claude", "codex", "antigravity"]
+  },
+  {
+    "name": "stack-craft",
+    "kind": "skill",
+    "description": "Python·Rust·TypeScript/React·C/C++ 코딩 패턴, 타입 설계, 빌드·타입 오류 전담 수리를 통합 수행한다.",
+    "source": "local",
+    "license": "MIT",
+    "agents": ["claude", "codex", "antigravity"]
+  },
+  {
+    "name": "backend-db",
+    "kind": "skill",
+    "description": "REST/RPC API 설계, 백엔드 아키텍처, PostgreSQL/SQLite 마이그레이션, Docker, MCP 서버 패턴을 통합 안내한다.",
+    "source": "local",
+    "license": "MIT",
+    "agents": ["claude", "codex", "antigravity"]
+  },
+  {
+    "name": "qa-guard",
+    "kind": "skill",
+    "description": "웹 접근성(WCAG 2.2), 브라우저·Windows 데스크톱 E2E 검증, 에이전트 출력 스코어카드 평가를 통합 수행한다.",
+    "source": "local",
+    "license": "MIT",
+    "agents": ["claude", "codex", "antigravity"]
+  },
+  {
+    "name": "ai-ml",
+    "kind": "skill",
+    "description": "PyTorch·ML 실험 파이프라인, RAG 검색 품질, LLM 프롬프트 캐싱·비용 최적화, AI 회귀 평가를 통합 안내한다.",
+    "source": "local",
+    "license": "MIT",
+    "agents": ["claude", "codex", "antigravity"]
+  },
+  {
+    "name": "mobile-app",
+    "kind": "skill",
+    "description": "Kotlin/Android, Swift/SwiftUI(iOS), Flutter/Dart, React Native 크로스플랫폼 모바일 앱 설계·구현·빌드 수리를 통합 안내한다.",
+    "source": "local",
+    "license": "MIT",
+    "agents": ["claude", "codex", "antigravity"]
+  },
+  {
+    "name": "infra-ops",
+    "kind": "skill",
+    "description": "Docker, Kubernetes, Terraform(IaC), GitHub Actions CI/CD, 배포·관측성 패턴을 통합 안내한다.",
     "source": "local",
     "license": "MIT",
     "agents": ["claude", "codex", "antigravity"]

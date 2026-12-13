@@ -40,6 +40,16 @@ def runtime_file() -> Path:
     return clew_dir() / "runtime.json"
 
 
+def skills_pool_dir() -> Path:
+    """공유 스킬의 유일한 정본 폴더 (`~/.clew/skills/`)."""
+    return clew_dir() / "skills"
+
+
+def mode_state_file() -> Path:
+    """현재 활성화된 스킬 모드 상태 (`~/.clew/mode.json`)."""
+    return clew_dir() / "mode.json"
+
+
 def pack_backup_dir() -> Path:
     return clew_dir() / "backup" / "packs"
 

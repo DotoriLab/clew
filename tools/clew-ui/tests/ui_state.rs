@@ -167,8 +167,7 @@ fn embedded_screen_files_are_present_and_navigation_stays_local() {
         "/index.html",
         "/styles.css",
         "/descriptions.js",
-        "/shaders.js",
-        "/graph.js",
+        "/loom.js",
         "/panel.js",
         "/app.js",
     ];

@@ -151,6 +151,7 @@ fn hook_item(place: &Place, entry: &Value, enabled: bool, seen: &mut Seen) -> Ha
         agent: file.agent,
         origin: origin(managed),
         category: Category::Hook,
+        external: false,
         enabled,
         toggleable: !managed,
         source_path: file.path.clone(),

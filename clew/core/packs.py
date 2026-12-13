@@ -423,6 +423,12 @@ def _replace_folder(
     old = target.with_name(target.name + ".clew-old")
     mark = {"v": 1, "name": pack["name"], "source": pack["source"], "commit": pack.get("commit"),
             "license": pack["license"], "files": new_hashes}
+    if pack.get("bundle"):
+        mark["bundle"] = pack["bundle"]
+        if pack.get("bundle_path"):
+            mark["bundle_path"] = pack["bundle_path"]
+    elif pack.get("path"):
+        mark["path"] = pack["path"]
     try:
         new.mkdir(parents=True)
         (new / MARK).write_text(json.dumps(mark, ensure_ascii=False) + "\n", encoding="utf-8")
@@ -467,6 +473,78 @@ class Staged(NamedTuple):
     source: Path
     files: list[Path]
     hashes: dict[str, str]
+
+
+def _discover_bundle_skills(repo: Path, origin: Path) -> list[tuple[str, Path]]:
+    """루트에 `SKILL.md`가 없는 외부 플러그인 저장소에서 `skills/<이름>/SKILL.md` 묶음을 찾는다."""
+    repo_root = repo.resolve()
+    folder = origin.resolve()
+    if not folder.is_relative_to(repo_root) or not folder.is_dir():
+        return []
+    candidates: list[Path] = []
+    skills_dir = folder / "skills"
+    if skills_dir.is_dir() and not is_link(skills_dir) and skills_dir.resolve().is_relative_to(repo_root):
+        candidates.append(skills_dir)
+    elif folder.name == "skills":
+        candidates.append(folder)
+    found: list[tuple[str, Path]] = []
+    seen: set[str] = set()
+    for parent in candidates:
+        for child in sorted(parent.iterdir()):
+            if not child.is_dir() or is_link(child):
+                continue
+            name = child.name.lower()
+            if not _NAME.fullmatch(name) or name == "evolve" or name in seen:
+                continue
+            skill_md = child / "SKILL.md"
+            if skill_md.is_file() and not is_link(skill_md):
+                seen.add(name)
+                found.append((name, child))
+    return found
+
+
+@contextlib.contextmanager
+def stage_pack_bundle(pack: dict, warnings: list[str]):
+    """단일 팩 또는 외부 플러그인의 `skills/*` 묶음을 1회 내려받아 `(pack, Staged)` 목록을 준다."""
+    temp = Path(tempfile.mkdtemp(prefix="clew-pack-"))
+    try:
+        if pack["source"] == "local":
+            repo = adapters.packs_root()
+            origin = repo / pack["name"]
+        else:
+            repo = _download(pack, temp)
+            origin = repo / pack.get("path", "")
+        origin_resolved = origin.resolve()
+        if (origin_resolved.is_relative_to(repo.resolve())
+                and origin_resolved.is_dir()
+                and (origin_resolved / "SKILL.md").is_file()
+                and not is_link(origin_resolved / "SKILL.md")):
+            source, files = _source_files(repo, origin)
+            hashes = {rel.as_posix(): _sha256(source / rel) for rel in files if rel != Path(MARK)}
+            yield [(pack, Staged(source, files, hashes))]
+            return
+        discovered = _discover_bundle_skills(repo, origin)
+        if not discovered:
+            raise PackError("원본 폴더에 SKILL.md가 없다")
+        staged_items: list[tuple[dict, Staged]] = []
+        for skill_name, skill_dir in discovered:
+            source, files = _source_files(repo, skill_dir)
+            hashes = {rel.as_posix(): _sha256(source / rel) for rel in files if rel != Path(MARK)}
+            sub_pack = {
+                **pack,
+                "name": skill_name,
+                "path": source.relative_to(repo.resolve()).as_posix(),
+                "bundle": pack["name"],
+            }
+            if pack.get("path"):
+                sub_pack["bundle_path"] = pack["path"]
+            staged_items.append((sub_pack, Staged(source, files, hashes)))
+        yield staged_items
+    finally:
+        try:
+            _remove_tree(temp)
+        except OSError as error:
+            warnings.append(f"{temp}: 임시 폴더를 지우지 못했다: {error}")
 
 
 @contextlib.contextmanager
@@ -567,16 +645,170 @@ def install(pack: dict, warnings: list[str] | None = None, stage: Staged | None 
             return InstallResult(installed, notes, up_to_date)
         with contextlib.nullcontext(stage) if stage is not None else stage_pack(pack, notes) as current:
             source, files, new_hashes = current
-            for target in usable:
-                mark = _read_mark(target) if _is_pack(target) else {}
-                if (_is_pristine(target) and mark.get("name") == pack["name"]
-                        and mark.get("commit") == pack.get("commit") and mark.get("files") == new_hashes):
-                    notes.append(f"{target}: 이미 최신이라 건너뛰었다")
-                    up_to_date.append(target)
-                    continue
-                _replace_folder(pack, source, files, new_hashes, target, notes)
-                installed.append(target)
+            deploy_to_agents = True
+            try:
+                from clew.core import modes as clew_modes
+                deploy_to_agents = clew_modes.is_skill_active_in_modes(pack["name"])
+            except Exception:
+                deploy_to_agents = True
+            if deploy_to_agents:
+                for target in usable:
+                    mark = _read_mark(target) if _is_pack(target) else {}
+                    if (_is_pristine(target) and mark.get("name") == pack["name"]
+                            and mark.get("commit") == pack.get("commit") and mark.get("files") == new_hashes):
+                        notes.append(f"{target}: 이미 최신이라 건너뛰었다")
+                        up_to_date.append(target)
+                        continue
+                    _replace_folder(pack, source, files, new_hashes, target, notes)
+                    installed.append(target)
+                if installed or up_to_date:
+                    _sync_pool_copy(pack, source, files, new_hashes, notes)
+            else:
+                pool_target = paths.skills_pool_dir() / pack["name"]
+                _sync_pool_copy(pack, source, files, new_hashes, notes)
+                installed.append(pool_target)
+                notes.append(f"{pack['name']}: 현재 경량 모드 비활성 대상이라 공용 풀에만 반영했다")
     return InstallResult(installed, notes, up_to_date)
+
+
+def _sync_pool_copy(
+    pack: dict, source: Path, files: list[Path], new_hashes: dict[str, str], notes: list[str]
+) -> None:
+    """설치 · 갱신한 팩을 `~/.clew/skills/<이름>` 공용 풀에도 동기화한다."""
+    pool_root = paths.skills_pool_dir()
+    if is_link(pool_root):
+        return
+    pool_target = pool_root / pack["name"]
+    if os.path.lexists(pool_target):
+        if not _is_pack(pool_target):
+            return
+        mark = _read_mark(pool_target)
+        if (_is_pristine(pool_target) and mark.get("name") == pack["name"]
+                and mark.get("commit") == pack.get("commit") and mark.get("files") == new_hashes):
+            return
+    _replace_folder(pack, source, files, new_hashes, pool_target, notes)
+
+
+def _pool_folders_for(name: str) -> list[Path]:
+    if not _NAME.fullmatch(name):
+        return []
+    pool_root = paths.skills_pool_dir()
+    if not pool_root.is_dir() or is_link(pool_root):
+        return []
+    matched: list[Path] = []
+    for entry in sorted(pool_root.iterdir()):
+        if not _is_pack(entry):
+            continue
+        mark = _read_mark(entry)
+        if mark.get("name") == name or mark.get("bundle") == name:
+            matched.append(entry)
+    return matched
+
+
+def install_bundle(pack: dict, warnings: list[str] | None = None) -> InstallResult:
+    """단일 팩 또는 `skills/*` 멀티스킬 번들 팩을 1회 스테이징해 설치한다."""
+    notes = warnings if warnings is not None else []
+    installed: list[Path] = []
+    up_to_date: list[Path] = []
+    with _pack_lock():
+        for target in targets(pack):
+            _recover_interrupted(target, notes)
+    with stage_pack_bundle(pack, notes) as items:
+        for sub_pack, sub_stage in items:
+            res = install(sub_pack, notes, sub_stage)
+            installed.extend(res.installed)
+            up_to_date.extend(res.up_to_date)
+    return InstallResult(installed, notes, up_to_date)
+
+
+def pack_summary_state(pack: dict) -> str:
+    """목록 출력용 상태: 단일 팩은 `targets(pack)` 기준, 번들/비활성 팩은 에이전트 및 공용 풀 기준."""
+    states = {state(pack, folder) for folder in targets(pack)} or {"없음"}
+    if states == {"없음"}:
+        bundle_folders = [f for f in installed_folders(pack["name"]) if _read_mark(f).get("bundle") == pack["name"]]
+        if bundle_folders:
+            commits = {_read_mark(f).get("commit") for f in bundle_folders}
+            return "설치됨" if commits == {pack.get("commit")} else "다른 커밋"
+        pool_entries = _pool_folders_for(pack["name"])
+        if pool_entries:
+            commits = {_read_mark(f).get("commit") for f in pool_entries}
+            return "설치됨 (풀)" if commits == {pack.get("commit")} else "다른 커밋 (풀)"
+    return states.pop() if len(states) == 1 else "일부"
+
+
+def installed_external_packs() -> list[dict]:
+    """설치된 외부 원격 팩(`source != "local"`)을 번들 단위로 중복 제거해 돌려준다 (공용 스킬 풀 포함)."""
+    folders, _ = all_installed_folders()
+    pool = paths.skills_pool_dir()
+    if pool.is_dir() and not is_link(pool):
+        try:
+            folders = dedupe_paths(folders + [f for f in sorted(pool.iterdir()) if _is_pack(f)])
+        except OSError:
+            pass
+    grouped: dict[str, dict] = {}
+    for folder in folders:
+        if folder.name.startswith("."):
+            continue
+        mark = _read_mark(folder)
+        source = mark.get("source")
+        if not isinstance(source, str) or not source or source in ("local", "synced"):
+            continue
+        if not source.startswith(("https://", "http://", "file://", "git@")):
+            continue
+        bundle_name = mark.get("bundle")
+        key = bundle_name if isinstance(bundle_name, str) and bundle_name else mark.get("name")
+        if not isinstance(key, str) or not key:
+            continue
+        if key not in grouped:
+            path_val = mark.get("bundle_path") if bundle_name else mark.get("path")
+            grouped[key] = {
+                "name": key,
+                "source": source,
+                "commit": mark.get("commit") if isinstance(mark.get("commit"), str) else "",
+                "path": path_val if isinstance(path_val, str) and path_val else None,
+                "bundle": bool(bundle_name),
+                "license": mark.get("license") if isinstance(mark.get("license"), str) else "unknown (외부 GitHub)",
+                "folders": [],
+            }
+        grouped[key]["folders"].append(folder)
+    return [grouped[k] for k in sorted(grouped)]
+
+
+def check_updates(names: list[str] | None = None) -> list[dict]:
+    """설치된 외부 팩의 원격 HEAD 커밋을 조회해 현재 커밋과 비교한다."""
+    installed = installed_external_packs()
+    if names is not None:
+        wanted = set(names)
+        installed = [item for item in installed if item["name"] in wanted]
+    head_cache: dict[str, tuple[str | None, str | None]] = {}
+    results: list[dict] = []
+    for item in installed:
+        url = item["source"]
+        if url not in head_cache:
+            try:
+                head_cache[url] = (resolve_remote_head(url), None)
+            except PackError as error:
+                head_cache[url] = (None, str(error))
+        latest, err = head_cache[url]
+        current = item["commit"]
+        if err is not None or latest is None:
+            status = "확인 실패"
+        elif latest == current:
+            status = "최신"
+        else:
+            status = "업데이트 있음"
+        results.append({
+            "name": item["name"],
+            "source": url,
+            "current": current,
+            "latest": latest or "",
+            "status": status,
+            "error": err or "",
+            "path": item["path"],
+            "bundle": item["bundle"],
+            "license": item["license"],
+        })
+    return results
 
 
 # --- 제거 -------------------------------------------------------------------------
@@ -598,8 +830,18 @@ def installed_folders(name: str) -> list[Path]:
             continue
         mark = _read_mark(f)
         # 표식 JSON이 깨져 비어 있어도 폴더명이 일치하면 안전 백업 대상으로 포함한다.
-        if mark.get("name") == name or not mark:
+        if mark.get("name") == name or mark.get("bundle") == name or not mark:
             matched.append(f)
+    # 번들 이름으로 설치된 하위 스킬 폴더(예: ponytail-review)도 함께 찾는다.
+    for root in _skill_roots():
+        if not root.is_dir():
+            continue
+        for entry in sorted(root.iterdir()):
+            if not _is_pack(entry):
+                continue
+            mark = _read_mark(entry)
+            if mark.get("bundle") == name:
+                matched.append(entry)
     return dedupe_paths(matched)
 
 
@@ -618,7 +860,8 @@ def all_installed_folders() -> tuple[list[Path], list[str]]:
 
 def remove(name: str, warnings: list[str] | None = None) -> list[Path]:
     folders = installed_folders(name)
-    if not folders:
+    pool_entries = _pool_folders_for(name)
+    if not folders and not pool_entries:
         return []
     notes = warnings if warnings is not None else []
     removed: list[Path] = []
@@ -626,15 +869,32 @@ def remove(name: str, warnings: list[str] | None = None) -> list[Path]:
         for folder in installed_folders(name):
             _dispose_pack_folder(folder, folder.name, notes)
             removed.append(folder)
-    return removed
+        pool_removed: list[Path] = []
+        for entry in _pool_folders_for(name):
+            _dispose_pack_folder(entry, entry.name, notes)
+            pool_removed.append(entry)
+    return removed or pool_removed
+
+
+def removable_folders(name: str) -> list[Path]:
+    """`clew packs remove <이름>`으로 삭제 대상이 되는 에이전트 폴더와 공용 풀 폴더 목록."""
+    return dedupe_paths(installed_folders(name) + _pool_folders_for(name))
 
 
 def remove_all(warnings: list[str] | None = None) -> list[Path]:
-    """`uninstall`용. 표시 파일이 있는 폴더 전부. 1개가 실패해도 나머지를 처리하고 끝에 올린다."""
+    """`uninstall`용. 표시 파일이 있는 에이전트·공용 풀 폴더 전부와 `mode.json`을 정리한다."""
     candidates, errors = all_installed_folders()
+    pool_candidates: list[Path] = []
+    pool_root = paths.skills_pool_dir()
+    if pool_root.is_dir() and not is_link(pool_root):
+        try:
+            pool_candidates = [f for f in sorted(pool_root.iterdir()) if _is_pack(f)]
+        except OSError as error:
+            errors.append(f"{pool_root}: {error}")
     removed: list[Path] = []
+    pool_removed: list[Path] = []
     notes = warnings if warnings is not None else []
-    if candidates:
+    if candidates or pool_candidates:
         with _pack_lock():
             for folder in candidates:
                 try:
@@ -642,6 +902,18 @@ def remove_all(warnings: list[str] | None = None) -> list[Path]:
                     removed.append(folder)
                 except OSError as error:
                     errors.append(f"{folder}: {error}")
+            for folder in pool_candidates:
+                try:
+                    _dispose_pack_folder(folder, folder.name, notes)
+                    pool_removed.append(folder)
+                except OSError as error:
+                    errors.append(f"{folder}: {error}")
+    mode_file = paths.mode_state_file()
+    if mode_file.is_file() and not is_link(mode_file):
+        try:
+            mode_file.unlink()
+        except OSError as error:
+            errors.append(f"{mode_file}: {error}")
     if errors:
         raise PackError("팩을 지우지 못했다: " + " / ".join(errors))
-    return removed
+    return removed or pool_removed

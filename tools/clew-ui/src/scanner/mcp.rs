@@ -34,6 +34,7 @@ fn mcp_item(
         agent,
         origin: origin(managed),
         category: Category::McpServer,
+        external: !managed,
         enabled,
         toggleable: true,
         source_path: path.to_path_buf(),

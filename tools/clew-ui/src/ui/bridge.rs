@@ -17,6 +17,64 @@ fn is_valid_proposal_id(id: &str) -> bool {
             .all(|b| b.is_ascii_alphanumeric() || b == b'-' || b == b'_')
 }
 
+fn is_valid_mode_arg(mode: &str) -> bool {
+    if mode.is_empty() || mode.len() > 32 {
+        return false;
+    }
+    let name = mode
+        .strip_prefix('+')
+        .or_else(|| mode.strip_prefix('-'))
+        .unwrap_or(mode);
+    !name.is_empty()
+        && !name.starts_with('-')
+        && name
+            .bytes()
+            .all(|b| b.is_ascii_alphanumeric() || b == b'-' || b == b'_')
+}
+
+fn summarize_cli_output(label: &str, out: &str) -> String {
+    let lines: Vec<&str> = out
+        .lines()
+        .map(str::trim)
+        .filter(|l| !l.is_empty())
+        .collect();
+    if lines.is_empty() {
+        return format!("{label}: 완료");
+    }
+    if label == "외부 번들 점검" {
+        if lines.len() == 1 && !lines[0].contains("->") {
+            return format!("{label}: {}", lines[0]);
+        }
+        let mut updates = Vec::new();
+        let mut failed = 0usize;
+        for line in &lines {
+            let name = line.split_whitespace().next().unwrap_or("");
+            if line.contains("업데이트 있음") {
+                updates.push(name);
+            } else if line.contains("확인 실패") {
+                failed += 1;
+            }
+        }
+        let total = lines.len();
+        if updates.is_empty() && failed == 0 {
+            return format!("외부 번들 {total}개 모두 최신");
+        }
+        let mut parts = Vec::new();
+        if !updates.is_empty() {
+            parts.push(format!(
+                "업데이트 {}개 ({})",
+                updates.len(),
+                updates.join(", ")
+            ));
+        }
+        if failed > 0 {
+            parts.push(format!("실패 {failed}개"));
+        }
+        return format!("외부 번들 {total}개 점검: {}", parts.join(" · "));
+    }
+    format!("{label}: {}", lines[0])
+}
+
 fn error(message: impl Into<String>) -> Response {
     Response::Error {
         message: message.into(),
@@ -67,14 +125,7 @@ impl App {
             JobOutcome::Cli { label, result } => {
                 self.state.rescan(&self.home);
                 let banner = match result {
-                    Ok(out) => {
-                        let summary = out
-                            .lines()
-                            .find(|l| !l.trim().is_empty())
-                            .map(str::trim)
-                            .unwrap_or("완료");
-                        (true, format!("{label}: {summary}"))
-                    }
+                    Ok(out) => (true, summarize_cli_output(&label, &out)),
                     Err(msg) => (false, msg),
                 };
                 self.state.status_banner = Some(banner);
@@ -141,6 +192,23 @@ impl App {
                     "제안 보류",
                     format!("later:{id}"),
                     vec!["later", &id, "--days", &days_str],
+                );
+            }
+            Request::ApplyMode { mode } => {
+                if !is_valid_mode_arg(&mode) {
+                    return error("잘못된 모드 이름이다");
+                }
+                return self.run_cli_action(
+                    "모드 전환",
+                    format!("mode:{mode}"),
+                    vec!["mode", &mode],
+                );
+            }
+            Request::CheckPacks => {
+                return self.run_cli_action(
+                    "외부 번들 점검",
+                    "packs:check",
+                    vec!["packs", "check"],
                 );
             }
         }
@@ -323,8 +391,49 @@ mod tests {
             r#"{"type":"RejectProposal","id":"--flag"}"#,
             r#"{"type":"SnoozeProposal","id":"ok-id","days":0}"#,
             r#"{"type":"SnoozeProposal","id":"ok-id","days":31}"#,
+            r#"{"type":"ApplyMode","mode":"--help"}"#,
+            r#"{"type":"ApplyMode","mode":""}"#,
+            r#"{"type":"ApplyMode","mode":"core;rm"}"#,
         ] {
             assert_eq!(send(&mut app, bad)["type"], "Error", "{bad}");
         }
+    }
+
+    #[test]
+    fn modes_and_skill_pool_scanned_safely() {
+        let dir = tempfile::tempdir().unwrap();
+        let pool = dir.path().join(".clew/skills");
+        std::fs::create_dir_all(pool.join("spec")).unwrap();
+        std::fs::create_dir_all(pool.join("anvil")).unwrap();
+        std::fs::create_dir_all(pool.join(".hidden")).unwrap();
+        std::fs::write(
+            dir.path().join(".clew/mode.json"),
+            r#"{"active":["core","design"]}"#,
+        )
+        .unwrap();
+
+        let mut app = App::new(dir.path().into(), None);
+        let scan = send(&mut app, r#"{"type":"Scan"}"#);
+        assert_eq!(scan["report"]["pool_skill_count"], 2);
+        assert_eq!(scan["report"]["active_modes"], json!(["core", "design"]));
+        assert!(scan["report"]["available_modes"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .any(|v| v == "core"));
+        assert!(is_valid_mode_arg("core"));
+        assert!(is_valid_mode_arg("+design"));
+        assert!(is_valid_mode_arg("-docs"));
+        assert!(!is_valid_mode_arg("--flag"));
+        assert!(!is_valid_mode_arg("+-bad"));
+
+        let check_out = "egm  aaa -> aaa  최신\nhumanizer  bbb -> ccc  업데이트 있음\nponytail  ddd -> eee  업데이트 있음\n";
+        let sum = summarize_cli_output("외부 번들 점검", check_out);
+        assert!(
+            sum.contains("3개 점검")
+                && sum.contains("업데이트 2개")
+                && sum.contains("humanizer, ponytail"),
+            "{sum}"
+        );
     }
 }

@@ -18,6 +18,7 @@ description: 논문 출처 결속·철회 대조·결정론 CLI 게이트(H1~H7)
 ## 경보 및 단독 세션 규칙
 - 격리 CoVe는 별도 세션에서 1회 수행한다(같은 대화 안 CoVe는 A3).
 - T3 주장은 `maestro`로 이질 에이전트 2차 격리 검토(`reviews`)를 거치지 않으면 `미확정`까지만 낸다.
+- 문헌 검색(OpenAlex · PubMed · arXiv) 시 동료심사 여부·출판 연도·인용 맥락을 구분해 프리프린트와 정식 학회/저널을 혼동하지 않는다.
 - 세부 스키마 · 규칙 · 출처 제한은 `references/schema_*.json`, `references/risk_rules.json`, `references/sources.md`를 필요할 때 읽는다.
 
 ## 검증 오라클 (완료 판정 명령)

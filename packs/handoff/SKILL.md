@@ -1,6 +1,6 @@
 ---
 name: handoff
-description: Writes HANDOFF.md (or HANDOFF.compact.md on compact) so the next session can continue without this chat, recording as done only what has run evidence. Auto-triggers when finishing a milestone, asked for a handoff, or right before automatic context compaction (/compact).
+description: 마일스톤 완료·인계 요청·자동 컴팩트 직전에 실행 증거만 담아 HANDOFF.md(또는 HANDOFF.compact.md)를 작성한다.
 ---
 
 # 인계 문서 만들기
@@ -35,7 +35,7 @@ description: Writes HANDOFF.md (or HANDOFF.compact.md on compact) so the next se
 ## 순서
 1. 이 세션에서 한 일을 되짚는다. `git status`, `git log -1`, `git diff --stat`으로 변경과 마지막 커밋을 확인한다.
 2. 하위 에이전트나 자식 세션이 실행 중인지 확인한다. 세션 목록 도구가 있으면(예: `list_sessions`, linked: true) 그것으로 본다. 실행 중이면 "꼭 알아야 할 사실"에 적고 보관하지 말라고 쓴다.
-3. 이번 세션에서 발견했으나 아직 적지 않은 함정 · 삽질 · 환경 제약이 있으면 `docs/함정_기록.md` 끝에 1줄씩 덧붙인다.
+3. 이번 세션에서 발견했으나 아직 적지 않은 함정 · 삽질 · 환경 제약이 있으면 `docs/함정_기록.md` 끝에 1줄씩 덧붙이고, 확정된 설계·범위 결정이 `docs/결정_기록.md`에 빠지지 않았는지 확인한다.
 4. `docs/함정_기록.md`가 있으면 마지막 10줄 사본과 경로 포인터를 인계 문서의 `## 최근 함정 색인 (사본)` 절에 옮긴다(없으면 "없음").
 5. 프로젝트 루트의 `HANDOFF.md`를 아래 양식으로 쓴다.
 6. 파일 경로와 아래 3줄만 사용자에게 알린다.

@@ -70,6 +70,10 @@ pub(super) enum Request {
         id: String,
         days: u8,
     },
+    ApplyMode {
+        mode: String,
+    },
+    CheckPacks,
 }
 
 #[derive(Serialize)]

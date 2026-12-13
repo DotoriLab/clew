@@ -925,5 +925,138 @@ class PycacheIgnoreTest(PackHome):
         self.assertTrue(packs._is_pristine(target))
 
 
+class PluginBundleBridgeTest(PackHome):
+    def make_bundle_bare(self, files: dict[str, str], name: str = "bundle.git") -> Path:
+        repo = self.tmp / f"src-{name}"
+        repo.mkdir(parents=True, exist_ok=True)
+        subprocess.run(
+            ["git", "-C", str(repo), "-c", "user.name=t", "-c", "user.email=t@localhost",
+             "init", "-q"], check=True,
+        )
+        for rel, text in files.items():
+            p = repo / rel
+            p.parent.mkdir(parents=True, exist_ok=True)
+            p.write_text(text, encoding="utf-8")
+        subprocess.run(["git", "-C", str(repo), "add", "-A"], check=True)
+        subprocess.run(
+            ["git", "-C", str(repo), "-c", "user.name=t", "-c", "user.email=t@localhost",
+             "-c", "commit.gpgsign=false", "commit", "-q", "-m", "bundle"], check=True,
+        )
+        bare = self.tmp / name
+        subprocess.run(["git", "clone", "--bare", "-q", str(repo), str(bare)], check=True)
+        return bare
+
+    def test_external_plugin_bundle_installs_all_skills_to_all_agents_and_removes_together(self):
+        # 3대 에이전트 모두 프로필에 등록
+        profile = self.home / ".clew" / "profile" / "profile.json"
+        data = json.loads(profile.read_text(encoding="utf-8"))
+        data["agents"] = ["claude", "codex", "antigravity"]
+        profile.write_text(json.dumps(data), encoding="utf-8")
+
+        bare = self.make_bundle_bare({
+            "README.md": "# ponytail plugin\n",
+            "skills/ponytail/SKILL.md": "---\ndescription: lazy senior dev\n---\n# Ponytail\n",
+            "skills/ponytail-review/SKILL.md": "---\ndescription: review diff\n---\n# Review\n",
+        })
+        allowing = functools.partial(packs.resolve_github_pack, allow_file=True)
+        with mock.patch.object(packs, "github_url", return_value=bare.as_uri()), \
+                mock.patch.object(packs, "resolve_github_pack", allowing), \
+                mock.patch("clew.commands.packs.confirm_human", return_value=True) as confirm:
+            code, output = self.call("packs", "install", "alice/ponytail")
+        self.assertEqual(code, 0, output)
+        body = confirm.call_args.args[1]
+        self.assertIn("ponytail-review", body)
+
+        roots = [
+            self.home / ".claude" / "skills",
+            self.home / ".agents" / "skills",
+            self.home / ".gemini" / "config" / "skills",
+        ]
+        for root in roots:
+            for skill_name in ("ponytail", "ponytail-review"):
+                target = root / skill_name
+                self.assertTrue((target / "SKILL.md").is_file(), f"{target} 누락")
+                mark = json.loads((target / packs.MARK).read_text(encoding="utf-8"))
+                self.assertEqual(mark["name"], skill_name)
+                self.assertEqual(mark["bundle"], "ponytail")
+
+        # 번들 이름으로 제거 시 하위 스킬이 3대 에이전트에서 모두 제거된다
+        code, output = self.call("packs", "remove", "ponytail", "--yes")
+        self.assertEqual(code, 0, output)
+        for root in roots:
+            for skill_name in ("ponytail", "ponytail-review"):
+                self.assertFalse((root / skill_name).exists(), f"{root / skill_name} 잔존")
+
+    def test_packs_check_and_upgrade_tracks_upstream_commits_with_human_approval(self):
+        bare = self.make_bundle_bare({
+            "skills/ponytail/SKILL.md": "---\ndescription: v1\n---\n# v1\n",
+            "skills/ponytail-review/SKILL.md": "---\ndescription: r1\n---\n# r1\n",
+        }, name="up-bundle.git")
+        allowing = functools.partial(packs.resolve_github_pack, allow_file=True)
+        with mock.patch.object(packs, "github_url", return_value=bare.as_uri()), \
+                mock.patch.object(packs, "resolve_github_pack", allowing), \
+                mock.patch("clew.commands.packs.confirm_human", return_value=True):
+            code, output = self.call("packs", "install", "alice/ponytail")
+        self.assertEqual(code, 0, output)
+
+        # 변경 전 check -> 최신
+        code, out = self.call("packs", "check")
+        self.assertEqual(code, 0, out)
+        self.assertIn("ponytail", out)
+        self.assertIn("최신", out)
+
+        # 업스트림에 새 커밋 푸시
+        src = self.tmp / "src-up-bundle.git"
+        (src / "skills/ponytail/SKILL.md").write_text("---\ndescription: v2\n---\n# v2\n", encoding="utf-8")
+        subprocess.run(["git", "-C", str(src), "add", "-A"], check=True)
+        subprocess.run(
+            ["git", "-C", str(src), "-c", "user.name=t", "-c", "user.email=t@localhost",
+             "-c", "commit.gpgsign=false", "commit", "-q", "-m", "v2"], check=True,
+        )
+        subprocess.run(["git", "-C", str(src), "push", "-q", str(bare), "HEAD"], check=True)
+
+        # 변경 후 check -> 업데이트 있음
+        code, out = self.call("packs", "check")
+        self.assertEqual(code, 0, out)
+        self.assertIn("업데이트 있음", out)
+
+        # upgrade 실행 -> 사람 승인 후 v2 반영
+        with mock.patch("clew.commands.packs.confirm_human", return_value=True) as confirm:
+            code, out = self.call("packs", "upgrade", "ponytail")
+        self.assertEqual(code, 0, out)
+        self.assertTrue(confirm.called)
+        self.assertIn("# v2", (self.skills / "ponytail" / "SKILL.md").read_text(encoding="utf-8"))
+
+        # 업그레이드 뒤 다시 check -> 최신
+        code, out = self.call("packs", "check")
+        self.assertEqual(code, 0, out)
+        self.assertIn("최신", out)
+
+    def test_installed_external_packs_finds_pool_only_bundles_and_ignores_synced(self):
+        pool = self.home / ".clew" / "skills"
+        ext = pool / "demo-ext"
+        ext.mkdir(parents=True)
+        (ext / "SKILL.md").write_text("# ext\n", encoding="utf-8")
+        (ext / packs.MARK).write_text(json.dumps({
+            "name": "demo-ext",
+            "bundle": "demo-bundle",
+            "source": "https://github.com/example/demo.git",
+            "commit": "a" * 40,
+        }), encoding="utf-8")
+
+        synced = pool / "demo-synced"
+        synced.mkdir(parents=True)
+        (synced / "SKILL.md").write_text("# synced\n", encoding="utf-8")
+        (synced / packs.MARK).write_text(json.dumps({
+            "name": "demo-synced",
+            "source": "synced",
+            "commit": "",
+        }), encoding="utf-8")
+
+        found = packs.installed_external_packs()
+        names = [item["name"] for item in found]
+        self.assertEqual(names, ["demo-bundle"])
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -133,10 +133,10 @@ function renderCoreArchitecture(items, onOpenFilter, onResetView, onClose) {
       filter: { category: "All" },
     },
     {
-      tier: "L4", title: "네이티브 GUI · WebGL2 시각화",
-      modules: "tools/clew-ui (scanner · toggle · bridge) · shaders.js · graph.js · panel.js",
+      tier: "L4", title: "네이티브 GUI · 플랫 제어판 · 계층 도면",
+      modules: "tools/clew-ui (scanner · toggle · bridge) · loom.js · panel.js · app.js",
       stat: `전체 ${countOf(() => true)}`,
-      desc: "읽기 전용 디스크 스캔, 가역 토글 브리지, 3D 털실 행성계 렌더러로 분리된 UI 계층입니다.",
+      desc: "읽기 전용 디스크 스캔, 가역 토글 브리지, 무카드 플랫 제어판 및 순수 SVG 계층 도면으로 분리된 UI 계층입니다.",
       filter: null,
     },
   ];
@@ -164,12 +164,9 @@ function renderCoreArchitecture(items, onOpenFilter, onResetView, onClose) {
     el("div", { class: "arch-layers" }, ...cards),
   );
 
-  const resetBtn = el("button", { type: "button", class: "primary" }, "행성계 시점 초기화");
-  resetBtn.addEventListener("click", () => {
-    onResetView();
-    onClose();
-  });
-  const foot = el("div", { class: "rail-foot" }, resetBtn);
+  const closeFootBtn = el("button", { type: "button", class: "primary" }, "닫기");
+  closeFootBtn.addEventListener("click", onClose);
+  const foot = el("div", { class: "rail-foot" }, closeFootBtn);
   rail.replaceChildren(head, body, foot);
 }
 
@@ -186,71 +183,6 @@ function renderDiffPreview(preview) {
     pre.append(el("span", { class: cls }, line), "\n");
   }
   return pre;
-}
-
-function renderEvolutionHub(proposals, busy, onAction, onClose) {
-  const rail = $("rail");
-  rail.hidden = false;
-  const list = proposals || [];
-
-  const closeBtn = el("button", { type: "button", class: "rail-close", "aria-label": "진화 관제소 닫기" }, "닫기");
-  closeBtn.addEventListener("click", onClose);
-  const head = el("div", { class: "rail-head" },
-    el("span", { class: "rail-meta" }, `항성 진화 관제소 · 대기 ${list.length}건`),
-    closeBtn);
-
-  const scanBtn = el(
-    "button",
-    { type: "button", class: "primary evo-scan-btn", ...(busy ? { disabled: "" } : {}) },
-    busy ? "신호 분석 · 처리 중..." : "최근 14일 신호 자동 분석 · 제안 생성",
-  );
-  scanBtn.addEventListener("click", () => onAction("EvolveAuto", {}));
-
-  const intro = el("div", { class: "desc-box" },
-    el("p", {}, "터미널 명령 없이 최근 14일 로컬 신호(반복 오류 · 빠른 재시도 · 토큰 초과)를 분석해 규칙 후보를 생성합니다. 승인 · 거절 시 OS 확인 창이 열립니다."),
-    scanBtn,
-  );
-
-  const cardsWrap = el("div", { class: "evo-list" });
-  if (list.length === 0) {
-    cardsWrap.append(
-      el("div", { class: "evo-empty" },
-        el("strong", {}, "대기 중인 제안이 없습니다."),
-        el("p", {}, "위 [최근 14일 신호 자동 분석 · 제안 생성] 버튼을 눌러 새 개선 후보를 찾아보세요.")),
-    );
-  } else {
-    for (const p of list) {
-      const kindLabel = PROPOSAL_KINDS[p.kind] || p.kind;
-      const snoozeNote = p.snoozed_until ? ` · 보류(~${p.snoozed_until.slice(0, 10)})` : "";
-      const approveBtn = el("button", { type: "button", class: "primary evo-btn", ...(busy ? { disabled: "" } : {}) }, "승인");
-      const laterBtn = el("button", { type: "button", class: "ghost evo-btn", ...(busy ? { disabled: "" } : {}) }, "7일 보류");
-      const rejectBtn = el("button", { type: "button", class: "ghost evo-btn danger", ...(busy ? { disabled: "" } : {}) }, "거절");
-
-      approveBtn.addEventListener("click", () => onAction("ApproveProposal", { id: p.id }));
-      laterBtn.addEventListener("click", () => onAction("SnoozeProposal", { id: p.id, days: 7 }));
-      rejectBtn.addEventListener("click", () => onAction("RejectProposal", { id: p.id }));
-
-      const card = el("article", { class: "evo-card" },
-        el("div", { class: "evo-head" },
-          el("span", { class: `evo-kind kind-${p.kind}` }, kindLabel),
-          el("span", { class: "evo-agent" }, p.agent),
-          el("span", { class: "evo-date" }, `${(p.created || "").slice(0, 10)}${snoozeNote}`)),
-        el("h3", { class: "evo-summary" }, p.summary || p.id),
-        renderDiffPreview(p.preview),
-        el("div", { class: "evo-actions" }, approveBtn, laterBtn, rejectBtn),
-      );
-      cardsWrap.append(card);
-    }
-  }
-
-  const body = el("div", { class: "rail-body" },
-    el("h2", {}, "규칙 진화 · 승인 큐"),
-    intro,
-    cardsWrap,
-  );
-  const foot = el("div", { class: "rail-foot" },
-    el("p", { class: "muted" }, "승인된 규칙은 로컬 profile Git에 커밋되며 `clew rollback`으로 언제든 되돌릴 수 있습니다."));
-  rail.replaceChildren(head, body, foot);
 }
 
 function openConfirm(item, preview) {
@@ -275,6 +207,7 @@ let toastTimer;
 function toast(ok, text) {
   clearTimeout(toastTimer);
   $("toast-text").textContent = text;
+  $("toast").setAttribute("role", ok ? "status" : "alert");
   $("toast").classList.toggle("error", !ok);
   $("toast").hidden = false;
   if (ok) toastTimer = setTimeout(() => { $("toast").hidden = true; }, 6000);

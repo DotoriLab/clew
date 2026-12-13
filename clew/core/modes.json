@@ -1,0 +1,80 @@
+{
+  "modes": [
+    {
+      "name": "core",
+      "label": "핵심 기본",
+      "skills": ["spec", "anvil", "blueprint", "handoff", "ship", "maestro", "recall", "evolve"]
+    },
+    {
+      "name": "design",
+      "label": "UI·디자인",
+      "skills": [
+        "frontend-design", "clash", "nothing-design", "stageshow", "anatomy",
+        "impeccable", "apple-design", "emil-design-eng", "design-taste-frontend",
+        "design", "design-system", "ui-styling", "brand", "banner-design",
+        "hallmark", "learn-taste", "pick-ui-library", "break-ui", "prototype",
+        "artifact-emulator",
+        "animate", "animation-performance", "animation-vocabulary", "choreograph",
+        "find-animation-opportunities", "gestures", "improve-animations",
+        "remove-animations", "review-animations"
+      ]
+    },
+    {
+      "name": "docs",
+      "label": "문서·HWPX·PDF",
+      "skills": [
+        "gongmun-style", "hwpx-core", "hwpx-edit", "hwpx-from-image",
+        "hwpx-gongmun", "hwpx-objects", "hwpx-page", "hwpx-readability",
+        "hwpx-security", "hwpx-table", "hwpx-text",
+        "folio", "tone", "humanizer",
+        "docx", "pdf", "pptx", "xlsx", "slides"
+      ]
+    },
+    {
+      "name": "review",
+      "label": "리뷰·QA",
+      "skills": [
+        "ponytail", "ponytail-audit", "ponytail-debt", "ponytail-gain",
+        "ponytail-help", "ponytail-review", "ponytail-task-to-pr",
+        "egm", "egm-bootstrap", "egm-brainstorm", "egm-draft",
+        "egm-drift-report", "egm-lite", "egm-resolve", "egm-review",
+        "egm-review-loop",
+        "improve", "comb", "stack-craft", "qa-guard"
+      ]
+    },
+    {
+      "name": "research",
+      "label": "리서치·Obsidian·AI",
+      "skills": [
+        "assay", "stem", "graphify", "harvest", "refresh", "ai-ml",
+        "defuddle", "json-canvas", "knap",
+        "obsidian-bases", "obsidian-cli", "obsidian-headless", "obsidian-markdown"
+      ]
+    },
+    {
+      "name": "security",
+      "label": "보안",
+      "skills": ["sec-audit"]
+    },
+    {
+      "name": "backend",
+      "label": "백엔드",
+      "skills": ["backend-db", "stack-craft"]
+    },
+    {
+      "name": "mobile",
+      "label": "모바일",
+      "skills": ["mobile-app", "stack-craft"]
+    },
+    {
+      "name": "infra",
+      "label": "인프라",
+      "skills": ["infra-ops", "sec-audit"]
+    },
+    {
+      "name": "hw",
+      "label": "하드웨어",
+      "skills": ["wire", "anatomy"]
+    }
+  ]
+}

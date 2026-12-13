@@ -15,13 +15,10 @@ pub fn asset(path: &str) -> Option<(&'static str, &'static [u8])> {
         "/index.html" => (HTML, include_bytes!("assets/index.html")),
         "/styles.css" => (CSS, include_bytes!("assets/styles.css")),
         "/descriptions.js" => (JS, include_bytes!("assets/descriptions.js")),
-        "/shaders.js" => (JS, include_bytes!("assets/shaders.js")),
-        "/graph.js" => (JS, include_bytes!("assets/graph.js")),
+        "/loom.js" => (JS, include_bytes!("assets/loom.js")),
         "/panel.js" => (JS, include_bytes!("assets/panel.js")),
         "/app.js" => (JS, include_bytes!("assets/app.js")),
         "/mascot.jpg" => ("image/jpeg", include_bytes!("assets/mascot-icon.jpg")),
-        "/atelier-desk.jpg" => ("image/jpeg", include_bytes!("assets/atelier-desk.jpg")),
-        "/atelier-sprites.png" => ("image/png", include_bytes!("assets/atelier-sprites.png")),
         _ => return None,
     })
 }

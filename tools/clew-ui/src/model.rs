@@ -69,6 +69,7 @@ pub struct HarnessItem {
     pub agent: Agent,
     pub origin: Origin,
     pub category: Category,
+    pub external: bool,
     pub enabled: bool,
     pub toggleable: bool,
     pub source_path: PathBuf,
@@ -103,6 +104,13 @@ pub struct PendingProposal {
     pub snoozed_until: Option<String>,
 }
 
+#[derive(Debug, Clone, Serialize)]
+pub struct ModeInfo {
+    pub name: String,
+    pub skill_count: usize,
+    pub estimated_tokens: u64,
+}
+
 #[derive(Debug, Default, Serialize)]
 pub struct ScanReport {
     pub items: Vec<HarnessItem>,
@@ -110,6 +118,10 @@ pub struct ScanReport {
     pub token_costs: Vec<AgentTokenCost>,
     pub pending_count: usize,
     pub pending_proposals: Vec<PendingProposal>,
+    pub active_modes: Vec<String>,
+    pub available_modes: Vec<String>,
+    pub mode_infos: Vec<ModeInfo>,
+    pub pool_skill_count: usize,
 }
 
 /// 비활성 사용자 훅 1개. `~/.clew/ui-disabled/hooks.json`의 원소다.

@@ -11,9 +11,10 @@ mod skills;
 use crate::fs_safe;
 use crate::mask;
 use crate::model::{
-    Agent, AgentTokenCost, Category, Origin, PendingProposal, ScanReport, ScanWarning,
+    Agent, AgentTokenCost, ModeInfo, Origin, PendingProposal, ScanReport, ScanWarning,
 };
 use serde_json::Value;
+use std::collections::HashMap;
 use std::fs;
 use std::io::{ErrorKind, Read};
 use std::path::{Path, PathBuf};
@@ -45,13 +46,170 @@ pub fn scan_home(home: &Path, local_app_data: Option<&Path>) -> ScanReport {
     if let Some(local) = local_app_data {
         clew::scan_privacy(&mut context, &local.join("clew/state.json"));
     }
-    skills::scan(&mut context);
+    let skill_tokens = skills::scan(&mut context);
     plugins::scan(&mut context);
     mcp::scan(&mut context);
     hooks::scan(&mut context);
-    scan_token_costs(&mut context);
+    scan_token_costs(&mut context, skill_tokens);
     scan_pending(&mut context);
+    scan_modes(&mut context);
     context.report
+}
+
+/// Python `clew/core/modes.json` 단일 정본 스키마를 컴파일 타임에 내장한다.
+const MODES_SCHEMA_JSON: &str = include_str!("../../../../clew/core/modes.json");
+
+fn default_mode_skills() -> Vec<(String, Vec<String>)> {
+    let Ok(val) = serde_json::from_str::<Value>(MODES_SCHEMA_JSON) else {
+        return Vec::new();
+    };
+    val.get("modes")
+        .and_then(Value::as_array)
+        .map(|arr| {
+            arr.iter()
+                .filter_map(|entry| {
+                    let name = entry.get("name")?.as_str()?.to_string();
+                    let skills = entry
+                        .get("skills")?
+                        .as_array()?
+                        .iter()
+                        .filter_map(Value::as_str)
+                        .map(str::to_string)
+                        .collect();
+                    Some((name, skills))
+                })
+                .collect()
+        })
+        .unwrap_or_default()
+}
+
+fn extract_skill_desc_tokens(skill_dir: &Path) -> u64 {
+    let md = skill_dir.join("SKILL.md");
+    if !md.is_file() || fs_safe::is_link(&md) {
+        return 0;
+    }
+    let mut bytes = Vec::new();
+    if fs::File::open(&md)
+        .and_then(|f| f.take(16 * 1024).read_to_end(&mut bytes))
+        .is_err()
+    {
+        return 0;
+    }
+    let text = String::from_utf8_lossy(&bytes);
+    estimate_tokens(&skills::frontmatter_description(&text))
+}
+
+fn scan_modes(context: &mut ScanContext) {
+    let clew_dir = context.home.join(".clew");
+    let mut mode_map = default_mode_skills();
+
+    // 1. 공용 스킬 풀 개수 및 스킬별 description 토큰 캐시 (~/.clew/skills/)
+    let pool_dir = clew_dir.join("skills");
+    let mut pool_tokens: HashMap<String, u64> = HashMap::new();
+    if !fs_safe::is_link(&clew_dir) && !fs_safe::is_link(&pool_dir) {
+        if let Ok(entries) = fs::read_dir(&pool_dir) {
+            for entry in entries.flatten() {
+                let p = entry.path();
+                if p.is_dir() && !fs_safe::is_link(&p) {
+                    if let Some(name) = p.file_name().and_then(|n| n.to_str()) {
+                        if !name.starts_with('.') {
+                            pool_tokens.insert(name.to_string(), extract_skill_desc_tokens(&p));
+                        }
+                    }
+                }
+            }
+        }
+    }
+    context.report.pool_skill_count = pool_tokens.len();
+
+    // 2. 현재 활성 모드 (~/.clew/mode.json)
+    let mode_file = clew_dir.join("mode.json");
+    let mut active: Vec<String> = Vec::new();
+    if !fs_safe::is_link(&clew_dir) && mode_file.is_file() && !fs_safe::is_link(&mode_file) {
+        let mut bytes = Vec::new();
+        if fs::File::open(&mode_file)
+            .and_then(|f| f.take(PENDING_READ_LIMIT).read_to_end(&mut bytes))
+            .is_ok()
+        {
+            let text = fs_safe::strip_bom(&String::from_utf8_lossy(&bytes)).to_string();
+            if let Ok(val) = serde_json::from_str::<Value>(&text) {
+                if let Some(arr) = val.get("active").and_then(Value::as_array) {
+                    active = arr
+                        .iter()
+                        .filter_map(Value::as_str)
+                        .filter(|s| !s.is_empty())
+                        .map(str::to_string)
+                        .collect();
+                }
+            }
+        }
+    }
+    if active.is_empty() {
+        active.push("all".to_string());
+    }
+
+    // 3. 사용자 정의 모드 (~/.clew/profile/profile.json의 modes 키)
+    let profile_file = clew_dir.join("profile/profile.json");
+    if !fs_safe::is_link(&clew_dir) && profile_file.is_file() && !fs_safe::is_link(&profile_file) {
+        let mut bytes = Vec::new();
+        if fs::File::open(&profile_file)
+            .and_then(|f| f.take(PENDING_READ_LIMIT).read_to_end(&mut bytes))
+            .is_ok()
+        {
+            let text = fs_safe::strip_bom(&String::from_utf8_lossy(&bytes)).to_string();
+            if let Ok(val) = serde_json::from_str::<Value>(&text) {
+                if let Some(map) = val.get("modes").and_then(Value::as_object) {
+                    for (key, list) in map {
+                        if key.is_empty() || key == "all" {
+                            continue;
+                        }
+                        let Some(arr) = list.as_array() else {
+                            continue;
+                        };
+                        let skills: Vec<String> = arr
+                            .iter()
+                            .filter_map(Value::as_str)
+                            .filter(|s| !s.is_empty())
+                            .map(str::to_string)
+                            .collect();
+                        if let Some(existing) = mode_map.iter_mut().find(|(k, _)| k == key) {
+                            existing.1 = skills;
+                        } else {
+                            mode_map.push((key.clone(), skills));
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    let available: Vec<String> = mode_map.iter().map(|(k, _)| k.clone()).collect();
+    let mode_infos: Vec<ModeInfo> = mode_map
+        .into_iter()
+        .map(|(name, skills)| {
+            let mut present = 0usize;
+            let mut tok = 0u64;
+            for s in &skills {
+                if let Some(&t) = pool_tokens.get(s) {
+                    present += 1;
+                    tok += t;
+                }
+            }
+            ModeInfo {
+                name,
+                skill_count: if pool_tokens.is_empty() {
+                    skills.len()
+                } else {
+                    present
+                },
+                estimated_tokens: tok,
+            }
+        })
+        .collect();
+
+    context.report.active_modes = active;
+    context.report.available_modes = available;
+    context.report.mode_infos = mode_infos;
 }
 
 fn scan_pending(context: &mut ScanContext) {
@@ -121,13 +279,13 @@ fn scan_pending(context: &mut ScanContext) {
     context.report.pending_proposals = proposals;
 }
 
-fn scan_token_costs(context: &mut ScanContext) {
+fn scan_token_costs(context: &mut ScanContext, skill_tokens_by_agent: [u64; 3]) {
     let targets = [
-        (Agent::Claude, ".claude/CLAUDE.md"),
-        (Agent::Codex, ".codex/AGENTS.md"),
-        (Agent::Antigravity, ".gemini/config/GEMINI.md"),
+        (0usize, Agent::Claude, ".claude/CLAUDE.md"),
+        (1usize, Agent::Codex, ".codex/AGENTS.md"),
+        (2usize, Agent::Antigravity, ".gemini/config/GEMINI.md"),
     ];
-    for (agent, rel) in targets {
+    for (idx, agent, rel) in targets {
         let path = context.home.join(rel);
         let file_tokens = if path.is_file() && !fs_safe::is_link(&path) {
             let mut bytes = Vec::new();
@@ -140,13 +298,7 @@ fn scan_token_costs(context: &mut ScanContext) {
         } else {
             0
         };
-        let skill_tokens: u64 = context
-            .report
-            .items
-            .iter()
-            .filter(|it| it.agent == agent && it.category == Category::Skill && it.enabled)
-            .map(|it| it.tokens)
-            .sum();
+        let skill_tokens = skill_tokens_by_agent[idx];
         context.report.token_costs.push(AgentTokenCost {
             agent,
             file_tokens,
