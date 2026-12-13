@@ -1,10 +1,10 @@
-English | [한국어](README.ko.md) | [Website](https://dotorilab.github.io/clew/) | [Download clew.exe (v1.2.0)](https://github.com/DotoriLab/clew/releases/latest/download/clew.exe)
+English | [한국어](README.ko.md) | [Website](https://dotorilab.github.io/clew/) | [Download clew.exe (v1.3.3)](https://github.com/DotoriLab/clew/releases/latest/download/clew.exe)
 
 <p align="center">
   <img src="assets/clew-mascot.jpg" alt="clew (실타래)" width="148" />
 </p>
 
-<h1 align="center">clew (실타래) v1.2</h1>
+<h1 align="center">clew (실타래) v1.3.3</h1>
 
 <p align="center">
   An evolving harness that manages instruction files and hooks for Claude Code, Codex, and Antigravity from one place,<br/>
@@ -27,21 +27,21 @@ English | [한국어](README.ko.md) | [Website](https://dotorilab.github.io/clew
 |:---:|:---:|:---:|:---:|
 | Windows · macOS · Linux | Claude Code · Codex · Antigravity | 0 (Python 3.11+ stdlib · single Rust GUI binary) | [MIT](LICENSE) |
 
-## 3D Yarn Orrery GUI (`clew.exe`)
+## Native Flat Control Center GUI (`clew.exe`)
 
-`clew-ui` lays out scattered hooks, MCP servers, skills, and plugins across a 3D yarn planetary system. It ships as a single Rust + WebView2 + pure WebGL2 binary (~1.8 MB) and masks tokens and secrets as `***` before anything reaches the screen.
+`clew-ui` brings scattered hooks, MCP servers, skills, plugins, modes, and evolution proposals into one crisp native desktop utility. It ships as a single Rust + system WebView2 binary (~2.0 MB, zero WebGL2 or runtime dependencies) and masks tokens and secrets as `***` before anything reaches the screen.
 
 <p align="center">
-  <img src="assets/clew-ui-hero.png" alt="clew-ui 3D yarn planetary system overview showing central golden yarn star orbited by Claude, Codex, Antigravity, Shared planets and outer nebulae" width="100%" />
+  <img src="assets/clew-ui-hero.png" alt="clew-ui v1.3.3 flat desktop control center in warm paper light theme showing instant search, 10-mode token strip, inline toggles, per-agent token breakdown, and inline evolution approval" width="100%" />
 </p>
 
-| Planet 285% focus (click `Claude`) | Five-layer core panel (click the star) |
+| Dark theme (`Paper` ↔ `Night`) | Pure SVG Architecture Loom tab |
 |:---:|:---:|
-| <img src="assets/clew-ui-focus.png" alt="Claude planet 285% zoom view" width="100%" /> | <img src="assets/clew-ui-core.png" alt="L0 to L4 five-layer architecture panel" width="100%" /> |
+| <img src="assets/clew-ui-dark.png" alt="clew-ui dark theme view" width="100%" /> | <img src="assets/clew-ui-loom.png" alt="clew-ui pure SVG layered loom diagram" width="100%" /> |
 
-- **Star**: the shared core (rules, security contract, sync engine). Click it to open the L0–L4 architecture panel.
-- **Planets, moons, nebulae**: Claude, Codex, Antigravity, and Shared planets orbit with hook, MCP, skill, and plugin moons. External MCP servers and plugins live in outer nebulae.
-- **Download**: grab [`clew.exe` from the latest release](https://github.com/DotoriLab/clew/releases/latest/download/clew.exe), or run `.\install.cmd --with-gui` on Windows to install the CLI and drop `clew.exe` onto your Desktop.
+- **One-screen 10-second utility**: instant `Ctrl+K` search, 10-mode matrix with live token estimates, inline reversible toggles with diff confirmation, per-agent token breakdown bars, and 14-day local-signal evolution inbox right on the main screen.
+- **Pure SVG Loom**: switch to the `Loom` tab to inspect the L0 core → shared skill pool / guard hooks / external bundles → 3-agent hierarchy at a glance.
+- **Download**: grab [`clew.exe` from the latest release](https://github.com/DotoriLab/clew/releases/latest/download/clew.exe) (Windows, macOS arm64, Linux x64), or run `.\install.cmd --with-gui` on Windows to install the CLI and drop `clew.exe` onto your Desktop.
 
 ## Architecture at a glance
 
@@ -56,21 +56,22 @@ English | [한국어](README.ko.md) | [Website](https://dotorilab.github.io/clew
 | **L0** | Core rules & security contract | Safety and collaboration rules plus the `***` secret-masking invariant |
 | **L1** | CLI, sync & feature engine | Non-invasive sync for `CLAUDE.md` / `AGENTS.md` / `GEMINI.md` and 12 optional features |
 | **L2** | Five hook & guard modules | Blocks risky commands, secret-file reads, and `sleep` polling loops |
-| **L3** | Agent systems & skill packs | Per-agent 19+ skill packs, MCP servers, plugins, and Obsidian vault lookup |
-| **L4** | Native GUI (`clew.exe`) | WebGL2 yarn orrery visualization and live list toggling |
+| **L3** | Shared skill pool, modes & bundles | `~/.clew/skills/` single source, 10 context modes (`clew mode`), on-demand routing table, MCP & vault |
+| **L4** | Native GUI (`clew.exe`) | Flat hairline desktop control center, 1-click mode/toggle/evolution approval, and pure SVG loom |
 
 ### Core features
 
 | Feature | Key command | Why it helps |
 |---|---|---|
-| 3D Orrery GUI | `.\install.cmd --with-gui` · `clew.exe` | Inspect and toggle hooks, MCP servers, skills, and plugins across all 3 agents |
-| Rule evolution | `/evolve` → `clew approve` · `clew rollback` | Only rules your agent proposed and you approved land in local git. Undo any time |
+| Flat Control Center GUI | `.\install.cmd --with-gui` · `clew.exe` | 2 MB single binary for instant search, mode switching, reversible toggles, token breakdown, and evolution approval |
+| Shared skill pool & modes | `clew mode core` · `clew mode +design` | Keeps only `core` loaded (up to -83% skill tokens) while injecting a compact on-demand routing table for inactive domains |
+| Command-free rule evolution | `clew evolve --auto` · GUI Evolution Inbox | Analyzes 14-day local signals into rule proposals; only human-approved rules land in local git (`clew rollback` anytime) |
 | Non-invasive sync | `clew sync` | Writes only between `<!-- BEGIN CLEW -->` and `<!-- END CLEW -->`. Your own text stays untouched |
 | Fast shell MCP (`clew-sh`) | `run` · `run_batch` · `session` | Runs `rg`, `fd`, `jq`, `outline`, and `fetch` in-process, avoiding Windows orphan-pipe hangs |
 | Multi-agent role table | `clew init --main-agent <claude\|antigravity\|codex>` | Assigns 5 roles automatically around your main agent |
 | Token visibility | `clew cost --detail` | Shows fixed per-turn token cost down to instruction files and skill descriptions |
 | Token & verify gate hooks | `clew init --with token-gate-claude,verify-gate` | Blocks `sleep` polling loops up front and syntax-checks edited `.py` files (`py_compile`) |
-| Skill packs & GitHub packs | `clew packs install <name\|owner/repo>` | Installs bundled packs and any GitHub skill pinned to a 40-character SHA |
+| Skill packs & external bundles | `clew packs install/check/upgrade` | Pins local packs and multi-skill GitHub bundles to 40-char SHAs across all 3 agents |
 | Second brain | `clew vault search <query>` | Read-only SQLite FTS5 search over your Obsidian vault (`harvest` ↔ `recall`) |
 | MCP hub & project rules | `clew mcp print` · `clew project add` | Checks MCP configs for secrets before printing or delegating, and keeps project rules outside the team repo |
 

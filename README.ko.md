@@ -1,10 +1,10 @@
-[English](README.md) | 한국어 | [공식 사이트](https://dotorilab.github.io/clew/) | [clew.exe 내려받기 (v1.2.0)](https://github.com/DotoriLab/clew/releases/latest/download/clew.exe)
+[English](README.md) | 한국어 | [공식 사이트](https://dotorilab.github.io/clew/) | [clew.exe 내려받기 (v1.3.3)](https://github.com/DotoriLab/clew/releases/latest/download/clew.exe)
 
 <p align="center">
   <img src="assets/clew-mascot.jpg" alt="clew (실타래)" width="148" />
 </p>
 
-<h1 align="center">clew (실타래) v1.2</h1>
+<h1 align="center">clew (실타래) v1.3.3</h1>
 
 <p align="center">
   Claude Code · Codex · Antigravity의 지시 파일과 훅을 한곳에서 관리하고,<br/>
@@ -27,21 +27,21 @@
 |:---:|:---:|:---:|:---:|
 | Windows · macOS · Linux | Claude Code · Codex · Antigravity | 0개 (Python 3.11+ 표준 라이브러리 · Rust 단일 GUI) | [MIT](LICENSE) |
 
-## 3D 털실 행성계 GUI (`clew.exe`)
+## 네이티브 플랫 제어판 GUI (`clew.exe`)
 
-흩어진 에이전트 설정(훅, MCP, 스킬, 플러그인)을 한 화면에 펼치는 네이티브 GUI입니다. Rust WebView2와 순수 WebGL2 셰이더로 묶인 단일 실행 파일(약 1.8 MB)이며, 화면에 띄우기 전에 비밀값과 토큰을 `***`로 가립니다.
+흩어진 에이전트 설정(훅, MCP, 스킬, 플러그인, 모드, 진화 제안)을 한 화면에서 바로 제어하는 네이티브 GUI입니다. Rust + 시스템 WebView2 단일 실행 파일(약 2.0 MB, WebGL2·외부 런타임 없음)이며, 화면에 띄우기 전에 비밀값과 토큰을 `***`로 가립니다.
 
 <p align="center">
-  <img src="assets/clew-ui-hero.png" alt="clew-ui 3D 털실 행성계 전체 화면: 황금 털실 항성 주위를 Claude, Codex, Antigravity, 공유 행성과 외부 성운이 공전한다" width="100%" />
+  <img src="assets/clew-ui-hero.png" alt="clew-ui v1.3.3 무카드 1px 플랫 데스크톱 제어판 (종이 테마): 상단 즉시 검색, 10개 모드 예상 토큰 스트립, 인라인 빠른 토글, 에이전트별 토큰 분해, 진화 관제소 즉시 결재" width="100%" />
 </p>
 
-| 행성 285% 확대 (`Claude` 클릭) | 5계층 모듈 구조 (항성 클릭) |
+| 밤 테마 (`종이` ↔ `밤` 전환) | 계층 도면 탭 (순수 SVG L0–L3) |
 |:---:|:---:|
-| <img src="assets/clew-ui-focus.png" alt="Claude 행성 확대 화면" width="100%" /> | <img src="assets/clew-ui-core.png" alt="항성 클릭 시 열리는 L0~L4 5계층 패널" width="100%" /> |
+| <img src="assets/clew-ui-dark.png" alt="clew-ui 밤 테마 화면" width="100%" /> | <img src="assets/clew-ui-loom.png" alt="clew-ui 순수 SVG 계층 도면" width="100%" /> |
 
-- **항성**: 공유 코어(규칙, 보안 계약, 동기화 엔진). 클릭하면 L0~L4 5계층 모듈 패널이 열립니다.
-- **행성 · 위성 · 성운**: Claude, Codex, Antigravity, 공유 행성 주위를 훅·MCP·스킬·플러그인 위성이 돕니다. clew 밖에서 들어온 MCP와 플러그인은 바깥 성운으로 분리해 보여 줍니다.
-- **내려받기**: [최신 릴리스 `clew.exe`](https://github.com/DotoriLab/clew/releases/latest/download/clew.exe)를 직접 받거나, Windows에서 `.\install.cmd --with-gui`를 실행하면 CLI 설치와 함께 바탕화면에 자동 배치됩니다.
+- **원스크린 빠른 제어**: 상단 `Ctrl+K` 즉시 검색, 10개 모드별 예상 토큰 원클릭 전환, 페이지 이동 없는 인라인 가역 토글, 에이전트별 토큰 분해 막대, 14일 로컬 신호 기반 진화 관제소 즉시 승인/보류/거절을 한 화면에서 끝냅니다.
+- **순수 SVG 계층 도면**: 상단 `계층 도면` 탭을 누르면 L0 코어 규칙 → 공용 스킬 풀 · 가드 훅 · 외부 번들 → 3대 에이전트 구조를 얇은 실선 도면으로 한눈에 확인합니다.
+- **내려받기**: [최신 릴리스 `clew.exe`](https://github.com/DotoriLab/clew/releases/latest/download/clew.exe) (Windows · macOS arm64 · Linux x64 제공)를 직접 받거나, Windows에서 `.\install.cmd --with-gui`를 실행하면 CLI 설치와 함께 바탕화면에 자동 배치됩니다.
 
 ## 한눈에 보는 구조
 
@@ -56,21 +56,22 @@
 | **L0** | 코어 규칙 · 보안 계약 | 협업 · 안전 규칙과 비밀값 `***` 마스킹 불변식 |
 | **L1** | CLI · 동기화 · 선택 기능 엔진 | `CLAUDE.md` / `AGENTS.md` / `GEMINI.md` 비침습 배포와 선택 기능 12종 |
 | **L2** | 훅 · 가드 모듈 5종 | 위험 명령, 비밀 파일 읽기, `sleep` 폴링 루프 차단 |
-| **L3** | 에이전트 행성계 · 스킬 팩 | 에이전트별 스킬 19+종, MCP, 플러그인, 세컨드 브레인 볼트 |
-| **L4** | 네이티브 GUI (`clew.exe`) | WebGL2 털실 행성계 시각화 및 목록 토글 관리 |
+| **L3** | 공용 스킬 풀 · 모드 · 외부 번들 | `~/.clew/skills/` 단일 정본, 10개 상황별 모드(`clew mode`), 온디맨드 배정표, MCP · 볼트 |
+| **L4** | 네이티브 GUI (`clew.exe`) | 무카드 1px 플랫 제어판, 원클릭 모드·토글·진화 결재, 순수 SVG 계층 도면 |
 
 ### 핵심 기능
 
 | 기능 | 대표 명령 | 설명 |
 |---|---|---|
-| 3D 행성계 GUI | `.\install.cmd --with-gui` · `clew.exe` | 에이전트별 훅 · MCP · 스킬 · 플러그인을 3D 궤도로 보고 바로 켜고 끈다 |
-| 규칙 진화 | `/evolve` → `clew approve` · `clew rollback` | 에이전트가 제안하고 사람이 승인한 규칙만 로컬 git에 쌓인다. 언제든 되돌린다 |
+| 네이티브 플랫 제어판 GUI | `.\install.cmd --with-gui` · `clew.exe` | 검색·모드 전환·가역 토글·토큰 분해·진화 결재를 10초 안에 처리하는 2 MB 단일 바이너리 |
+| 공용 스킬 풀 · 모드 · 온디맨드 배정표 | `clew mode core` · `clew mode +design` | 평소 `core`만 적재해 스킬 토큰을 최대 83% 절감하고, 비활성 도메인은 배정표로 즉시 온디맨드 참조한다 |
+| 명령 없는 규칙 진화 | `clew evolve --auto` · GUI `진화 관제소` | 14일 로컬 신호를 자동 분석해 후보를 만들고, 사람이 승인한 규칙만 로컬 git에 남긴다 (`clew rollback` 지원) |
 | 비침습 동기화 | `clew sync` | 지시 파일의 `<!-- BEGIN CLEW -->` ~ `<!-- END CLEW -->` 구간만 쓴다. 기존 글은 그대로 남긴다 |
 | 고속 셸 MCP (`clew-sh`) | `run` · `run_batch` · `session` | `rg`, `fd`, `jq`, `outline`, `fetch`를 프로세스 안에서 실행해 Windows 고아 파이프 멈춤을 없앤다 |
 | 멀티 에이전트 배정표 | `clew init --main-agent <claude\|antigravity\|codex>` | 메인 에이전트를 기준으로 역할 5개를 자동 배정한다 |
 | 토큰 가시화 | `clew cost --detail` | 매 턴 고정으로 드는 토큰을 지시 파일 · 스킬 설명까지 수치로 본다 |
 | 토큰 · 검증 관문 훅 | `clew init --with token-gate-claude,verify-gate` | `sleep` 폴링 루프를 미리 막고, 고친 `.py` 파일의 구문을 사전 점검한다 (`py_compile`) |
-| 스킬 팩 · 임의 GitHub 팩 | `clew packs install <이름\|owner/repo>` | 기본 팩과 임의 GitHub 스킬을 40자리 SHA로 고정해 설치한다 |
+| 스킬 팩 · 외부 번들 점검/업그레이드 | `clew packs install/check/upgrade` | 로컬 팩과 외부 GitHub 멀티스킬 번들을 40자리 SHA로 고정해 3대 에이전트에 공통 관리한다 |
 | 세컨드 브레인 | `clew vault search <질의>` | Obsidian 볼트를 읽기 전용으로 전문 검색한다 (`harvest` ↔ `recall`) |
 | MCP 허브 · 프로젝트 규칙 | `clew mcp print` · `clew project add` | MCP 설정은 비밀값을 검사한 뒤 출력 · 위임하고, 프로젝트 규칙은 팀 저장소 밖에 둔다 |
 
