@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256">
+  <title>clew · 실타래 엠블럼</title>
+  <style>
+    @media(max-width:48px){.fine{display:none}}
+    @media(max-width:24px){.eyes{stroke-width:22}.smile{stroke-width:11}}
+  </style>
+  <defs>
+    <clipPath id="ball"><circle cx="128" cy="114" r="105"/></clipPath>
+  </defs>
+  <g fill="none" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M151 197C221 240 122 208 95 239" stroke="#492921" stroke-width="19"/>
+    
+    <circle cx="128" cy="114" r="107" stroke="#fff1cd" stroke-width="17"/>
+    <g clip-path="url(#ball)">
+    <circle cx="128" cy="114" r="105" fill="#e47750"/>
+    
+    <ellipse cx="128" cy="116" rx="70" ry="52" fill="#fff0ce" stroke="#492921" stroke-width="7"/>
+    <path d="M78 12Q22 144 125 225" stroke="#492921" stroke-width="51"/>
+    <path d="M78 12Q22 144 125 225" stroke="#e47750" stroke-width="42"/>
+    <path d="M147 5Q247 93 151 226" stroke="#492921" stroke-width="52"/>
+    <path d="M147 5Q247 93 151 226" stroke="#e47750" stroke-width="43"/>
+    <path d="M14 180C41 73 154 8 237 46" stroke="#492921" stroke-width="48"/>
+    <path d="M14 180C41 73 154 8 237 46" stroke="#fff0ce" stroke-width="39"/>
+    <path d="M11 155C77 216 211 162 247 72" stroke="#492921" stroke-width="47"/>
+    <path d="M11 155C77 216 211 162 247 72" stroke="#fff0ce" stroke-width="38"/>
+    </g>
+    <circle cx="128" cy="114" r="105" stroke="#492921" stroke-width="10"/>
+    <g stroke="#492921">
+      <path class="eyes" stroke-width="16" d="M93 110v5M163 110v5"/>
+      <path class="smile" stroke-width="7" d="M114 124Q128 141 142 124"/>
+    </g>
+  </g>
+</svg>

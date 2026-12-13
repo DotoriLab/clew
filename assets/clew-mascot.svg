@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256">
+  <title>clew · 종이 배지</title>
+  <style>
+    @media(max-width:48px){.fine{display:none}}
+    @media(max-width:24px){.eyes{stroke-width:22}.smile{stroke-width:11}}
+  </style>
+  <defs>
+    <clipPath id="ball"><circle cx="128" cy="114" r="96"/></clipPath>
+    <linearGradient id="clay" x2="0" y2="1">
+      <stop stop-color="#ffa477"/><stop offset=".55" stop-color="#e47750"/><stop offset="1" stop-color="#b8462c"/>
+    </linearGradient>
+    <linearGradient id="wool" x2=".22" y2="1">
+      <stop stop-color="#fffde7"/><stop offset=".46" stop-color="#fff0ce"/><stop offset="1" stop-color="#e9b67f"/>
+    </linearGradient>
+    <radialGradient id="light">
+      <stop offset=".5" stop-color="#eda669"/><stop offset="1" stop-color="#eda669" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect x="2" y="2" width="252" height="252" rx="55" fill="#fff6e6" stroke="#ebccaa" stroke-width="3"/>
+  <circle cx="128" cy="118" r="128" fill="url(#light)" opacity=".53"/>
+  <g fill="none" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M151 197C221 240 122 208 95 239" stroke="#492921" stroke-width="16"/>
+    <path d="M151 197C221 240 122 208 95 239" stroke="#fff0ce" stroke-width="7"/>
+    <circle cx="128" cy="114" r="98" stroke="#ffebc8" stroke-width="9"/>
+    <g clip-path="url(#ball)">
+    <circle cx="128" cy="114" r="96" fill="url(#clay)"/>
+    <path class="fine" stroke="#492921" stroke-width="4" d="M40 87Q108 30 216 128M64 51Q148 10 232 119M29 145Q84 214 203 180M43 169Q98 226 193 195M67 79Q91 22 135 4M83 82Q110 23 157 6M115 224Q189 200 205 149M145 226Q202 197 218 140"/>
+    <ellipse cx="128" cy="116" rx="70" ry="52" fill="#fff1cf" stroke="#492921" stroke-width="7"/>
+    <path d="M78 12Q22 144 125 225" stroke="#492921" stroke-width="41"/>
+    <path d="M78 12Q22 144 125 225" stroke="url(#clay)" stroke-width="32"/>
+    <path class="fine" d="M78 12Q22 144 125 225" stroke="#492921" stroke-opacity=".76" stroke-width="3.5"/>
+    <path class="fine" d="M69 52Q51 107 80 159" stroke="#fff9dc" stroke-opacity=".55" stroke-width="3"/>
+    <path d="M147 5Q247 93 151 226" stroke="#492921" stroke-width="42"/>
+    <path d="M147 5Q247 93 151 226" stroke="url(#clay)" stroke-width="33"/>
+    <path class="fine" d="M147 5Q247 93 151 226" stroke="#492921" stroke-opacity=".76" stroke-width="3.5"/>
+    <path class="fine" d="M188 74Q205 118 176 169" stroke="#fff9dc" stroke-opacity=".55" stroke-width="3"/>
+    <path d="M14 180C41 73 154 8 237 46" stroke="#492921" stroke-width="44"/>
+    <path d="M14 180C41 73 154 8 237 46" stroke="url(#wool)" stroke-width="35"/>
+    <path class="fine" d="M14 180C41 73 154 8 237 46" stroke="#492921" stroke-opacity=".76" stroke-width="3.5"/>
+    <path class="fine" d="M53 93Q104 31 178 31" stroke="#fff9dc" stroke-opacity=".55" stroke-width="3"/>
+    <path d="M11 155C77 216 211 162 247 72" stroke="#492921" stroke-width="44"/>
+    <path d="M11 155C77 216 211 162 247 72" stroke="url(#wool)" stroke-width="35"/>
+    <path class="fine" d="M11 155C77 216 211 162 247 72" stroke="#492921" stroke-opacity=".76" stroke-width="3.5"/>
+    <path class="fine" d="M68 174Q149 187 217 108" stroke="#fff9dc" stroke-opacity=".55" stroke-width="3"/>
+    </g>
+    <circle cx="128" cy="114" r="96" stroke="#492921" stroke-width="7"/>
+    <g stroke="#492921">
+      <path class="eyes" stroke-width="16" d="M93 110v5M163 110v5"/>
+      <path class="smile" stroke-width="7" d="M114 124Q128 141 142 124"/>
+    </g>
+  </g>
+</svg>
