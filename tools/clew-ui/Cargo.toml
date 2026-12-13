@@ -17,6 +17,9 @@ wry = "0.50"
 # Rust → JS 응답을 base64로만 넘겨, 파일에서 온 문자열이 스크립트로 해석되지 않게 한다.
 base64 = "0.22"
 
+[target.'cfg(windows)'.build-dependencies]
+winresource = "0.1"
+
 [dev-dependencies]
 tempfile = "3"
 

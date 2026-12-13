@@ -15,7 +15,7 @@ use std::time::{Duration, Instant};
 use tao::dpi::LogicalSize;
 use tao::event::{Event, WindowEvent};
 use tao::event_loop::{ControlFlow, EventLoopBuilder};
-use tao::window::WindowBuilder;
+use tao::window::{Icon, WindowBuilder};
 use wry::{WebContext, WebViewBuilder};
 
 // WebView2 정적 로더가 레지스트리 · ETW 함수를 쓰는데, 의존 크레이트는 이 라이브러리를 링크하지 않는다.
@@ -24,14 +24,20 @@ use wry::{WebContext, WebViewBuilder};
 extern "system" {}
 
 const TITLE: &str = "clew (실타래) · 하네스 제어판";
+const WINDOW_ICON_RGBA: &[u8] = include_bytes!("assets/icon-64.rgba");
 /// 적용 중인 변경의 완료를 확인하는 간격.
 const POLL: Duration = Duration::from_millis(80);
+
+fn window_icon() -> Option<Icon> {
+    Icon::from_rgba(WINDOW_ICON_RGBA.to_vec(), 64, 64).ok()
+}
 
 /// 창을 열고 프로세스가 끝날 때까지 돌아오지 않는다. 열지 못했을 때만 `Err`.
 pub fn run(home: PathBuf, local_app_data: Option<PathBuf>, on_open: fn()) -> Result<(), String> {
     let event_loop = EventLoopBuilder::<String>::with_user_event().build();
     let window = WindowBuilder::new()
         .with_title(TITLE)
+        .with_window_icon(window_icon())
         .with_inner_size(LogicalSize::new(1240.0, 800.0))
         .with_min_inner_size(LogicalSize::new(900.0, 600.0))
         .build(&event_loop)
