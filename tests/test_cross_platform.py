@@ -11,7 +11,7 @@ from unittest import mock
 
 from tests.home import isolate_home
 from clew.commands import confirm_window
-from clew.core import adapters, install, paths
+from clew.core import adapters, install, paths, shim
 
 ROOT = Path(__file__).resolve().parents[1]
 INSTALL_SH = ROOT / "install.sh"
@@ -79,35 +79,36 @@ class PosixShimAndPathTest(unittest.TestCase):
         isolate_home(self, self.home, self.tmp / "local")
 
     def test_shim_file_name_per_os(self):
-        with mock.patch.object(install, "os", _OsProxy("nt")):
+        with mock.patch.object(shim, "os", _OsProxy("nt")), mock.patch.object(install, "os", _OsProxy("nt")):
             self.assertEqual(install.shim_file().name, "clew.cmd")
-        with mock.patch.object(install, "os", _OsProxy("posix")):
+        with mock.patch.object(shim, "os", _OsProxy("posix")), mock.patch.object(install, "os", _OsProxy("posix")):
             self.assertEqual(install.shim_file(), self.home / ".clew" / "bin" / "clew")
 
     def test_posix_shim_creation_chmod_and_removal(self):
         posix_os = _OsProxy("posix")
-        with mock.patch.object(install, "os", posix_os), \
+        with mock.patch.object(shim, "os", posix_os), \
+                mock.patch.object(install, "os", posix_os), \
                 mock.patch.object(os, "chmod", wraps=os.chmod) as chmod_mock:
-            shim = install.write_shim()
-            self.assertEqual(shim.name, "clew")
-            raw = shim.read_bytes()
+            shim_path = install.write_shim()
+            self.assertEqual(shim_path.name, "clew")
+            raw = shim_path.read_bytes()
             self.assertNotIn(b"\r\n", raw)
             text = raw.decode("utf-8")
             self.assertTrue(text.startswith("#!/bin/sh\n# clew-shim\n"))
             self.assertIn('-P -X utf8 -m clew "$@"', text)
-            chmod_mock.assert_called_once_with(shim, 0o755)
-            self.assertTrue(install.is_clew_shim(shim))
+            chmod_mock.assert_called_once_with(shim_path, 0o755)
+            self.assertTrue(install.is_clew_shim(shim_path))
 
             # 사용자가 한 줄 덧붙이면 소유 판정이 False가 된다
             edited = raw + b"# my note\n"
-            shim.write_bytes(edited)
-            self.assertFalse(install.is_clew_shim(shim))
+            shim_path.write_bytes(edited)
+            self.assertFalse(install.is_clew_shim(shim_path))
 
             # 원복 후 제거 왕복
-            shim.write_bytes(raw)
+            shim_path.write_bytes(raw)
             removed = install.remove_shim()
             self.assertEqual(len(removed), 2)
-            self.assertFalse(shim.exists())
+            self.assertFalse(shim_path.exists())
 
     def test_is_clew_shim_recognizes_windows_and_posix(self):
         win_shim = self.tmp / "clew.cmd"
