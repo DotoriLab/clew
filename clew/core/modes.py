@@ -9,7 +9,7 @@ import os
 import shutil
 from pathlib import Path
 
-from clew.core import adapters, lock, packs, paths, profile_repo
+from clew.core import adapters, lock, pack_store, paths, profile_repo
 from clew.core.atomic import dedupe_paths, is_link, write_atomic
 
 PROTECTED_SKILLS = frozenset({
@@ -120,10 +120,10 @@ def _copy_skill_tree(src: Path, dst: Path, mark: dict) -> None:
         names[:] = [n for n in names if n != "__pycache__" and n.lower() != ".git" and not is_link(Path(current, n))]
         for fname in found:
             fpath = Path(current, fname)
-            if fname == packs.MARK or is_link(fpath):
+            if fname == pack_store.MARK or is_link(fpath):
                 continue
             files.append(fpath.relative_to(src))
-    hashes = {rel.as_posix(): packs._sha256(src / rel) for rel in files}
+    hashes = {rel.as_posix(): pack_store.sha256(src / rel) for rel in files}
     new_mark = dict(mark)
     new_mark["v"] = 1
     new_mark["files"] = hashes
@@ -131,29 +131,29 @@ def _copy_skill_tree(src: Path, dst: Path, mark: dict) -> None:
     dst.parent.mkdir(parents=True, exist_ok=True)
     staging = dst.with_name(f".{dst.name}.clew-mode-new")
     if staging.exists():
-        packs._remove_tree(staging)
+        pack_store.remove_tree(staging)
     try:
         staging.mkdir(parents=True)
-        (staging / packs.MARK).write_text(json.dumps(new_mark, ensure_ascii=False) + "\n", encoding="utf-8")
+        (staging / pack_store.MARK).write_text(json.dumps(new_mark, ensure_ascii=False) + "\n", encoding="utf-8")
         for rel in files:
             (staging / rel).parent.mkdir(parents=True, exist_ok=True)
             shutil.copyfile(src / rel, staging / rel)
         if os.path.lexists(dst):
-            if packs._is_pack(dst):
+            if pack_store.is_pack(dst):
                 old = dst.with_name(f".{dst.name}.clew-mode-old")
                 if old.exists():
-                    packs._remove_tree(old)
-                os.rename(dst, old)
+                    pack_store.remove_tree(old)
+                pack_store.rename_retry(dst, old)
                 try:
-                    os.rename(staging, dst)
+                    pack_store.rename_retry(staging, dst)
                 except OSError:
-                    os.rename(old, dst)
+                    pack_store.rename_retry(old, dst)
                     raise
-                packs._remove_tree(old)
+                pack_store.remove_tree(old)
             else:
                 raise ValueError(f"{dst}: clew 것이 아닌 폴더가 있어 덮어쓰지 않았다")
         else:
-            os.rename(staging, dst)
+            pack_store.rename_retry(staging, dst)
     finally:
         if staging.exists():
             shutil.rmtree(staging, ignore_errors=True)
@@ -200,12 +200,12 @@ def collect_to_pool(*, include_synced: bool = False) -> dict[str, list[str]]:
             for entry in sorted(root.iterdir()):
                 if entry.name.startswith(".") or entry.name in PROTECTED_SKILLS or is_link(entry):
                     continue
-                if not packs._is_pack(entry) or not (entry / "SKILL.md").is_file() or is_link(entry / "SKILL.md"):
+                if not pack_store.is_pack(entry) or not (entry / "SKILL.md").is_file() or is_link(entry / "SKILL.md"):
                     continue
                 dest = pool / entry.name
-                mark = packs._read_mark(entry)
-                if dest.exists() and packs._is_pack(dest):
-                    dest_mark = packs._read_mark(dest)
+                mark = pack_store.read_mark(entry)
+                if dest.exists() and pack_store.is_pack(dest):
+                    dest_mark = pack_store.read_mark(dest)
                     if dest_mark.get("files") == mark.get("files") and dest_mark.get("commit") == mark.get("commit"):
                         continue
                 _copy_skill_tree(entry, dest, mark)
@@ -273,7 +273,7 @@ def apply_modes(tokens: list[str]) -> dict:
             if name in PROTECTED_SKILLS:
                 continue
             should_enable = wanted is None or name in wanted
-            mark = packs._read_mark(src) if packs._is_pack(src) else {
+            mark = pack_store.read_mark(src) if pack_store.is_pack(src) else {
                 "v": 1, "name": name, "source": "local", "commit": None, "license": "MIT",
             }
             for root in roots:
@@ -281,21 +281,21 @@ def apply_modes(tokens: list[str]) -> dict:
                 target = root / name
                 if should_enable:
                     if os.path.lexists(target):
-                        if not packs._is_pack(target):
+                        if not pack_store.is_pack(target):
                             warnings.append(f"{target}: 비-clew 폴더가 있어 건너뛰었다")
                             continue
-                        tmark = packs._read_mark(target)
-                        if packs._is_pristine(target) and tmark.get("files") == mark.get("files"):
+                        tmark = pack_store.read_mark(target)
+                        if pack_store.is_pristine(target) and tmark.get("files") == mark.get("files"):
                             continue
                     _copy_skill_tree(src, target, mark)
                     if name not in activated:
                         activated.append(name)
                 else:
                     if os.path.lexists(target):
-                        if not packs._is_pack(target):
+                        if not pack_store.is_pack(target):
                             warnings.append(f"{target}: 비-clew 폴더가 있어 끄지 않았다")
                             continue
-                        packs._dispose_pack_folder(target, name, warnings)
+                        pack_store.dispose_pack_folder(target, name, warnings)
                         if name not in deactivated:
                             deactivated.append(name)
         write_active_modes(next_modes)
