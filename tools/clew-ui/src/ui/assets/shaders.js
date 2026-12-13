@@ -159,43 +159,44 @@ const ClewShader = (() => {
           color = vec4(light.a * (light.rgb * gain + atmoRgb * halo), 0.);
           return;
         } else if (form.z >= 4.) {
-          // 두 올이 교차할 때 앞쪽 올만 밝아져야 꼬임이 끊겨 보이지 않는다.
-          float phase = (form.z - 4. + clamp(local.x,0.,form.x))*.58;
-          float split = .46*r*sin(phase);
+          // 두 올이 교차하는 고리 실: 폭신한 솜털 단면과 부드러운 보풀 후광
+          float phase = (form.z - 4. + clamp(local.x,0.,form.x))*.36;
+          float split = .38*r*sin(phase);
           vec2 dy = local.y - vec2(split,-split);
           float end = local.x-clamp(local.x,0.,form.x);
           vec2 dist = sqrt(dy*dy+end*end);
-          vec2 cover = 1.-smoothstep(vec2(.58*r-.48),vec2(.58*r+.48),dist);
-          vec2 ridge = exp(-4.6*dist*dist/(r*r));
+          vec2 cover = 1.-smoothstep(vec2(max(0.,.62*r-.85)),vec2(.62*r+.95),dist);
+          vec2 ridge = exp(-2.3*dist*dist/(r*r+0.01));
           float front = .5+.5*cos(phase);
           float wool = max(cover.x,cover.y);
           float shine = mix(ridge.y,ridge.x,front);
-          float nap = .075*cos(phase*4.+local.y*4.) * smoothstep(.4, 1.4, r);
-          float haze = .07*exp(-d*d/(r*r+1.));
-          float yarn = wool*(.26+nap+.92*shine)+haze;
-          color = vec4(light.rgb*light.a*yarn,wool*min(1.,light.a*1.3));
+          float nap = .04*cos(phase*2.5+local.y*2.2) * smoothstep(.4, 1.4, r);
+          float haze = .18*exp(-d*d/(r*r*1.5+1.8));
+          float yarn = wool*(.46+nap+.62*shine)+haze;
+          color = vec4(light.rgb*light.a*yarn,wool*min(1.,light.a*1.25));
           return;
         } else if (form.z <= 0.) {
+          // 몽글몽글한 양모 털실 스트랜드: 굵고 부드러운 결 + 폭신한 솜털 가장자리
           float along = clamp(local.x,0.,form.x) - form.z;
           float across = local.y / r;
-          float twist = cos(along*1.16 + across*3.8);
-          float wool = 1. - smoothstep(max(0.,r-.55),r+.55,d);
-          float ply = .52 + .28*sqrt(max(0.,1.-across*across)) + .18*twist;
-          float fiber = .34*exp(-18.*pow(abs(across-.32*twist),2.));
-          float haze = .12*exp(-d*d/(r*r+2.));
-          color = vec4(light.rgb*light.a*(wool*(ply+fiber)+haze),wool*min(1.,light.a*1.65));
+          float twist = cos(along*.58 + across*2.2);
+          float wool = 1. - smoothstep(max(0.,r-1.1),r+1.25,d);
+          float ply = .64 + .28*sqrt(max(0.,1.-across*across)) + .09*twist;
+          float fiber = .18*exp(-4.5*pow(abs(across-.20*twist),2.));
+          float haze = .24*exp(-d*d/(r*r*1.6+2.4));
+          color = vec4(light.rgb*light.a*(wool*(ply+fiber)+haze),wool*min(1.,light.a*1.55));
           return;
         } else if (form.z == 3.25) {
-          // 항성의 바깥 불꽃은 방향 벡터를 따라 휘어지므로 각도 경계에서 끊기지 않는다.
+          // 항성 바깥의 폭신한 솜털 코로나 (뾰족한 플레어 대신 부드러운 구름·후광)
           float h = d/r - 1.;
           if (h < -.05 || h > 1.58) discard;
           vec2 ray = local / max(d,.001);
-          vec2 curl = ray + vec2(-ray.y,ray.x)*h*.13;
-          float plume = fbm(curl*12. + ray*h*3.);
-          float wisps = mist(curl*92. + 7.*plume);
-          float fire = exp(-max(h,0.)*(12.-9.*plume)) * (.18+.94*plume*wisps);
-          float bloom = .28*exp(-2.6*max(h,0.));
-          color = vec4(light.rgb*light.a*(fire+bloom)*(1.-smoothstep(1.,1.58,h)),0.);
+          vec2 curl = ray + vec2(-ray.y,ray.x)*h*.10;
+          float plume = fbm(curl*6.5 + ray*h*2.0);
+          float wisps = mist(curl*32. + 4.*plume);
+          float fire = exp(-max(h,0.)*(7.5-4.5*plume)) * (.30+.62*plume*wisps);
+          float bloom = .42*exp(-2.4*max(h,0.));
+          color = vec4(light.rgb*light.a*(fire+bloom)*(1.-smoothstep(.95,1.58,h)),0.);
           return;
         } else if (form.z == 3.5) {
           vec2 uv = abs(local)/r;
@@ -203,23 +204,22 @@ const ClewShader = (() => {
           color = vec4(light.rgb * light.a * (spikes + .3*exp(-dot(uv,uv)*2.)),0.);
           return;
         } else if (form.z == 3.) {
-          // 3D 천체 구체 본체: 구면 FBM 대기 난류 + 프레넬 대기권 산란 + 방향광/스페큘러
+          // 3D 양모 구체 본체: 랩 디퓨즈 + 포근한 속살 밝기(검은 틈새 방지) + 벨벳 솜털 림
           vec2 p = local / r;
           float r2 = dot(p, p);
           float z = sqrt(max(0., 1. - r2));
-          float mask = 1. - smoothstep(r - .7, r + .7, d);
+          float mask = 1. - smoothstep(r - 1.1, r + 1.1, d);
           if (mask <= .001) discard;
           vec3 N = normalize(vec3(p, max(z, .001)));
-          vec3 L = normalize(vec3(-.48, -.52, .70));
-          float diff = max(0., dot(N, L));
-          float fresnel = pow(1. - z, 2.6);
-          float spec = pow(max(0., dot(reflect(-L, N), vec3(0., 0., 1.))), 14.) * .28;
-          // 구면 투영 FBM 대기 구름(행성 표면 소용돌이)
-          vec2 sp = p / (0.65 + 0.55 * z) * 2.6 + vec2(r * .13, r * .07);
-          float swirl = fbm(sp + vec2(fbm(sp * 1.4), fbm(sp * 1.4 + 4.1)));
-          vec3 baseCol = light.rgb * (.16 + .62 * diff + .34 * swirl * (.35 + .65 * diff));
-          vec3 atmoRim = mix(light.rgb * 1.55 + vec3(.14, .16, .28), vec3(1., .92, .78), .35);
-          vec3 finalRgb = baseCol + atmoRim * fresnel * .72 + vec3(1., .96, .88) * spec;
+          vec3 L = normalize(vec3(-.46, -.50, .74));
+          float diff = max(0., dot(N, L) * .68 + .32);
+          float fresnel = pow(1. - z, 2.0);
+          float spec = pow(max(0., dot(reflect(-L, N), vec3(0., 0., 1.))), 8.) * .14;
+          vec2 sp = p / (0.68 + 0.52 * z) * 2.1 + vec2(r * .13, r * .07);
+          float swirl = fbm(sp + vec2(fbm(sp * 1.2), fbm(sp * 1.2 + 4.1)));
+          vec3 baseCol = light.rgb * (.46 + .44 * diff + .18 * swirl * (.50 + .50 * diff));
+          vec3 atmoRim = mix(light.rgb * 1.45 + vec3(.16, .14, .18), vec3(1., .95, .86), .48);
+          vec3 finalRgb = baseCol + atmoRim * fresnel * .62 + vec3(1., .97, .90) * spec;
           color = vec4(finalRgb * light.a * mask, mask);
           return;
         } else {

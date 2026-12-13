@@ -356,7 +356,12 @@ body.graph-mode main { padding: 0; gap: 0; background: #090b16; }
   padding-inline: 4px;
   text-shadow: 0 1px 5px #020611, 0 1px 12px #020611;
 }
-.orbit-mark { color: #FFCB85; flex: none; }
+.orbit-mark {
+  color: #FFCB85;
+  flex: none;
+  border-radius: 9px;
+  box-shadow: 0 2px 10px rgba(255, 195, 100, 0.28);
+}
 #graph-wrap .hud-tl { top: 12px; left: 18px; gap: 7px; color: #B9CAE1; max-width: calc(100% - 36px); }
 .hud-tl b { font: bold 29px/32px Georgia, serif; letter-spacing: -1.4px; color: #FFF6E8; }
 .hud-tl b span { color: #FFB969; }
@@ -777,8 +782,25 @@ body.panel-overlay .rail {
 }
 :root[data-theme="light"] .rail .primary {
   background: var(--core-wool);
-  color: var(--ink);
+  color: #1A130D;
   border-color: var(--panel-ink);
+}
+:root .graph-mode .rail .primary {
+  background: #F4C47C;
+  color: #1A130D;
+  border-color: #FFE4B5;
+  font-weight: 700;
+}
+:root .graph-mode .rail .primary:hover:not(:disabled) {
+  background: #FFD996;
+  color: #1A130D;
+}
+.graph-mode .rail .ghost {
+  color: #FFF5E4;
+  border-color: rgba(255, 223, 173, 0.35);
+}
+.graph-mode .rail .ghost:hover:not(:disabled) {
+  background: rgba(255, 223, 173, 0.14);
 }
 .primary:hover:not(:disabled) { filter: brightness(1.05); }
 
