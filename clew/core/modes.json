@@ -3,53 +3,83 @@
     {
       "name": "core",
       "label": "핵심 기본",
-      "skills": ["spec", "anvil", "blueprint", "handoff", "ship", "maestro", "recall", "evolve"]
+      "skills": ["spec", "anvil", "handoff", "ship", "maestro", "evolve"]
     },
     {
-      "name": "design",
-      "label": "UI·디자인",
+      "name": "ui",
+      "label": "UI·화면",
       "skills": [
-        "frontend-design", "clash", "nothing-design", "stageshow", "anatomy",
-        "impeccable", "apple-design", "emil-design-eng", "design-taste-frontend",
-        "design", "design-system", "ui-styling", "brand", "banner-design",
-        "hallmark", "learn-taste", "pick-ui-library", "break-ui", "prototype",
-        "artifact-emulator",
+        "frontend-design", "clash", "nothing-design", "impeccable",
+        "apple-design", "emil-design-eng", "design-taste-frontend", "design",
+        "design-system", "ui-styling", "pick-ui-library", "break-ui"
+      ]
+    },
+    {
+      "name": "motion",
+      "label": "애니메이션",
+      "skills": [
         "animate", "animation-performance", "animation-vocabulary", "choreograph",
         "find-animation-opportunities", "gestures", "improve-animations",
         "remove-animations", "review-animations"
       ]
     },
     {
-      "name": "docs",
-      "label": "문서·HWPX·PDF",
+      "name": "brand",
+      "label": "브랜드·시안",
       "skills": [
-        "gongmun-style", "hwpx-core", "hwpx-edit", "hwpx-from-image",
-        "hwpx-gongmun", "hwpx-objects", "hwpx-page", "hwpx-readability",
-        "hwpx-security", "hwpx-table", "hwpx-text",
-        "folio", "tone", "humanizer",
-        "docx", "pdf", "pptx", "xlsx", "slides"
+        "stageshow", "anatomy", "brand", "banner-design",
+        "hallmark", "learn-taste", "prototype", "artifact-emulator"
       ]
     },
     {
-      "name": "review",
-      "label": "리뷰·QA",
+      "name": "hwpx",
+      "label": "한글·HWPX",
+      "skills": [
+        "gongmun-style", "hwpx-core", "hwpx-edit", "hwpx-from-image",
+        "hwpx-gongmun", "hwpx-objects", "hwpx-page", "hwpx-readability",
+        "hwpx-security", "hwpx-table", "hwpx-text"
+      ]
+    },
+    {
+      "name": "office",
+      "label": "PDF·오피스",
+      "skills": [
+        "folio", "tone", "humanizer", "docx", "pdf", "pptx", "xlsx", "slides"
+      ]
+    },
+    {
+      "name": "ponytail",
+      "label": "코드 정리",
       "skills": [
         "ponytail", "ponytail-audit", "ponytail-debt", "ponytail-gain",
-        "ponytail-help", "ponytail-review", "ponytail-task-to-pr",
-        "egm", "egm-bootstrap", "egm-brainstorm", "egm-draft",
-        "egm-drift-report", "egm-lite", "egm-resolve", "egm-review",
-        "egm-review-loop",
-        "improve", "comb", "stack-craft", "qa-guard"
+        "ponytail-help", "ponytail-review", "ponytail-task-to-pr"
+      ]
+    },
+    {
+      "name": "egm",
+      "label": "설계·명세",
+      "skills": [
+        "blueprint", "egm", "egm-bootstrap", "egm-brainstorm", "egm-draft",
+        "egm-drift-report", "egm-lite", "egm-resolve", "egm-review", "egm-review-loop"
+      ]
+    },
+    {
+      "name": "qa",
+      "label": "품질·QA",
+      "skills": ["improve", "comb", "stack-craft", "qa-guard"]
+    },
+    {
+      "name": "obsidian",
+      "label": "Obsidian",
+      "skills": [
+        "recall", "defuddle", "json-canvas", "knap",
+        "obsidian-bases", "obsidian-cli", "obsidian-headless", "obsidian-markdown"
       ]
     },
     {
       "name": "research",
-      "label": "리서치·Obsidian·AI",
-      "skills": [
-        "assay", "stem", "graphify", "harvest", "refresh", "ai-ml",
-        "defuddle", "json-canvas", "knap",
-        "obsidian-bases", "obsidian-cli", "obsidian-headless", "obsidian-markdown"
-      ]
+      "label": "리서치·AI",
+      "skills": ["assay", "stem", "graphify", "harvest", "refresh", "ai-ml"]
     },
     {
       "name": "security",

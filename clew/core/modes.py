@@ -329,7 +329,7 @@ def is_skill_active_in_modes(skill_name: str) -> bool:
 
 
 def render_routing_table() -> str:
-    """`all`이 아닌 경량 모드일 때, 꺼져 있는 도메인의 `~/.clew/skills/` 온디맨드 참조 배정표(~155 tok)를 만든다."""
+    """`all`이 아닌 경량 모드일 때, 꺼져 있는 도메인의 `~/.clew/skills/` 온디맨드 참조 배정표(~160 tok)를 만든다."""
     active = read_active_modes()
     if "all" in active:
         return ""
@@ -338,8 +338,7 @@ def render_routing_table() -> str:
         return ""
     known = load_modes()
     active_set = set(active)
-    large_rows: list[str] = []
-    compact_items: list[str] = []
+    chunks: list[str] = []
     for name, skills in known.items():
         if name == "core" or name in active_set:
             continue
@@ -347,20 +346,18 @@ def render_routing_table() -> str:
         if not present:
             continue
         label = _MODE_LABELS.get(name, name)
-        if len(present) > 3:
-            sample = ",".join(present[:3])
-            large_rows.append(f"- {label}(`{name}`): `{sample}` 등 {len(present)}개")
-        else:
-            compact_items.append(f"{label}(`{name}`:`{','.join(present)}`)")
-    if compact_items:
-        large_rows.append("- 전문: " + " · ".join(compact_items))
-    if not large_rows:
+        sample = ",".join(present[:2])
+        suffix = f"({len(present)})" if len(present) > 2 else ""
+        chunks.append(f"{label}[`{name}`:`{sample}`{suffix}]")
+    if not chunks:
         return ""
+    # 3개씩 한 줄로 묶어 15개 세부 모드도 ~160 tok 이내로 유지한다.
+    lines = ["- " + " · ".join(chunks[i:i + 3]) for i in range(0, len(chunks), 3)]
     header = (
         "## 온디맨드 스킬 (`~/.clew/skills/`)\n"
-        "- 도메인 작업 시 `~/.clew/skills/<이름>/SKILL.md`를 직접 읽는다(차단 시 `clew mode +<모드>`)."
+        "- 해당 도메인 작업 시 `~/.clew/skills/<이름>/SKILL.md`를 직접 읽는다(차단 시 `clew mode +<모드>`)."
     )
-    return header + "\n" + "\n".join(large_rows)
+    return header + "\n" + "\n".join(lines)
 
 
 def status() -> dict:

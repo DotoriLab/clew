@@ -121,23 +121,28 @@ button:focus-visible, input:focus-visible, select:focus-visible {
 #workspace { position: relative; flex: 1; display: flex; min-height: 0; overflow: hidden; }
 .view-cockpit { flex: 1; display: flex; flex-direction: column; min-width: 0; min-height: 0; }
 
-/* Flush Mode Strip — 1px hairline grid, zero cards */
+/* Flush Mode Strip — 1px hairline grid, zero overflow */
 .mode-strip {
-  height: 40px; flex-shrink: 0;
+  min-height: 38px; flex-shrink: 0;
   display: flex; align-items: stretch;
   background: var(--canvas); border-bottom: 1px solid var(--line);
+  overflow: hidden;
 }
 .mode-label {
-  display: flex; align-items: center; padding: 0 12px;
+  display: flex; align-items: center; padding: 0 10px;
   border-right: 1px solid var(--line);
-  font: 700 12px/1 ui-monospace, Consolas, monospace; color: var(--ink-3);
-  white-space: nowrap; background: var(--subtle);
+  font: 700 11.5px/1 ui-monospace, Consolas, monospace; color: var(--ink-3);
+  white-space: nowrap; background: var(--subtle); flex-shrink: 0;
 }
-.mode-cells { flex: 1; display: grid; grid-template-columns: repeat(auto-fit, minmax(106px, 1fr)); min-width: 0; }
+.mode-cells {
+  flex: 1; display: grid; grid-template-columns: repeat(8, minmax(0, 1fr));
+  min-width: 0; margin-bottom: -1px;
+}
 .mode-cell {
-  border: none; border-right: 1px solid var(--line); background: transparent;
-  padding: 0 7px; display: flex; align-items: center; justify-content: space-between; gap: 4px;
-  font-size: 12.5px; color: var(--ink-2); min-width: 0;
+  border: none; border-right: 1px solid var(--line); border-bottom: 1px solid var(--line);
+  background: transparent; padding: 0 8px; height: 31px;
+  display: flex; align-items: center; justify-content: space-between; gap: 4px;
+  font-size: 12px; color: var(--ink-2); min-width: 0; overflow: hidden;
 }
 .mode-cell:hover { background: var(--hover); color: var(--ink); }
 .mode-cell.on {
@@ -146,12 +151,12 @@ button:focus-visible, input:focus-visible, select:focus-visible {
 }
 .mode-cell b { font-weight: inherit; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .mode-cell span {
-  font: 600 11.5px/1 ui-monospace, Consolas, monospace; color: var(--ink-3); flex-shrink: 0;
+  font: 600 11px/1 ui-monospace, Consolas, monospace; color: var(--ink-3); flex-shrink: 0;
 }
 .mode-cell.on span { color: var(--sage); }
 .mode-all-btn {
-  border: none; background: var(--subtle); padding: 0 13px;
-  font: 700 12px/1 ui-monospace, Consolas, monospace; color: var(--ink-2);
+  border: none; background: var(--subtle); padding: 0 10px; flex-shrink: 0;
+  font: 700 11.5px/1 ui-monospace, Consolas, monospace; color: var(--ink-2);
   white-space: nowrap;
 }
 .mode-all-btn:hover { background: var(--hover); color: var(--ink); }
@@ -199,6 +204,7 @@ button:focus-visible, input:focus-visible, select:focus-visible {
 #list li {
   display: flex; align-items: center; justify-content: space-between; gap: 8px;
   padding-right: 16px; border-bottom: 1px solid var(--line);
+  content-visibility: auto; contain-intrinsic-size: auto 56px;
 }
 #list li:hover { background: var(--subtle); }
 #list li.selected { background: var(--selected); }
@@ -411,9 +417,9 @@ dialog#confirm .actions { display: flex; justify-content: flex-end; gap: 7px; ma
 .toast button { border: none; background: rgba(255, 255, 255, 0.18); color: inherit; padding: 3px 7px; border-radius: 2px; font-size: 11px; }
 
 @media (max-width: 1060px) {
-  .mode-cells { grid-template-columns: repeat(5, 1fr); }
+  .mode-cells { grid-template-columns: repeat(4, minmax(0, 1fr)); }
   .mode-strip { height: auto; }
-  .mode-cell { height: 32px; border-bottom: 1px solid var(--line); }
+  .mode-cell { height: 30px; }
   .split-body { grid-template-columns: 1fr; }
   .util-pane { border-left: none; border-top: 1px solid var(--line); }
   .loom-agents { grid-template-columns: repeat(2, 1fr); }

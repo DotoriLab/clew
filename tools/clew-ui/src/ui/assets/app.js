@@ -8,7 +8,10 @@ let report = {
   pending_count: 0,
   pending_proposals: [],
   active_modes: ["all"],
-  available_modes: ["core", "design", "docs", "review", "research", "security", "backend", "mobile", "infra", "hw"],
+  available_modes: [
+    "core", "ui", "motion", "brand", "hwpx", "office", "ponytail", "egm",
+    "qa", "obsidian", "research", "security", "backend", "mobile", "infra", "hw",
+  ],
   mode_infos: [],
   pool_skill_count: 0,
 };
@@ -16,6 +19,8 @@ let counts = null;
 let filter = { agent: "All", category: "All", search: "", only_disabled: false };
 let currentOrigin = "All";
 let visible = null;
+let rowMap = new Map();
+let loomDirty = true;
 let selectedId = null;
 let corePanelOpen = false;
 let cliBusy = false;
@@ -53,7 +58,12 @@ function setView(view) {
     btn.setAttribute("aria-pressed", String(btn.dataset.view === currentView));
   }
   if (currentView === "loom") {
-    ClewLoom.render($("loom-stage"), report, loomCallbacks);
+    if (loomDirty) {
+      ClewLoom.render($("loom-stage"), report, loomCallbacks);
+      loomDirty = false;
+    } else {
+      ClewLoom.redraw();
+    }
   }
 }
 
@@ -186,9 +196,12 @@ function renderTokenBreakdown() {
   const costs = report.token_costs || [];
   const totalTok = costs.reduce((s, c) => s + (c.total_tokens || 0), 0);
   const totalSkillTok = costs.reduce((s, c) => s + (c.skill_tokens || 0), 0);
+  const activeAgents = costs.filter((c) => (c.total_tokens || 0) > 0).length || 1;
+  const avgTok = Math.round(totalTok / activeAgents);
   const maxTok = Math.max(1, ...costs.map((c) => c.total_tokens || 0));
 
-  $("head-tokens").textContent = `${totalTok.toLocaleString()} tok/턴`;
+  $("head-tokens").textContent = `1세션 평균 ${avgTok.toLocaleString()} tok/턴`;
+  $("head-tokens").title = `3대 에이전트 합계 ${totalTok.toLocaleString()} tok (스킬 ${totalSkillTok.toLocaleString()} tok)`;
 
   const rows = costs.map((c) => {
     const color = AGENT_COLORS[c.agent] || "var(--ink)";
@@ -206,14 +219,14 @@ function renderTokenBreakdown() {
     return el("div", { class: "bar-row" },
       el("div", { class: "bar-meta" },
         el("b", {}, dot, AGENTS[c.agent] || c.agent),
-        el("code", {}, `${c.total_tokens.toLocaleString()} (${c.file_tokens.toLocaleString()} + ${c.skill_tokens.toLocaleString()})`)),
+        el("code", {}, `${c.total_tokens.toLocaleString()} (규칙 ${c.file_tokens.toLocaleString()} + 스킬 ${c.skill_tokens.toLocaleString()})`)),
       el("div", { class: "stack-track" }, fBar, sBar));
   });
 
   $("tok-breakdown").replaceChildren(
     el("div", { class: "tok-total-line" },
-      el("strong", {}, `${totalTok.toLocaleString()} tok`),
-      el("span", {}, `스킬 ${totalSkillTok.toLocaleString()} tok`)),
+      el("strong", {}, `평균 ${avgTok.toLocaleString()} tok`),
+      el("span", {}, `3대 합계 ${totalTok.toLocaleString()} · 스킬 ${totalSkillTok.toLocaleString()}`)),
     el("div", { class: "tok-rows" }, ...rows),
   );
 }
@@ -296,6 +309,17 @@ function row(item) {
   return node;
 }
 
+function rebuildRows() {
+  const frag = document.createDocumentFragment();
+  rowMap = new Map();
+  for (const item of report.items) {
+    const node = row(item);
+    rowMap.set(item.id, node);
+    frag.append(node);
+  }
+  $("list").replaceChildren(frag);
+}
+
 function renderView(view) {
   filter = {
     agent: view.agent, category: view.category,
@@ -310,19 +334,20 @@ function renderView(view) {
   $("only-disabled").checked = view.only_disabled;
 
   const shown = new Set(view.visible);
-  const next = report.items.filter((item) => shown.has(item.id));
   if (selectedId && !shown.has(selectedId)) {
     selectedId = null;
     renderRail(null, openExtras, closePanel);
     updatePanelLayout();
   }
-  if (!visible || next.length !== visible.length || next.some((item, i) => item !== visible[i])) {
-    visible = next;
-    $("list").replaceChildren(...visible.map(row));
-    $("list").scrollTop = 0;
+  let shownCount = 0;
+  for (const [id, node] of rowMap) {
+    const hide = !shown.has(id);
+    if (node.hidden !== hide) node.hidden = hide;
+    if (!hide) shownCount += 1;
   }
-  $("list").classList.toggle("empty", visible.length === 0);
-  $("shown").textContent = `${visible.length} / ${counts ? counts.total : report.items.length}`;
+  $("list").scrollTop = 0;
+  $("list").classList.toggle("empty", shownCount === 0);
+  $("shown").textContent = `${shownCount} / ${counts ? counts.total : report.items.length}`;
 }
 
 function renderCounts() {
@@ -351,14 +376,18 @@ const handlers = {
       cliBusy = false;
       cliBusyText = "";
     }
+    loomDirty = true;
     renderCounts();
     renderModes();
     renderTokenBreakdown();
     renderEvolutionInbox();
-    if (currentView === "loom") ClewLoom.render($("loom-stage"), report, loomCallbacks);
+    if (currentView === "loom") {
+      ClewLoom.render($("loom-stage"), report, loomCallbacks);
+      loomDirty = false;
+    }
     if (first) $("search").value = message.view.search;
-    visible = null;
     const top = $("list").scrollTop;
+    rebuildRows();
     renderView(message.view);
     $("list").scrollTop = top;
     if (selectedId) select(selectedId);
@@ -467,7 +496,14 @@ $("warning-button").addEventListener("click", () => {
 });
 $("scrim").addEventListener("click", closePanel);
 
-window.addEventListener("resize", updatePanelLayout);
+let resizeRaf = 0;
+window.addEventListener("resize", () => {
+  if (resizeRaf) return;
+  resizeRaf = requestAnimationFrame(() => {
+    resizeRaf = 0;
+    updatePanelLayout();
+  });
+});
 document.addEventListener("keydown", (event) => {
   if (event.ctrlKey && event.key.toLowerCase() === "k" && !$("confirm").open) {
     event.preventDefault();

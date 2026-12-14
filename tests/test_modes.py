@@ -66,16 +66,16 @@ class ModeTest(PackHome):
             self.assertTrue((root / "evolve" / "SKILL.md").is_file(), "evolve는 보호되어야 한다")
             self.assertTrue((root / "my-custom" / "SKILL.md").is_file(), "비-clew 사용자 스킬은 보호되어야 한다")
 
-        # 2) +design: core + design 동시 활성
-        code, out = self.call("mode", "+design")
+        # 2) +ui: core + ui 동시 활성
+        code, out = self.call("mode", "+ui")
         self.assertEqual(code, 0, out)
         for root in self.roots:
             self.assertTrue((root / "spec" / "SKILL.md").is_file())
             self.assertTrue((root / "frontend-design" / "SKILL.md").is_file())
             self.assertFalse((root / "hwpx-core").exists())
 
-        # 3) -design: 다시 core만 남음
-        code, out = self.call("mode", "-design")
+        # 3) -ui: 다시 core만 남음
+        code, out = self.call("mode", "-ui")
         self.assertEqual(code, 0, out)
         for root in self.roots:
             self.assertTrue((root / "spec" / "SKILL.md").is_file())
@@ -112,8 +112,8 @@ class ModeTest(PackHome):
         self.assertTrue((paths.skills_pool_dir() / "impeccable" / "SKILL.md").is_file())
         self.assertTrue((synced_skill / "SKILL.md").is_file(), "synced 원본은 삭제하지 않는다")
 
-        # design 모드를 켜면 Antigravity에도 impeccable이 배포된다
-        code, out = self.call("mode", "core", "+design")
+        # ui 모드를 켜면 Antigravity에도 impeccable이 배포된다
+        code, out = self.call("mode", "core", "+ui")
         self.assertEqual(code, 0, out)
         self.assertTrue((self.roots[2] / "impeccable" / "SKILL.md").is_file())
 
@@ -159,7 +159,7 @@ class ModeTest(PackHome):
         self.assertIn("sec-audit", table)
         self.assertNotIn("`spec`", table)
 
-        modes.write_active_modes(["core", "design"])
+        modes.write_active_modes(["core", "ui"])
         table2 = modes.render_routing_table()
         self.assertNotIn("frontend-design", table2)
         self.assertIn("hwpx-core", table2)
