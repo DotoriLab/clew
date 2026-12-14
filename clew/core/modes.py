@@ -328,8 +328,8 @@ def is_skill_active_in_modes(skill_name: str) -> bool:
     return False
 
 
-def render_routing_table() -> str:
-    """`all`이 아닌 경량 모드일 때, 꺼져 있는 도메인의 `~/.clew/skills/` 온디맨드 참조 배정표(~160 tok)를 만든다."""
+def render_routing_table(compact: bool = False) -> str:
+    """`all`이 아닌 경량 모드일 때, 꺼져 있는 도메인의 `~/.clew/skills/` 온디맨드 참조 배정표를 만든다."""
     active = read_active_modes()
     if "all" in active:
         return ""
@@ -345,12 +345,22 @@ def render_routing_table() -> str:
         present = [s for s in skills if s in pool]
         if not present:
             continue
-        label = _MODE_LABELS.get(name, name)
         sample = ",".join(present[:2])
         suffix = f"({len(present)})" if len(present) > 2 else ""
-        chunks.append(f"{label}[`{name}`:`{sample}`{suffix}]")
+        if compact:
+            chunks.append(f"`{name}`:{sample}{suffix}")
+        else:
+            label = _MODE_LABELS.get(name, name)
+            chunks.append(f"{label}[`{name}`:`{sample}`{suffix}]")
     if not chunks:
         return ""
+    if compact:
+        lines = ["- " + " | ".join(chunks[i:i + 4]) for i in range(0, len(chunks), 4)]
+        header = (
+            "## On-Demand Skills (`~/.clew/skills/`)\n"
+            "- For matching domains, read `~/.clew/skills/<name>/SKILL.md` directly (if blocked: `clew mode +<mode>`)."
+        )
+        return header + "\n" + "\n".join(lines)
     # 3개씩 한 줄로 묶어 15개 세부 모드도 ~160 tok 이내로 유지한다.
     lines = ["- " + " · ".join(chunks[i:i + 3]) for i in range(0, len(chunks), 3)]
     header = (

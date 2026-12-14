@@ -1,6 +1,6 @@
 ---
 name: maestro
-description: 멀티 에이전트 총괄 운영 절차. 작업 분담, 워커 배정, 지시서 작성, 동시 작업자 관리, 교차 검토 및 멈춤 대응이 필요할 때 사용한다.
+description: Multi-agent lead SOP: task split, worker dispatch, briefs, concurrency, cross-review, and stall recovery.
 ---
 
 # 멀티 에이전트 총괄 운영 절차 (`maestro`)

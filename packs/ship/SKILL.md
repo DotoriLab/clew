@@ -1,6 +1,6 @@
 ---
 name: ship
-description: 커밋·푸시·릴리스·/ship 요청 시 원격 상태, 시험, BLUEPRINT 오라클, 결정 기록, 문서, 비밀값을 점검하고 결과표를 보인다.
+description: Pre-ship checklist (remote, tests, BLUEPRINT oracle, decisions, docs, secrets) for commit/push/release or /ship.
 ---
 
 # 출하 점검 (/ship)

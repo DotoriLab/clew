@@ -36,6 +36,8 @@ clew = [
 "clew.core" = [
     "evolve_instructions.md",
     "fragments/*.md",
+    "fragments_compact/*.md",
+    "fragments_extra/*.md",
     "modes.json",
 ]
 "clew._packs" = [

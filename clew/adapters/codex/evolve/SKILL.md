@@ -1,6 +1,6 @@
 ---
 name: evolve
-description: clew 규칙 진화 제안을 만든다. 사용자가 /evolve를 직접 입력했을 때만 쓴다. 다른 때는 쓰지 않는다.
+description: Create clew rule evolution proposals ONLY when the user explicitly enters /evolve; never invoke otherwise.
 ---
 <!-- clew-skill -->
 1. 셸에서 `clew evolve --prepare --agent codex`를 실행한다. `clew`를 찾지 못하면 `%USERPROFILE%\.clew\bin\clew.cmd`로 실행한다.

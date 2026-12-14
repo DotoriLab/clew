@@ -167,6 +167,24 @@ class ModeTest(PackHome):
         rendered = clew_render.render("claude", rules=[])
         self.assertIn("## 온디맨드 스킬", rendered)
 
+    def test_compact_english_render_saves_tokens_and_preserves_rules(self):
+        from clew.core import cost, render as clew_render
+
+        self._seed_pool_skill("frontend-design")
+        modes.write_active_modes(["core"])
+
+        prof_ko = {"orca": {"roles": {"총괄": "Antigravity"}}, "extras": ["clew-sh"]}
+        prof_en = {**prof_ko, "compact": True}
+        ko_text = clew_render.render("claude", language="ko", rules=[], profile=prof_ko)
+        en_text = clew_render.render("claude", language="ko", rules=[], profile=prof_en)
+
+        self.assertIn("Reply in Korean", en_text)
+        self.assertIn("## Core Safety", en_text)
+        self.assertIn('orca agent send orca_session_id:<자기 ID> "/compact"', en_text)
+        self.assertIn("## On-Demand Skills", en_text)
+        self.assertIn("frontend-design", en_text)
+        self.assertLess(cost.estimate_tokens(en_text), cost.estimate_tokens(ko_text) * 0.65)
+
 
 if __name__ == "__main__":
     unittest.main()

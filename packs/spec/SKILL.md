@@ -1,6 +1,6 @@
 ---
 name: spec
-description: 새 기능·리팩토링·아키텍처 변경 전 코드 작성에 앞서 짧은 스펙(목표·비목표·수정 파일·완료 기준·검증 방법)을 합의한다. 파일 1개 오타·문구·주석 등 소규모 작업은 예외.
+description: Agree on a short spec (goal, non-goals, files, DoD, verification) before features/refactors; skip 1-file typos.
 ---
 
 # 코드 작성 전 스펙 합의 (spec)

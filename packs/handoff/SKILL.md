@@ -1,6 +1,6 @@
 ---
 name: handoff
-description: 마일스톤 완료·인계 요청·자동 컴팩트 직전에 실행 증거만 담아 HANDOFF.md(또는 HANDOFF.compact.md)를 작성한다.
+description: Write evidence-only HANDOFF.md (or HANDOFF.compact.md) on milestone done, handoff request, or pre-compact.
 ---
 
 # 인계 문서 만들기

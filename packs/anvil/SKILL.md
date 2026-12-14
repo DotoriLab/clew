@@ -1,6 +1,6 @@
 ---
 name: anvil
-description: 기능 구현·버그 수정 중 실패하는 테스트를 먼저 확인하고 최소 수정 후 통과를 검증한다. 파일 1개 오타·문구·주석 등 소규모 작업은 예외.
+description: Confirm a failing test first, apply minimal fix, then verify pass for features/bugfixes; skip 1-file typos.
 ---
 
 # TDD · 근본 원인 디버깅 (anvil)

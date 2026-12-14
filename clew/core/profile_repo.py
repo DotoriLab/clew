@@ -105,6 +105,8 @@ def _parse_profile(text: str) -> dict:
         raise ValueError(f"profile.json의 removed_agents는 {list(AGENTS)}의 목록이어야 한다.")
     if not isinstance(data.get("language", "ko"), str):
         raise ValueError("profile.json의 language는 문자열이어야 한다.")
+    if "compact" in data and not isinstance(data["compact"], bool):
+        raise ValueError("profile.json의 compact는 불리언이어야 한다.")
     if "orca" in data:
         _check_orca(data["orca"])
     return data
