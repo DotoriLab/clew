@@ -149,6 +149,14 @@ button:focus-visible, input:focus-visible, select:focus-visible {
   background: var(--selected); color: var(--ink); font-weight: 700;
   box-shadow: inset 0 -2px 0 var(--ink);
 }
+.mode-cell.browsing {
+  background: var(--hover); color: var(--ink);
+  box-shadow: inset 0 0 0 1.5px var(--sage);
+}
+.mode-cell.on.browsing {
+  background: var(--selected);
+  box-shadow: inset 0 0 0 1.5px var(--ink);
+}
 .mode-cell b { font-weight: inherit; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .mode-cell span {
   font: 600 11px/1 ui-monospace, Consolas, monospace; color: var(--ink-3); flex-shrink: 0;
@@ -250,15 +258,25 @@ button:focus-visible, input:focus-visible, select:focus-visible {
 .util-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 .util-head h2 { font: 700 12.5px/1 "Segoe UI", "Malgun Gothic", sans-serif; color: var(--ink-2); }
 
-.tok-total-line { display: flex; align-items: baseline; justify-content: space-between; margin-bottom: 4px; }
-.tok-total-line strong { font: 800 22px/1 ui-monospace, Consolas, monospace; letter-spacing: -0.5px; }
-.tok-total-line span { font: 600 12.5px/1 ui-monospace, Consolas, monospace; color: var(--sage); }
+.tok-total-line { display: flex; flex-direction: column; gap: 5px; margin-bottom: 8px; }
+.tok-total-line strong {
+  font: 800 22px/1.1 ui-monospace, Consolas, monospace; letter-spacing: -0.5px;
+  white-space: nowrap;
+}
+.tok-total-line strong small {
+  font: 600 12px/1 "Segoe UI", "Malgun Gothic", sans-serif; color: var(--ink-3);
+  margin-left: 6px; letter-spacing: 0;
+}
+.tok-total-line span {
+  font: 600 12px/1.2 ui-monospace, Consolas, monospace; color: var(--sage);
+  white-space: nowrap;
+}
 
 .tok-rows { display: flex; flex-direction: column; gap: 10px; }
 .bar-row { display: flex; flex-direction: column; gap: 5px; }
-.bar-meta { display: flex; justify-content: space-between; align-items: baseline; font-size: 13px; }
-.bar-meta b { font-weight: 700; display: inline-flex; align-items: center; gap: 6px; }
-.bar-meta code { font: 500 12px/1 ui-monospace, Consolas, monospace; color: var(--ink-2); }
+.bar-meta { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; font-size: 13px; }
+.bar-meta b { font-weight: 700; display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
+.bar-meta code { font: 500 11.5px/1 ui-monospace, Consolas, monospace; color: var(--ink-2); white-space: nowrap; }
 .dot-i { width: 7px; height: 7px; border-radius: 50%; display: inline-block; }
 .stack-track { height: 5px; background: var(--line); display: flex; overflow: hidden; }
 .stack-file { height: 100%; }
@@ -289,6 +307,37 @@ button:focus-visible, input:focus-visible, select:focus-visible {
 .diff-del { color: var(--danger); }
 .diff-warn { color: var(--amber-ink); }
 .evo-actions { display: flex; gap: 7px; }
+.evo-snoozed { margin-top: 10px; border-top: 1px solid var(--line); padding-top: 10px; }
+.evo-snoozed summary {
+  cursor: pointer; font-size: 12.5px; font-weight: 600; color: var(--ink-3);
+  list-style: none; user-select: none;
+}
+.evo-snoozed summary:hover { color: var(--ink); }
+.evo-snoozed[open] summary { margin-bottom: 8px; }
+.evo-item.snoozed { opacity: 0.78; }
+
+.mode-banner {
+  padding: 9px 16px; border-bottom: 1px solid var(--line);
+  background: var(--subtle);
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  font-size: 12.5px; color: var(--ink-2);
+}
+.mode-banner-info { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; min-width: 0; }
+.mode-banner-info strong { font-size: 13.5px; color: var(--ink); }
+.mode-banner-info .mode-state-on { color: var(--sage); font-weight: 700; }
+.mode-banner-info .mode-state-off { color: var(--ink-3); font-weight: 600; }
+.mode-banner-actions { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+
+.evo-section.flash { animation: evoFlash 0.9s ease; }
+@keyframes evoFlash {
+  0% { background: var(--selected); }
+  100% { background: transparent; }
+}
+
+.toast .toast-act {
+  background: var(--sage); color: #fff; font-weight: 700;
+}
+.toast .toast-act:hover { opacity: 0.9; }
 
 /* Buttons (Used for explicit actions only) */
 .btn {

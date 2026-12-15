@@ -20,6 +20,8 @@ let filter = { agent: "All", category: "All", search: "", only_disabled: false }
 let currentOrigin = "All";
 let visible = null;
 let rowMap = new Map();
+let lastView = null;
+let selectedMode = null;
 let loomDirty = true;
 let selectedId = null;
 let corePanelOpen = false;
@@ -161,12 +163,55 @@ function formatTokShort(n) {
   return n >= 1000 ? `${(n / 1000).toFixed(1)}k` : String(n);
 }
 
+function selectMode(modeName) {
+  selectedMode = selectedMode === modeName ? null : modeName;
+  if (currentView !== "cockpit") setView("cockpit");
+  renderModes();
+  if (lastView) renderView(lastView);
+}
+
+function renderModeBanner() {
+  const banner = $("mode-banner");
+  if (!selectedMode) {
+    banner.hidden = true;
+    return;
+  }
+  const activeSet = new Set(report.active_modes || []);
+  const isAll = activeSet.has("all");
+  const isOn = isAll || activeSet.has(selectedMode);
+  const info = (report.mode_infos || []).find((m) => m.name === selectedMode);
+  const count = info ? info.skill_count : 0;
+  const tok = info ? info.estimated_tokens : 0;
+  const tokText = tok > 0 ? `약 ${tok.toLocaleString()} tok` : "0 tok";
+
+  const toggleBtn = el("button", {
+    type: "button",
+    class: `btn${isOn ? "" : " primary"} evo-btn`,
+  }, selectedMode === "core"
+    ? (isOn && !isAll && activeSet.size === 1 ? "현재 기본 모드" : "core 기본 모드로 복귀")
+    : (isOn ? `${selectedMode} 끄기` : `${selectedMode} 켜기 (+${formatTokShort(tok) || count})`));
+  toggleBtn.disabled = cliBusy || (selectedMode === "core" && isOn && !isAll && activeSet.size === 1);
+  toggleBtn.addEventListener("click", () => handleModeClick(selectedMode));
+
+  const closeBtn = el("button", { type: "button", class: "btn" }, "전체 보기");
+  closeBtn.addEventListener("click", () => selectMode(selectedMode));
+
+  banner.replaceChildren(
+    el("div", { class: "mode-banner-info" },
+      el("strong", {}, `${selectedMode} 모드`),
+      el("span", {}, `${count}개 스킬 · ${tokText}`),
+      el("span", { class: isOn ? "mode-state-on" : "mode-state-off" }, isOn ? "· 현재 켜짐" : "· 현재 꺼짐 (공용 풀 대기)")),
+    el("div", { class: "mode-banner-actions" }, toggleBtn, closeBtn),
+  );
+  banner.hidden = false;
+}
+
 function renderModes() {
   const active = report.active_modes && report.active_modes.length ? report.active_modes : ["all"];
   const activeSet = new Set(active);
   const infos = report.mode_infos && report.mode_infos.length
     ? report.mode_infos
-    : (report.available_modes || []).map((name) => ({ name, skill_count: 0, estimated_tokens: 0 }));
+    : (report.available_modes || []).map((name) => ({ name, skill_count: 0, estimated_tokens: 0, skills: [] }));
 
   const isAll = activeSet.has("all");
   $("mode-summary").textContent = isAll ? "모드 · 전체" : `모드 · ${active.join("+")}`;
@@ -177,19 +222,22 @@ function renderModes() {
   $("mode-grid").replaceChildren(
     ...infos.map((info) => {
       const isOn = isAll || activeSet.has(info.name);
+      const isBrowsing = selectedMode === info.name;
       const tokStr = formatTokShort(info.estimated_tokens);
       const suffix = tokStr ? (isOn ? tokStr : `+${tokStr}`) : `${info.skill_count}`;
+      const cls = `mode-cell${isOn ? " on" : ""}${isBrowsing ? " browsing" : ""}`;
       const btn = el("button", {
         type: "button",
-        class: `mode-cell${isOn ? " on" : ""}`,
-        "aria-pressed": String(isOn),
-        title: `${info.name} (${info.skill_count}개 스킬 · 약 ${info.estimated_tokens.toLocaleString()} tok)`,
+        class: cls,
+        "aria-pressed": String(isBrowsing),
+        title: `${info.name} (${info.skill_count}개 스킬 · 약 ${info.estimated_tokens.toLocaleString()} tok) — 클릭하여 목록 보기`,
       }, el("b", {}, info.name), el("span", {}, suffix));
       btn.disabled = cliBusy;
-      btn.addEventListener("click", () => handleModeClick(info.name));
+      btn.addEventListener("click", () => selectMode(info.name));
       return btn;
     }),
   );
+  renderModeBanner();
 }
 
 function renderTokenBreakdown() {
@@ -225,52 +273,66 @@ function renderTokenBreakdown() {
 
   $("tok-breakdown").replaceChildren(
     el("div", { class: "tok-total-line" },
-      el("strong", {}, `평균 ${avgTok.toLocaleString()} tok`),
-      el("span", {}, `3대 합계 ${totalTok.toLocaleString()} · 스킬 ${totalSkillTok.toLocaleString()}`)),
+      el("strong", {}, `${avgTok.toLocaleString()} tok`, el("small", {}, "/턴 · 1세션 평균")),
+      el("span", {}, `3대 합계 ${totalTok.toLocaleString()} tok · 스킬 ${totalSkillTok.toLocaleString()} tok`)),
     el("div", { class: "tok-rows" }, ...rows),
   );
 }
 
+function buildProposalCard(p, isSnoozed) {
+  const kindLabel = PROPOSAL_KINDS[p.kind] || p.kind;
+  const snoozeNote = p.snoozed_until ? ` · 보류(~${p.snoozed_until.slice(0, 10)})` : "";
+  const approveBtn = el("button", { type: "button", class: "btn primary evo-btn" }, "승인");
+  const laterBtn = el("button", { type: "button", class: "btn evo-btn" }, isSnoozed ? "7일 연장" : "7일 보류");
+  const rejectBtn = el("button", { type: "button", class: "btn danger evo-btn" }, "거절");
+  approveBtn.disabled = cliBusy;
+  laterBtn.disabled = cliBusy;
+  rejectBtn.disabled = cliBusy;
+  approveBtn.addEventListener("click", () => runCliAction("ApproveProposal", { id: p.id }, "제안 승인 중..."));
+  laterBtn.addEventListener("click", () => runCliAction("SnoozeProposal", { id: p.id, days: 7 }, "제안 보류 중..."));
+  rejectBtn.addEventListener("click", () => runCliAction("RejectProposal", { id: p.id }, "제안 거절 중..."));
+
+  return el("article", { class: `evo-item${isSnoozed ? " snoozed" : ""}` },
+    el("div", { class: "evo-head" },
+      el("span", { class: "evo-kind" }, kindLabel),
+      el("span", { class: "evo-agent" }, p.agent),
+      el("span", { class: "evo-date" }, `${(p.created || "").slice(0, 10)}${snoozeNote}`)),
+    el("h3", { class: "evo-summary" }, p.summary || p.id),
+    renderDiffPreview(p.preview),
+    el("div", { class: "evo-actions" }, approveBtn, laterBtn, rejectBtn));
+}
+
 function renderEvolutionInbox() {
   const props = report.pending_proposals || [];
-  const pendingN = report.pending_count || props.length;
-  $("head-evolve-btn").textContent = `진화 ${pendingN}`;
-  $("head-evolve-btn").classList.toggle("alert", pendingN > 0);
+  const today = new Date().toISOString().slice(0, 10);
+  const activeProps = props.filter((p) => !p.snoozed_until || p.snoozed_until.slice(0, 10) <= today);
+  const snoozedProps = props.filter((p) => p.snoozed_until && p.snoozed_until.slice(0, 10) > today);
+
+  $("head-evolve-btn").textContent = `진화 ${activeProps.length}`;
+  $("head-evolve-btn").classList.toggle("alert", activeProps.length > 0);
 
   const host = $("evo-inbox");
-  if (props.length === 0) {
-    host.replaceChildren(
+  const children = [];
+  if (activeProps.length === 0) {
+    children.push(
       el("div", { class: "evo-empty" },
-        el("strong", {}, "대기 중인 제안 없음"),
-        el("p", {}, "오른쪽 [14일 신호 분석]으로 최근 로컬 신호에서 새 규칙 후보를 추출할 수 있습니다.")),
+        el("strong", {}, snoozedProps.length > 0 ? "처리할 대기 제안 없음" : "대기 중인 제안 없음"),
+        el("p", {}, snoozedProps.length > 0
+          ? `보류 중인 제안 ${snoozedProps.length}건이 아래에 접혀 있습니다.`
+          : "오른쪽 [14일 신호 분석]으로 최근 로컬 신호에서 새 규칙 후보를 추출할 수 있습니다.")),
     );
-    return;
+  } else {
+    children.push(...activeProps.map((p) => buildProposalCard(p, false)));
   }
 
-  host.replaceChildren(
-    ...props.map((p) => {
-      const kindLabel = PROPOSAL_KINDS[p.kind] || p.kind;
-      const snoozeNote = p.snoozed_until ? ` · 보류(~${p.snoozed_until.slice(0, 10)})` : "";
-      const approveBtn = el("button", { type: "button", class: "btn primary evo-btn" }, "승인");
-      const laterBtn = el("button", { type: "button", class: "btn evo-btn" }, "7일 보류");
-      const rejectBtn = el("button", { type: "button", class: "btn danger evo-btn" }, "거절");
-      approveBtn.disabled = cliBusy;
-      laterBtn.disabled = cliBusy;
-      rejectBtn.disabled = cliBusy;
-      approveBtn.addEventListener("click", () => runCliAction("ApproveProposal", { id: p.id }, "제안 승인 중..."));
-      laterBtn.addEventListener("click", () => runCliAction("SnoozeProposal", { id: p.id, days: 7 }, "제안 보류 중..."));
-      rejectBtn.addEventListener("click", () => runCliAction("RejectProposal", { id: p.id }, "제안 거절 중..."));
-
-      return el("article", { class: "evo-item" },
-        el("div", { class: "evo-head" },
-          el("span", { class: "evo-kind" }, kindLabel),
-          el("span", { class: "evo-agent" }, p.agent),
-          el("span", { class: "evo-date" }, `${(p.created || "").slice(0, 10)}${snoozeNote}`)),
-        el("h3", { class: "evo-summary" }, p.summary || p.id),
-        renderDiffPreview(p.preview),
-        el("div", { class: "evo-actions" }, approveBtn, laterBtn, rejectBtn));
-    }),
-  );
+  if (snoozedProps.length > 0) {
+    children.push(
+      el("details", { class: "evo-snoozed" },
+        el("summary", {}, `보류 중인 제안 ${snoozedProps.length}건 보기`),
+        ...snoozedProps.map((p) => buildProposalCard(p, true))),
+    );
+  }
+  host.replaceChildren(...children);
 }
 
 const loomCallbacks = {
@@ -321,6 +383,7 @@ function rebuildRows() {
 }
 
 function renderView(view) {
+  lastView = view;
   filter = {
     agent: view.agent, category: view.category,
     search: view.search, only_disabled: view.only_disabled,
@@ -333,7 +396,19 @@ function renderView(view) {
   }
   $("only-disabled").checked = view.only_disabled;
 
-  const shown = new Set(view.visible);
+  let shown = new Set(view.visible);
+  if (selectedMode) {
+    const info = (report.mode_infos || []).find((m) => m.name === selectedMode);
+    const skillSet = new Set(info ? info.skills || [] : []);
+    const q = ($("search").value || "").trim().toLowerCase();
+    shown = new Set(
+      report.items
+        .filter((it) => it.category === "Skill" && skillSet.has(it.name)
+          && (view.agent === "All" || it.agent === view.agent)
+          && (!q || it.name.toLowerCase().includes(q) || (it.summary || "").toLowerCase().includes(q)))
+        .map((it) => it.id),
+    );
+  }
   if (selectedId && !shown.has(selectedId)) {
     selectedId = null;
     renderRail(null, openExtras, closePanel);
@@ -347,7 +422,9 @@ function renderView(view) {
   }
   $("list").scrollTop = 0;
   $("list").classList.toggle("empty", shownCount === 0);
-  $("shown").textContent = `${shownCount} / ${counts ? counts.total : report.items.length}`;
+  $("shown").textContent = selectedMode
+    ? `${selectedMode}: ${shownCount}개`
+    : `${shownCount} / ${counts ? counts.total : report.items.length}`;
 }
 
 function renderCounts() {
@@ -394,7 +471,11 @@ const handlers = {
     syncBusyControls();
     if (message.notice) {
       $("confirm").close();
-      toast(...message.notice);
+      const [ok, text] = message.notice;
+      const upgradeAct = ok && typeof text === "string" && text.startsWith("업데이트 ") && text.includes("개 (")
+        ? { label: "업데이트 진행", onClick: () => runCliAction("UpgradePacks", {}, "외부 번들 업그레이드 승인 대기 중...") }
+        : null;
+      toast(ok, text, upgradeAct);
     }
   },
   View: (message) => renderView(message.view),
@@ -485,8 +566,19 @@ $("btn-mode-all").addEventListener("click", () => {
   handleModeClick(isAll ? "core" : "all");
 });
 $("head-evolve-btn").addEventListener("click", () => {
+  const wasCockpit = currentView === "cockpit";
   setView("cockpit");
-  $("evo-inbox").scrollIntoView({ behavior: "smooth", block: "nearest" });
+  const sec = document.querySelector(".evo-section");
+  if (sec) {
+    sec.classList.remove("flash");
+    void sec.offsetWidth;
+    sec.classList.add("flash");
+    sec.scrollIntoView({ behavior: "smooth", block: "nearest" });
+  }
+  const pendingN = report.pending_count || (report.pending_proposals || []).length;
+  if (wasCockpit && pendingN === 0) {
+    runCliAction("EvolveAuto", {}, "14일 신호 분석 중...");
+  }
 });
 $("warning-button").addEventListener("click", () => {
   const open = $("warnings").hidden;

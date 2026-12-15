@@ -203,6 +203,7 @@ fn scan_modes(context: &mut ScanContext) {
                     present
                 },
                 estimated_tokens: tok,
+                skills,
             }
         })
         .collect();

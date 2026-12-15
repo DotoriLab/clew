@@ -204,15 +204,30 @@ function setRunning(running) {
 }
 
 let toastTimer;
-function toast(ok, text) {
+let toastActionHandler = null;
+function toast(ok, text, action = null) {
   clearTimeout(toastTimer);
   $("toast-text").textContent = text;
+  const actBtn = $("toast-action");
+  if (action && action.label && action.onClick) {
+    toastActionHandler = action.onClick;
+    actBtn.textContent = action.label;
+    actBtn.hidden = false;
+  } else {
+    toastActionHandler = null;
+    actBtn.hidden = true;
+  }
   $("toast").setAttribute("role", ok ? "status" : "alert");
   $("toast").classList.toggle("error", !ok);
   $("toast").hidden = false;
-  if (ok) toastTimer = setTimeout(() => { $("toast").hidden = true; }, 6000);
+  if (ok) toastTimer = setTimeout(() => { $("toast").hidden = true; }, action ? 15000 : 6000);
 }
 
+$("toast-action").addEventListener("click", () => {
+  const fn = toastActionHandler;
+  $("toast").hidden = true;
+  if (fn) fn();
+});
 $("toast-close").addEventListener("click", () => { $("toast").hidden = true; });
 $("confirm-run").addEventListener("click", () => {
   setRunning(true);

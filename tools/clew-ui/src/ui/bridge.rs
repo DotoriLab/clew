@@ -211,6 +211,13 @@ impl App {
                     vec!["packs", "check"],
                 );
             }
+            Request::UpgradePacks => {
+                return self.run_cli_action(
+                    "외부 번들 업그레이드",
+                    "packs:upgrade",
+                    vec!["packs", "upgrade", "--all"],
+                );
+            }
         }
         Response::View { view: self.view() }
     }

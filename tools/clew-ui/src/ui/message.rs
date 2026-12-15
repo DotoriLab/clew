@@ -74,6 +74,7 @@ pub(super) enum Request {
         mode: String,
     },
     CheckPacks,
+    UpgradePacks,
 }
 
 #[derive(Serialize)]

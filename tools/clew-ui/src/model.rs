@@ -109,6 +109,7 @@ pub struct ModeInfo {
     pub name: String,
     pub skill_count: usize,
     pub estimated_tokens: u64,
+    pub skills: Vec<String>,
 }
 
 #[derive(Debug, Default, Serialize)]
