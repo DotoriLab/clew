@@ -4,7 +4,7 @@ use super::{estimate_tokens, origin, ScanContext, SUMMARY_CHARS};
 use crate::model::*;
 use crate::{fs_safe, mask};
 use serde_json::Value;
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, HashSet};
 use std::fs;
 use std::io::Read;
 use std::path::Path;
@@ -173,6 +173,48 @@ pub(super) fn scan(context: &mut ScanContext) -> [u64; 3] {
         }
         emitted[idx] = true;
         context.report.items.push(entry.item.clone());
+    }
+
+    let mut seen_names: HashSet<String> = HashSet::new();
+    for entry in &collected {
+        seen_names.insert(entry.item.name.clone());
+    }
+
+    // 공용 풀(`~/.clew/skills/`)에 보관 중인 비활성 스킬도 목록에 노출해 비활성 모드 칩 클릭 시 빈 화면이 뜨지 않게 한다.
+    let pool_dir = context.home.join(".clew/skills");
+    if pool_dir.is_dir() {
+        for child in context.child_dirs(&pool_dir) {
+            if seen_names.contains(&child.name) {
+                continue;
+            }
+            let Some((description, tokens)) = skill_description(context, &child.path) else {
+                continue;
+            };
+            let pack_file = child.path.join(".clew-pack.json");
+            let (pack_source, _) = if pack_file.exists() {
+                read_pack_meta(&child.path, &pack_file)
+            } else {
+                (None, None)
+            };
+            let external = pack_source
+                .as_deref()
+                .is_some_and(|s| !s.is_empty() && s != "local");
+            context.report.items.push(HarnessItem {
+                id: format!("skill:Pool:off:{}", child.name),
+                name: child.name,
+                agent: Agent::Shared,
+                origin: origin(true),
+                category: Category::Skill,
+                external,
+                enabled: false,
+                toggleable: false,
+                source_path: child.path,
+                summary: description,
+                detail: "공용 풀 보관 중 (모드에서 켜면 활성화 · 현재 상시 0 tok)".into(),
+                tokens,
+                action: ToggleAction::None,
+            });
+        }
     }
 
     per_agent_tokens

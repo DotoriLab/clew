@@ -239,12 +239,15 @@ def _change_user_path(change) -> bool:
     return True
 
 
+def is_on_path() -> bool:
+    directory = str(shim_file().parent)
+    sep = ";" if os.name == "nt" else ":"
+    parts = os.environ.get("PATH", "").split(sep)
+    return any(_same_dir(part, directory) for part in parts if part)
+
+
 def add_to_path() -> bool:
     if os.name != "nt":
-        directory = str(shim_file().parent)
-        parts = os.environ.get("PATH", "").split(":")
-        if not any(_same_dir(part, directory) for part in parts if part):
-            print(posix_path_hint())
         return False
     if not _change_user_path(path_with):
         return False

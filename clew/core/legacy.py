@@ -110,11 +110,13 @@ def _profile_vault_file() -> Path | None:
 
 def find_legacy(vault: Path | str | None = None) -> list[Path]:
     """옛 wisp 설치 잔재가 있는 파일 경로 목록. 읽기만 수행한다."""
-    from clew.core import install
+    from clew.core import adapters
+    from clew.core.atomic import dedupe_paths
+    from clew.core.extras import agent_def_folder, agent_def_names, settings_file
 
     found: list[Path] = []
     for agent in AGENTS:
-        path = install.settings_file(agent)
+        path = settings_file(agent)
         if _has_legacy_hook(path, agent):
             found.append(path)
     for path in orca_profile_settings():
@@ -135,14 +137,14 @@ def find_legacy(vault: Path | str | None = None) -> list[Path]:
     if _has_legacy_rules(legacy_rules):
         found.append(legacy_rules)
 
-    for folder, _ in install.skill_targets(AGENTS):
+    for folder in dedupe_paths([adapters.skill_target(a) for a in AGENTS]):
         skill_file = folder / "SKILL.md"
         if _has_legacy_skill(skill_file):
             found.append(skill_file)
 
     for agent in AGENTS:
-        folder = install.agent_def_folder(agent)
-        for name in install.agent_def_names(agent):
+        folder = agent_def_folder(agent)
+        for name in agent_def_names(agent):
             path = folder / name
             if _has_legacy_agent_def(path):
                 found.append(path)

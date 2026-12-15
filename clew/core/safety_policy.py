@@ -28,29 +28,41 @@ _DESTRUCTIVE_RULES: tuple[tuple[str, re.Pattern[str]], ...] = (
     ("강제 Git 리셋(git reset --hard)", re.compile(r"\bgit\s+reset\s+--hard\b", re.I)),
     ("강제 Git 푸시(git push --force/-f)", re.compile(r"\bgit\s+push\b[^\n;&|]*(?:\s--force\b|\s-f\b)", re.I)),
     ("미추적 파일 일괄 삭제(git clean -f)", re.compile(r"\bgit\s+clean\b[^\n;&|]*-[a-z]*f", re.I)),
-    ("위험 재귀 삭제(rm -rf / 또는 ~)", re.compile(r"\brm\s+-[a-z]*r[a-z]*f[a-z]*\s+(?:/\b|~(?:/|\b)|\$HOME\b)", re.I)),
+    (
+        "위험 재귀 삭제(rm -rf)",
+        re.compile(r"\brm\s+-(?:[a-z]*r[a-z]*f|[a-z]*f[a-z]*r)[a-z]*\s+(?:/(?:\s|$)|~(?:/|\s|$)|\$HOME\b|\.\.?(?:/|\s|$)|\*)", re.I),
+    ),
+    (
+        "PowerShell 강제 재귀 삭제(Remove-Item -Recurse -Force)",
+        re.compile(
+            r"\b(?:Remove-Item|ri|rm|del)\b[^\n;&|]*(?:-Recurse\b[^\n;&|]*-Force\b|-Force\b[^\n;&|]*-Recurse\b)",
+            re.I,
+        ),
+    ),
 )
 
 _SECRET_READ_RE = re.compile(
-    r"\b(?:cat|type|head|tail|more|less|Get-Content|gc)\b[^\n;&|]*"
-    r"(?:(?:^|[\s/\\'\"]).env(?:\.[a-z0-9_-]+)?(?=$|[\s'\"])|\.credentials\.json\b|id_rsa\b|\.pem\b)",
+    r"(?:\b(?:cat|type|head|tail|more|less|bat|Get-Content|gc)\b[^\n;&|]*|\bopen\s*\([^\n;&|]*)"
+    r"(?:(?:^|[\s/\\'\"(])\.env(?:\.[a-z0-9_-]+)?(?=$|[\s'\"/)])|\.credentials\.json\b|id_rsa\b|\.pem\b)",
     re.I,
 )
 
-# 문서·검색·출력 명령의 문자열 인자는 오탐하지 않는다.
+# 문서·검색·출력 명령의 문자열 인자는 단일 세그먼트에 한해 오탐하지 않는다.
 _SAFE_PREFIX_RE = re.compile(r"^\s*(?:echo|printf|Write-Output|rg|grep|Select-String)\b", re.I)
+_CHAIN_SPLIT_RE = re.compile(r"(?:&&|\|\||[;|\n])")
 
 
 def warn_command(command: str) -> str | None:
     """파괴적 셸 명령이나 비밀 파일 직접 읽기를 탐지하면 1줄 경고 문구를, 안전하면 None을 돌려준다."""
     if not command or len(command) > 16_384:
         return None
-    stripped = command.strip()
-    if _SAFE_PREFIX_RE.match(stripped):
-        return None
-    for label, pattern in _DESTRUCTIVE_RULES:
-        if pattern.search(stripped):
-            return f"안전 경고(초기 경고 모드): {label} 감지 — 실행 전 사용자 명시 승인을 확인한다."
-    if _SECRET_READ_RE.search(stripped):
-        return "안전 경고(초기 경고 모드): 비밀 파일(.env/키/자격증명) 직접 읽기 감지 — 비밀값 노출을 금지한다."
+    for raw_seg in _CHAIN_SPLIT_RE.split(command):
+        seg = raw_seg.strip()
+        if not seg or _SAFE_PREFIX_RE.match(seg):
+            continue
+        for label, pattern in _DESTRUCTIVE_RULES:
+            if pattern.search(seg):
+                return f"안전 경고(초기 경고 모드): {label} 감지 — 실행 전 사용자 명시 승인을 확인한다."
+        if _SECRET_READ_RE.search(seg):
+            return "안전 경고(초기 경고 모드): 비밀 파일(.env/키/자격증명) 직접 읽기 감지 — 비밀값 노출을 금지한다."
     return None

@@ -5,7 +5,7 @@ import sys
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
-from clew.core import signal_store
+from clew.core import rules as core_rules, signal_store
 from clew.core.paths import AGENTS, agent_global_file, profile_dir
 from clew.core.region import RegionError, region_body
 
@@ -68,11 +68,18 @@ def audit_rules(days: int = 7) -> list[dict]:
     for path in sorted(rules_root.glob("*.md")):
         if not path.is_file():
             continue
-        text = path.read_text(encoding="utf-8-sig", errors="replace").strip()
-        first_line = next((ln.strip() for ln in text.splitlines() if ln.strip()), "")
-        synced_agents = [a for a, body in regions.items() if first_line and first_line in body]
+        raw = path.read_text(encoding="utf-8-sig", errors="replace")
+        try:
+            target_agents, body_text = core_rules.parse_rule(raw)
+        except ValueError:
+            target_agents, body_text = AGENTS, raw.strip()
+        first_line = next((ln.strip() for ln in body_text.splitlines() if ln.strip()), "")
+        synced_agents = [
+            a for a in target_agents
+            if first_line and first_line in regions.get(a, "")
+        ]
         duplicates: list[str] = []
-        for ln in text.splitlines():
+        for ln in body_text.splitlines():
             key = ln.strip()
             if len(key) < 8 or key.startswith("#"):
                 continue

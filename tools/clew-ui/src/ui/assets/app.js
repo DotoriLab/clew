@@ -467,7 +467,7 @@ function renderView(view) {
     shown = new Set(
       report.items
         .filter((it) => it.category === "Skill" && skillSet.has(it.name)
-          && (view.agent === "All" || it.agent === view.agent)
+          && (view.agent === "All" || it.agent === view.agent || it.agent === "Shared")
           && (!q || it.name.toLowerCase().includes(q) || (it.summary || "").toLowerCase().includes(q)))
         .map((it) => it.id),
     );
@@ -535,7 +535,7 @@ const handlers = {
     if (message.notice) {
       $("confirm").close();
       const [ok, text] = message.notice;
-      const upgradeAct = ok && typeof text === "string" && text.startsWith("업데이트 ") && text.includes("개 (")
+      const upgradeAct = ok && typeof text === "string" && text.includes("업데이트 ") && text.includes("개 (")
         ? { label: "업데이트 진행", onClick: () => runCliAction("UpgradePacks", {}, "외부 번들 업그레이드 승인 대기 중...") }
         : null;
       toast(ok, text, upgradeAct);

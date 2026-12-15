@@ -358,14 +358,14 @@ def render_routing_table(compact: bool = False) -> str:
         lines = ["- " + " | ".join(chunks[i:i + 4]) for i in range(0, len(chunks), 4)]
         header = (
             "## On-Demand Skills (`~/.clew/skills/`)\n"
-            "- For matching domains, read `~/.clew/skills/<name>/SKILL.md` directly (if blocked: `clew mode +<mode>`)."
+            "- For matching domains, slice via `clew skill <name> --toc` then `--section <n>` (fallback: `SKILL.md` or `clew mode +<mode>`)."
         )
         return header + "\n" + "\n".join(lines)
     # 3개씩 한 줄로 묶어 15개 세부 모드도 ~160 tok 이내로 유지한다.
     lines = ["- " + " · ".join(chunks[i:i + 3]) for i in range(0, len(chunks), 3)]
     header = (
         "## 온디맨드 스킬 (`~/.clew/skills/`)\n"
-        "- 해당 도메인 작업 시 `~/.clew/skills/<이름>/SKILL.md`를 직접 읽는다(차단 시 `clew mode +<모드>`)."
+        "- 해당 도메인 작업 시 `clew skill <이름> --toc` 후 `--section <번호>`로 필요한 절만 읽는다(차단 시 `clew mode +<모드>`)."
     )
     return header + "\n" + "\n".join(lines)
 

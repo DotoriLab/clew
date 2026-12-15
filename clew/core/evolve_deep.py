@@ -8,7 +8,7 @@ import subprocess
 from datetime import datetime
 from pathlib import Path
 
-from clew.core import cost, evolve, lifecycle, pending, proposal, signal_store, transcript_scan
+from clew.core import cost, evolve, lifecycle, lock, pending, proposal, signal_store, transcript_scan
 from clew.core.paths import AGENTS, pending_dir
 
 _DEEP_MAX_ITEMS = 3
@@ -34,7 +34,7 @@ Strict constraints:
 def _build_payload(target_agents: tuple[str, ...], now: datetime | None = None) -> dict:
     return {
         "signals_by_agent": {
-            agent: signal_store.aggregate(agent, days=14, now=now)
+            agent: signal_store.summarize_for_prompt(agent, days=14, now=now)
             for agent in target_agents
         },
         "current_personal_rules": evolve._current_rules(),
@@ -52,7 +52,19 @@ def _find_cli() -> tuple[str, list[str]] | None:
     if claude:
         return (
             "claude-haiku",
-            [claude, "-p", "--model", "haiku", "--tools", "", "--no-session-persistence", "--output-format", "text"],
+            [
+                claude,
+                "-p",
+                "--model",
+                "haiku",
+                "--tools",
+                "",
+                "--setting-sources",
+                "",
+                "--no-session-persistence",
+                "--output-format",
+                "text",
+            ],
         )
     codex = shutil.which("codex")
     if codex:
@@ -107,7 +119,7 @@ def deep_propose(
 
     target_agents = tuple(agents) if agents else AGENTS
     payload = _build_payload(target_agents, now=now)
-    prompt = f"{_DEEP_PROMPT_HEADER}\n## Input\n{json.dumps(payload, ensure_ascii=False, indent=1)}\n"
+    prompt = f"{_DEEP_PROMPT_HEADER}\n## Input\n{json.dumps(payload, ensure_ascii=False, separators=(',', ':'))}\n"
 
     if runner is not None:
         backend, raw_out = runner(prompt)
@@ -130,32 +142,34 @@ def deep_propose(
     if not isinstance(items, list):
         return [f"AI 심화 분석 완료({backend}): 새 제안 없음 · 대기 {pending.count_queue()}건"]
 
-    queued = pending.list_queue()
-    existing_summaries = {(e.get("agent"), e.get("summary")) for e in queued}
     lines: list[str] = []
     saved = 0
 
-    for entry in items[:_DEEP_MAX_ITEMS]:
-        if not isinstance(entry, dict) or pending.count_queue() >= pending.CAP:
-            continue
-        agent = entry.get("agent")
-        if agent not in target_agents:
-            continue
-        item = {k: entry[k] for k in ("op", "rule", "summary", "text") if k in entry}
-        summary = str(item.get("summary", ""))
-        if any(
-            ex_agent == agent and transcript_scan.is_near_duplicate(str(ex_sum or ""), summary)
-            for ex_agent, ex_sum in existing_summaries
-        ):
-            continue
-        try:
-            built = proposal.build(item, agent, now=now)
-            pending.write(built)
-        except (ValueError, OSError):
-            continue
-        existing_summaries.add((agent, built["summary"]))
-        saved += 1
-        lines.append(f"저장: {built['id']} {built['summary']}")
+    with lock.held():
+        pending.cleanup()
+        queued = pending.list_queue()
+        existing_summaries = {(e.get("agent"), e.get("summary")) for e in queued}
+        for entry in items[:_DEEP_MAX_ITEMS]:
+            if not isinstance(entry, dict) or pending.count_queue() >= pending.CAP:
+                continue
+            agent = entry.get("agent")
+            if agent not in target_agents:
+                continue
+            item = {k: entry[k] for k in ("op", "rule", "summary", "text") if k in entry}
+            summary = str(item.get("summary", ""))
+            if any(
+                ex_agent == agent and transcript_scan.is_near_duplicate(str(ex_sum or ""), summary)
+                for ex_agent, ex_sum in existing_summaries
+            ):
+                continue
+            try:
+                built = proposal.build(item, agent, now=now)
+                pending.write(built)
+            except (ValueError, OSError):
+                continue
+            existing_summaries.add((agent, built["summary"]))
+            saved += 1
+            lines.append(f"저장: {built['id']} {built['summary']}")
 
     if saved == 0:
         return [f"AI 심화 분석 완료({backend}): 중복 없는 새 제안 없음 · 대기 {pending.count_queue()}건"]
@@ -207,7 +221,7 @@ def review_proposal(proposal_id: str, runner=None) -> dict:
         },
         "current_personal_rules": evolve._current_rules(),
     }
-    prompt = f"{_REVIEW_PROMPT_HEADER}\n## Input\n{json.dumps(review_input, ensure_ascii=False, indent=1)}\n"
+    prompt = f"{_REVIEW_PROMPT_HEADER}\n## Input\n{json.dumps(review_input, ensure_ascii=False, separators=(',', ':'))}\n"
 
     if runner is not None:
         backend, raw_out = runner(prompt)
@@ -255,6 +269,6 @@ def rewrite_pending_text(proposal_id: str, new_text: str) -> dict:
     target_path = pending_dir() / f"{proposal_id}.json"
     if not target_path.is_file():
         raise ValueError(f"대기 파일이 없다: {proposal_id}")
-    target_path.write_text(json.dumps(entry, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    pending.replace_json(target_path, entry)
     return entry
 

@@ -2,7 +2,6 @@
 
 from pathlib import Path
 
-from clew.core import modes
 from clew.core.paths import ORCA_ROLES, profile_dir
 from clew.core.rules import committed_rules, parse_rule
 
@@ -68,9 +67,13 @@ def _clew_sh_section(profile: dict, compact: bool = False) -> list[str]:
     return _read_optional(path)
 
 
-def _skill_routing_section(compact: bool = False) -> list[str]:
+def _skill_routing_section(compact: bool = False, routing_table: str | None = None) -> list[str]:
     """경량 모드일 때만 공용 스킬 풀 온디맨드 배정표를 덧붙인다."""
+    if routing_table is not None:
+        return [routing_table] if routing_table else []
     try:
+        from clew.core import modes
+
         table = modes.render_routing_table(compact=compact)
     except (OSError, ValueError):
         return []
@@ -78,7 +81,11 @@ def _skill_routing_section(compact: bool = False) -> list[str]:
 
 
 def render(
-    agent: str, language: str = "ko", rules: list[tuple[str, str]] | None = None, profile: dict | None = None,
+    agent: str,
+    language: str = "ko",
+    rules: list[tuple[str, str]] | None = None,
+    profile: dict | None = None,
+    routing_table: str | None = None,
 ) -> str:
     """같은 입력이면 같은 문자열을 돌려준다. `rules`가 없으면 `committed_rules()`를 읽는다.
 
@@ -91,7 +98,7 @@ def render(
             + _read_optional(COMPACT_FRAGMENTS / f"{agent}.md")
             + _clew_sh_section(prof, compact=True)
             + _orca_section(prof, compact=True)
-            + _skill_routing_section(compact=True)
+            + _skill_routing_section(compact=True, routing_table=routing_table)
         )
         lang_map = LANGUAGE_NAMES_EN
         rules_heading = "## Approved Personal Rules"

@@ -61,14 +61,24 @@ class SymbolPackTest(unittest.TestCase):
 
 class SafetyPolicyTest(unittest.TestCase):
     def test_flags_destructive_and_secret_reads_without_false_positives(self):
-        for bad in ("git reset --hard HEAD~1", "git push --force origin main", "rm -rf /tmp_bad && rm -rf ~", "cat .env"):
+        for bad in (
+            "git reset --hard HEAD~1",
+            "git push --force origin main",
+            "rm -rf /tmp_bad && rm -rf ~",
+            "echo ok && git reset --hard",
+            "rg foo; rm -rf .",
+            "Remove-Item -Recurse -Force ./build",
+            "cat .env",
+            "bat .env.local",
+            "python -c \"open('.env').read()\"",
+        ):
             with self.subTest(bad=bad):
                 self.assertIsNotNone(safety_policy.warn_command(bad))
         for safe in ("git status -s", "echo 'git reset --hard'", "rg 'reset --hard' clew/", "py -3 -m unittest"):
             with self.subTest(safe=safe):
                 self.assertIsNone(safety_policy.warn_command(safe))
 
-    def test_token_gate_emits_warn_only_and_stays_under_150ms(self):
+    def test_token_gate_emits_warn_for_claude_and_antigravity_under_150ms(self):
         payload = json.dumps({"tool_name": "Bash", "tool_input": {"command": "git reset --hard"}})
         buf = io.StringIO()
         t0 = time.perf_counter()
@@ -78,6 +88,13 @@ class SafetyPolicyTest(unittest.TestCase):
         self.assertIn("additionalContext", out["hookSpecificOutput"])
         self.assertNotIn("permissionDecision", out["hookSpecificOutput"])
         self.assertLess(elapsed_ms, 150.0)
+
+        agy_payload = json.dumps({"toolCall": {"name": "run_command", "args": {"CommandLine": "echo ok && git reset --hard"}}})
+        agy_buf = io.StringIO()
+        token_gate.main("antigravity", agy_payload, agy_buf)
+        agy_out = json.loads(agy_buf.getvalue())
+        self.assertEqual(agy_out.get("decision"), "allow")
+        self.assertIn("안전 경고", agy_out.get("reason", ""))
 
 
 if __name__ == "__main__":

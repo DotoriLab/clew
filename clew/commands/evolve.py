@@ -39,12 +39,14 @@ def run(argv: list[str]) -> int:
                 pending.cleanup()
                 updated = evolve_deep.rewrite_pending_text(args.rewrite, args.text)
                 print(f"갱신: {updated['id']} {updated['summary']}")
-        elif args.auto or args.deep:
+        elif args.deep:
+            agents = [args.agent] if args.agent else None
+            print("\n".join(evolve_deep.deep_propose(agents=agents)))
+        elif args.auto:
             with lock.held():
                 pending.cleanup()
                 agents = [args.agent] if args.agent else None
-                fn = evolve_deep.deep_propose if args.deep else evolve.auto_propose
-                print("\n".join(fn(agents=agents)))
+                print("\n".join(evolve.auto_propose(agents=agents)))
         else:
             pending.cleanup()
             if args.prepare:

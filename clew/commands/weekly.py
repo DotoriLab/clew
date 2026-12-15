@@ -2,7 +2,7 @@
 
 import argparse
 
-from clew.core import evolve_deep, lock, pending, weekly_audit
+from clew.core import evolve_deep, weekly_audit
 
 
 def run(argv: list[str]) -> int:
@@ -18,7 +18,5 @@ def run(argv: list[str]) -> int:
 
     print(weekly_audit.format_weekly_digest(stale_days=max(1, args.stale_days)))
     if args.deep:
-        with lock.held():
-            pending.cleanup()
-            print("\n".join(evolve_deep.deep_propose()))
+        print("\n".join(evolve_deep.deep_propose()))
     return 0

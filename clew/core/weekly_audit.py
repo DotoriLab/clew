@@ -73,7 +73,7 @@ def format_weekly_digest(*, stale_days: int = 60) -> str:
         lines.append(f"- 토큰 집계 건너뜀: {err}")
 
     q_count = pending.count_queue()
-    lines.append(f"- 진화 대기열: {q_count}건 (`clew pending` 또는 `clew.exe`에서 확인)")
+    lines.append(f"- 진화 대기열: {q_count}건 (`clew pending` 또는 clew-ui 대시보드에서 확인)")
 
     try:
         vault = vault_search.resolve_vault()

@@ -260,9 +260,9 @@ def deny_output(agent: str, reason: str) -> str:
 
 
 def warn_output(agent: str, warning: str) -> str:
-    """차단하지 않고 추가 컨텍스트 경고만 남기는 JSON(Claude·Codex). Antigravity는 무차단 통과."""
+    """차단하지 않고 추가 컨텍스트 경고만 남기는 JSON (3대 에이전트 공통)."""
     if agent == "antigravity":
-        return ""
+        return json.dumps({"decision": "allow", "reason": warning}, ensure_ascii=False)
     return json.dumps(
         {"hookSpecificOutput": {"hookEventName": "PreToolUse", "additionalContext": warning}},
         ensure_ascii=False,

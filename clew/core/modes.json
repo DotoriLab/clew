@@ -11,7 +11,7 @@
       "skills": [
         "frontend-design", "clash", "nothing-design", "impeccable",
         "apple-design", "emil-design-eng", "design-taste-frontend", "design",
-        "design-system", "ui-styling", "pick-ui-library", "break-ui"
+        "design-system", "ui-styling", "pick-ui-library", "break-ui", "unslop"
       ]
     },
     {
@@ -44,7 +44,7 @@
       "name": "office",
       "label": "PDF·오피스",
       "skills": [
-        "folio", "tone", "humanizer", "docx", "pdf", "pptx", "xlsx", "slides"
+        "folio", "tone", "humanizer", "humanize-korean", "docx", "pdf", "pptx", "xlsx", "slides"
       ]
     },
     {
@@ -79,7 +79,7 @@
     {
       "name": "research",
       "label": "리서치·AI",
-      "skills": ["assay", "stem", "graphify", "harvest", "refresh", "ai-ml"]
+      "skills": ["assay", "stem", "graphify", "refresh", "ai-ml"]
     },
     {
       "name": "security",

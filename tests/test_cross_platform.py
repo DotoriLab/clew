@@ -128,17 +128,16 @@ class PosixShimAndPathTest(unittest.TestCase):
         with mock.patch.object(install, "os", _OsProxy("posix")), \
                 mock.patch.object(install, "shim_file", return_value=fake_shim), \
                 mock.patch.dict(sys.modules, {"winreg": None}):
-            out = io.StringIO()
-            with mock.patch.dict(os.environ, {"PATH": "/usr/bin:/bin"}), contextlib.redirect_stdout(out):
+            with mock.patch.dict(os.environ, {"PATH": "/usr/bin:/bin"}):
                 self.assertFalse(install.add_to_path())
-            self.assertIn("export PATH=", out.getvalue())
+                self.assertFalse(install.is_on_path())
+            self.assertIn("export PATH=", install.posix_path_hint())
 
-            # 이미 PATH에 있으면 안내를 출력하지 않는다
-            out2 = io.StringIO()
+            # 이미 PATH에 있으면 is_on_path()가 참이다
             shim_dir = str(fake_shim.parent)
-            with mock.patch.dict(os.environ, {"PATH": f"{shim_dir}:/usr/bin"}), contextlib.redirect_stdout(out2):
+            with mock.patch.dict(os.environ, {"PATH": f"{shim_dir}:/usr/bin"}):
                 self.assertFalse(install.add_to_path())
-            self.assertEqual(out2.getvalue(), "")
+                self.assertTrue(install.is_on_path())
 
             self.assertFalse(install.remove_from_path())
             self.assertEqual(install.read_user_path()[1], 0)

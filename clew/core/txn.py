@@ -43,7 +43,9 @@ class FileTransaction:
 
     def __exit__(self, exc_type, exc, tb) -> bool:
         if exc_type is not None:
-            self.rollback()
+            errors = self.rollback()
+            if errors and hasattr(exc, "add_note"):
+                exc.add_note(f"FileTransaction 롤백 실패: {'; '.join(errors)}")
         else:
             self._snapshots.clear()
             self._seen.clear()

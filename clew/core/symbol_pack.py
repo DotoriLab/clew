@@ -33,7 +33,10 @@ def pack_paths(paths: list[Path], base_dir: Path | None = None) -> dict:
                 rel = path.resolve().relative_to(root).as_posix()
             except ValueError:
                 rel = path.name
-            files[rel] = extract_symbols(path)
+            try:
+                files[rel] = extract_symbols(path)
+            except SyntaxError as err:
+                files[rel] = [{"kind": "syntax_error", "name": f"<SyntaxError: {err.msg}>", "line": err.lineno or 0}]
     return {"v": 1, "files": files}
 
 

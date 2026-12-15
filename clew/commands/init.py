@@ -1,6 +1,7 @@
 """`clew init`: 미리보기 → 승인 → 설치 (원칙 6)."""
 
 import argparse
+import os
 import sys
 from pathlib import Path
 
@@ -285,7 +286,8 @@ def run(argv: list[str]) -> int:
         return 1
 
     try:
-        install.add_to_path()
+        if not install.add_to_path() and os.name != "nt" and not install.is_on_path():
+            print(install.posix_path_hint())
         print("설치 끝. 새 터미널에서 `clew doctor`를 실행한다.")
     except OSError as error:
         # `py -3 -m clew`는 저장소 밖에서 import가 안 된다. shim 전체 경로를 알려 준다.

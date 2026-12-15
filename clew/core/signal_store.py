@@ -151,3 +151,44 @@ def aggregate(agent: str, days: int = 14, now: datetime | None = None) -> dict:
         ],
         "fields": {name: dict(counter) for name, counter in fields.items()},
     }
+
+
+def summarize_for_prompt(
+    agent: str,
+    days: int = 14,
+    now: datetime | None = None,
+    top_anomalies: int = 5,
+) -> dict:
+    """LLM 프롬프트용 경량 집계: 원시 (date, proj) 행 대신 날짜별 합계(최대 `days`행) + 이상치 상위만 담는다."""
+    raw = aggregate(agent, days=days, now=now)
+    keys = (*_COUNTED, "quick_retry")
+    totals: Counter = Counter()
+    by_date: dict[str, Counter] = {}
+    for row in raw["daily"]:
+        date_counts = by_date.setdefault(row["date"], Counter())
+        for key in keys:
+            val = int(row.get(key, 0))
+            totals[key] += val
+            date_counts[key] += val
+    daily_totals = [
+        {"date": d, **{k: c[k] for k in keys if c[k]}}
+        for d, c in sorted(by_date.items())
+        if any(c[k] for k in keys)
+    ]
+    anomalies = sorted(
+        (r for r in raw["daily"] if r.get("error", 0) > 0 or r.get("quick_retry", 0) >= 3),
+        key=lambda r: (r.get("error", 0), r.get("quick_retry", 0)),
+        reverse=True,
+    )[:top_anomalies]
+    return {
+        "agent": agent,
+        "days": days,
+        "totals": {k: totals[k] for k in keys if totals[k]},
+        "daily_totals": daily_totals,
+        "top_anomalies": [
+            {"date": r["date"], "error": r["error"], "quick_retry": r["quick_retry"], "turns": r["turn_start"]}
+            for r in anomalies
+        ],
+        "repeated_errors": len(raw["repeated_errors"]),
+        "fields": {k: v for k, v in raw["fields"].items() if v},
+    }

@@ -8,8 +8,8 @@ import sys
 from pathlib import Path
 
 from clew.commands.init import confirm
-from clew.core import adapters, lock
-from clew.core.atomic import is_link, write_atomic
+from clew.core import adapters, lock, modes
+from clew.core.atomic import dedupe_paths, is_link, write_atomic
 from clew.core.paths import AGENTS, clew_dir
 
 DISABLED_SKILLS = ".clew-disabled-skills"
@@ -50,15 +50,7 @@ def all_lenses() -> dict[str, list[str]]:
 
 
 def _skill_roots() -> list[Path]:
-    seen: set[str] = set()
-    roots: list[Path] = []
-    for agent in AGENTS:
-        root = adapters.skill_target(agent).parent
-        key = os.path.normcase(root.resolve()) if root.exists() else os.path.normcase(str(root))
-        if key not in seen:
-            seen.add(key)
-            roots.append(root)
-    return roots
+    return dedupe_paths([adapters.skill_target(agent).parent for agent in AGENTS])
 
 
 def _scan_skills() -> tuple[set[str], list[tuple[Path, str, bool]]]:
@@ -83,12 +75,14 @@ def _scan_skills() -> tuple[set[str], list[tuple[Path, str, bool]]]:
 
 
 def _plan_switch(keep: list[str]) -> list[tuple[Path, str, bool]]:
-    """변경이 필요한 (root, skill_name, target_enabled) 목록."""
+    """변경이 필요한 (root, skill_name, target_enabled) 목록. 보호 스킬(`orca-*`·`synced`·`evolve`)은 항상 유지."""
     keep_all = "*" in keep
-    keep_set = set(keep) | {"evolve"}
+    keep_set = set(keep) | set(modes.PROTECTED_SKILLS)
     _, entries = _scan_skills()
     moves: list[tuple[Path, str, bool]] = []
     for root, name, enabled in entries:
+        if name in modes.PROTECTED_SKILLS or name.startswith("orca-"):
+            continue
         want = True if keep_all else (name in keep_set)
         if want != enabled:
             moves.append((root, name, want))
