@@ -81,3 +81,7 @@ description: Write evidence-only HANDOFF.md (or HANDOFF.compact.md) on milestone
 ## 노력 수준·모델 제안
 - <다음 작업 종류와 권장 노력 수준>
 ```
+
+## 추가 인계 필수 항목 (재작업 방지)
+- **핵심 위치:** 수정·조사가 끝난 `파일경로#줄범위`를 명시해 다음 세션이 처음부터 다시 찾지 않게 한다.
+- **거절된 대안(`Rejected`):** 검토했다가 버린 접근과 1줄 이유를 남겨 같은 막다른 길을 반복하지 않게 한다.

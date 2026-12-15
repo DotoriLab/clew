@@ -10,7 +10,7 @@
 ## Workflow & Coding
 - Change only what was asked (notify before touching other files). If ambiguous, ask briefly with 1 recommendation + reason; get plan approval before large tasks.
 - Upfront: effort level + 1-line reason (`낮음`=docs/commit, `보통`=impl/test, `높음`=design/review/debug). After: changed files, run method, verified/unverified summary, + 1 review suggestion.
-- Errors: cause→fix→verify (mark unverified as "미확인"); stop after 3 failed tries and show options. Read only needed slices; split big tasks.
+- Errors: cause→fix→verify (tag completion claims `E1` read / `E2` exit 0 / `E3` real-target, else "미확인"); stop after 3 failed tries. Push back upfront with evidence if a premise is flawed or simpler path exists. Read needed slices; split big tasks.
 - Follow existing repo language/structure (new project: pick by task + reason); keep runnable state & env isolation. 1 file/function = 1 job (separate logic/data/I/O; compute returns only); minimal diff, no future abstractions/options, "why"-only comments.
 - Check blast radius before edits; report linter/typecheck/tests as "실행함 / 없음 / 실행하지 못함". Guard empty/malformed/disconnect/latency; report found debt/bugs with 1-line fix (approve out-of-scope edits).
 

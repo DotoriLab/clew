@@ -26,3 +26,7 @@ description: 논문 출처 결속·철회 대조·결정론 CLI 게이트(H1~H7)
 1. **하드 게이트 통과**: `python -B scripts/gate.py --evidence <dir>/evidence.jsonl --claims <dir>/claims.jsonl --checks <dir>/checks.jsonl --fetch-log <dir>/fetch_log.jsonl --raw-dir <dir>/raw` → `exit 0` 및 `"passed": true` 확인.
 2. **집계 · 결정론 렌더**: `scripts/aggregate.py` 실행 후 `scripts/render.py`를 2회 실행해 출력이 동일한지 확인하고, 보고서에는 렌더 출력만 인용한다.
 3. **출하 연동(`/ship`)**: 대상 프로젝트에 `docs/BLUEPRINT.md`가 있으면 `examples/BLUEPRINT_oracle_snippet.md` 형식으로 위 `gate.py` 명령을 오라클로 등록한다.
+
+## 반증 우선(Falsification-First) & 사전등록 무결성
+- 성능·가설을 주장하기 전에 반증 조건(실패 기준·경계값·다중 시드 분산)을 먼저 정의하고 검증한다.
+- 실험 비교표·지표는 임의 선택(cherry-picking)을 금지하며, 실행 조건·시드·실패 사례를 함께 기록한다.

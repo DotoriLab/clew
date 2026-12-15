@@ -16,6 +16,7 @@ from clew.core.region import RegionError, apply_region, remove_region
 from clew.core.render import render, render_vault
 from clew.core.rules import committed_rules
 from clew.core.runtime import read_runtime, save_runtime
+from clew.core.txn import FileTransaction
 
 _RECORD_KEY = "vault_files"
 
@@ -164,8 +165,9 @@ def sync_all() -> list[Path]:
     before = [str(path) for path in recorded_vaults()]
     # 기록을 먼저 넓힌다: 쓰는 도중 끊겨도 uninstall이 이 볼트를 찾는다.
     _save_record(list(dict.fromkeys(before + found.record)))
-    for path, data in found.plans:
-        write_atomic(path, data)
+    with FileTransaction() as tx:
+        for path, data in found.plans:
+            tx.write(path, data)
     _save_record(found.record)
     for path in found.released:
         try:
