@@ -31,11 +31,21 @@ impl SystemCliRunner {
 
     pub fn run_capture(&self, args: &[&str]) -> Result<String> {
         let mut command = Command::new(&self.shim);
-        command.args(args).env("PYTHONUTF8", "1");
+        // Windows에서 Stdio::null()(NUL)은 isatty()==True라 확인 창이 건너뛰어지므로 닫힌 파이프를 넘긴다.
+        command
+            .args(args)
+            .env("PYTHONUTF8", "1")
+            .stdin(std::process::Stdio::piped())
+            .stdout(std::process::Stdio::piped())
+            .stderr(std::process::Stdio::piped());
         #[cfg(windows)]
         std::os::windows::process::CommandExt::creation_flags(&mut command, 0x0800_0000); // CREATE_NO_WINDOW
-        let output = command
-            .output()
+        let mut child = command
+            .spawn()
+            .map_err(|e| format!("clew 실행 실패 ({}): {e}", self.shim.display()))?;
+        drop(child.stdin.take());
+        let output = child
+            .wait_with_output()
             .map_err(|e| format!("clew 실행 실패 ({}): {e}", self.shim.display()))?;
         if output.status.success() {
             Ok(String::from_utf8_lossy(&output.stdout).trim().to_string())
