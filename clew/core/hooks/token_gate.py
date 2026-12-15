@@ -10,6 +10,8 @@ import json
 import re
 from typing import NamedTuple, TextIO
 
+from clew.core import safety_policy
+
 # shortcut: 정책값을 상수로 둔다. 사용자별로 바꿔야 하면 `profile.json`에서 읽게 올린다.
 DENY_MODELS = ("fable",)
 SLEEP_DENY_SECONDS = 30
@@ -257,12 +259,27 @@ def deny_output(agent: str, reason: str) -> str:
     )
 
 
+def warn_output(agent: str, warning: str) -> str:
+    """차단하지 않고 추가 컨텍스트 경고만 남기는 JSON(Claude·Codex). Antigravity는 무차단 통과."""
+    if agent == "antigravity":
+        return ""
+    return json.dumps(
+        {"hookSpecificOutput": {"hookEventName": "PreToolUse", "additionalContext": warning}},
+        ensure_ascii=False,
+    )
+
+
 def main(agent: str, raw: str, out: TextIO) -> None:
     """훅 입력 JSON 1개를 판정한다. 통과 · 알 수 없는 입력은 아무것도 쓰지 않는다 (막지 않는다)."""
     try:  # 어떤 입력에도 훅이 예외로 죽지 않는다 (죽으면 도구 호출을 막지 않고 통과한다)
         call = parse(agent, json.loads(raw))
         reason = decide(call) if call else None
+        warning = safety_policy.warn_command(call.command) if (call and call.command and not reason) else None
     except Exception:  # noqa: BLE001
         return
     if reason:
         out.write(deny_output(agent, reason))
+    elif warning:
+        rendered = warn_output(agent, warning)
+        if rendered:
+            out.write(rendered)

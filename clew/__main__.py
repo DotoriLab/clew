@@ -6,7 +6,7 @@ import sys
 COMMANDS = (
     "init", "doctor", "uninstall", "sync", "rollback", "evolve", "pending", "approve", "reject",
     "edit", "later", "privacy", "report", "cost", "update", "packs", "mode", "skill", "status", "mcp", "vault", "project",
-    "profile", "lens", "relay", "rules", "proof", "shield",
+    "profile", "lens", "relay", "rules", "proof", "shield", "probe",
 )
 
 

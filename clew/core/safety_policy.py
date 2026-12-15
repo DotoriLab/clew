@@ -1,0 +1,34 @@
+"""PreToolUse 안전 경고 정책(순수 함수 · 0 I/O · stdlib 전용). `token_gate.py`와 단일 프로세스로 실행."""
+
+import re
+
+_DESTRUCTIVE_RULES: tuple[tuple[str, re.Pattern[str]], ...] = (
+    ("강제 Git 리셋(git reset --hard)", re.compile(r"\bgit\s+reset\s+--hard\b", re.I)),
+    ("강제 Git 푸시(git push --force/-f)", re.compile(r"\bgit\s+push\b[^\n;&|]*(?:\s--force\b|\s-f\b)", re.I)),
+    ("미추적 파일 일괄 삭제(git clean -f)", re.compile(r"\bgit\s+clean\b[^\n;&|]*-[a-z]*f", re.I)),
+    ("위험 재귀 삭제(rm -rf / 또는 ~)", re.compile(r"\brm\s+-[a-z]*r[a-z]*f[a-z]*\s+(?:/\b|~(?:/|\b)|\$HOME\b)", re.I)),
+)
+
+_SECRET_READ_RE = re.compile(
+    r"\b(?:cat|type|head|tail|more|less|Get-Content|gc)\b[^\n;&|]*"
+    r"(?:(?:^|[\s/\\'\"]).env(?:\.[a-z0-9_-]+)?(?=$|[\s'\"])|\.credentials\.json\b|id_rsa\b|\.pem\b)",
+    re.I,
+)
+
+# 문서·검색·출력 명령의 문자열 인자는 오탐하지 않는다.
+_SAFE_PREFIX_RE = re.compile(r"^\s*(?:echo|printf|Write-Output|rg|grep|Select-String)\b", re.I)
+
+
+def warn_command(command: str) -> str | None:
+    """파괴적 셸 명령이나 비밀 파일 직접 읽기를 탐지하면 1줄 경고 문구를, 안전하면 None을 돌려준다."""
+    if not command or len(command) > 16_384:
+        return None
+    stripped = command.strip()
+    if _SAFE_PREFIX_RE.match(stripped):
+        return None
+    for label, pattern in _DESTRUCTIVE_RULES:
+        if pattern.search(stripped):
+            return f"안전 경고(초기 경고 모드): {label} 감지 — 실행 전 사용자 명시 승인을 확인한다."
+    if _SECRET_READ_RE.search(stripped):
+        return "안전 경고(초기 경고 모드): 비밀 파일(.env/키/자격증명) 직접 읽기 감지 — 비밀값 노출을 금지한다."
+    return None
