@@ -119,10 +119,10 @@ function renderCoreArchitecture(items, onOpenFilter, onResetView, onClose) {
       filter: { category: "ClewExtra" },
     },
     {
-      tier: "L2", title: "훅 · 가드 모듈 (5종)",
-      modules: "core/hook.py · core/hooks/{token_gate, session_length, verify_gate, reply_guard, compact_handoff}",
+      tier: "L2", title: "훅 · 안전 가드 · 0-토큰 프로브",
+      modules: "core/hook.py · core/hooks/{token_gate, session_length, verify_gate, reply_guard, compact_handoff} · safety_policy · project_rules · probe",
       stat: `훅 ${countOf((i) => i.category === "Hook")}`,
-      desc: "토큰 절감, 세션 길이 감시, 완료 전 검증, 압축 인계를 담당하는 독립 훅 모듈입니다.",
+      desc: "토큰·안전 관문, 세션 길이 감시, 완료 전 검증, 프로젝트 규칙 및 0-토큰 프로브를 담당하는 계층입니다.",
       filter: { category: "Hook" },
     },
     {

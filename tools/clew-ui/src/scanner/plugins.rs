@@ -39,12 +39,32 @@ fn scan_claude(context: &mut ScanContext) {
 }
 
 fn scan_codex(context: &mut ScanContext) {
-    scan_plugin_dir(
-        context,
-        Agent::Codex,
-        context.home.join(".codex/plugins"),
-        "Codex 플러그인",
-    );
+    let root = context.home.join(".codex/plugins");
+    scan_plugin_dir(context, Agent::Codex, root.clone(), "Codex 플러그인");
+    // `.codex/plugins/cache/<source>/<plugin>` 구조는 개별 내장/캐시 플러그인으로 펼쳐 읽기 전용 표시한다.
+    let cache = root.join("cache");
+    if cache.is_dir() {
+        for source in context.child_dirs(&cache) {
+            for plugin in context.child_dirs(&source.path) {
+                let label = format!("{}@{}", plugin.name, source.name);
+                context.report.items.push(HarnessItem {
+                    id: format!("plugin:Codex:cache:{label}"),
+                    name: label,
+                    agent: Agent::Codex,
+                    origin: Origin::UserAdded,
+                    category: Category::Plugin,
+                    external: true,
+                    enabled: true,
+                    toggleable: false,
+                    source_path: plugin.path,
+                    summary: "Codex 내장·캐시 플러그인 (읽기 전용)".into(),
+                    detail: format!("Codex 플러그인 캐시 출처: {}", source.name),
+                    tokens: 0,
+                    action: ToggleAction::None,
+                });
+            }
+        }
+    }
 }
 
 fn scan_antigravity(context: &mut ScanContext) {
@@ -64,6 +84,9 @@ fn scan_plugin_dir(
 ) {
     for (dir, enabled) in [(root.clone(), true), (root.join(DISABLED_PLUGINS), false)] {
         for child in context.child_dirs(&dir) {
+            if agent == Agent::Codex && child.name == "cache" {
+                continue;
+            }
             let managed =
                 child.path.join(".clew-pack.json").exists() || child.name.starts_with("clew-");
             context.report.items.push(HarnessItem {
