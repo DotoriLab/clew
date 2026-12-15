@@ -1,6 +1,28 @@
 """PreToolUse 안전 경고 정책(순수 함수 · 0 I/O · stdlib 전용). `token_gate.py`와 단일 프로세스로 실행."""
 
+import json
+import os
 import re
+from pathlib import Path
+
+VALID_MODES = ("warn", "deny", "off")
+
+
+def resolve_mode(profile_path: Path | None = None) -> str:
+    """안전 가드 모드(`warn` 기본 · `deny` 차단 · `off` 끔). 환경변수 `CLEW_SAFETY_MODE`가 우선한다."""
+    env = os.environ.get("CLEW_SAFETY_MODE", "").strip().lower()
+    if env in VALID_MODES:
+        return env
+    path = profile_path or (Path.home() / ".clew" / "profile" / "profile.json")
+    try:
+        if path.is_file():
+            data = json.loads(path.read_text(encoding="utf-8-sig"))
+            val = str(data.get("safety_gate_mode", "warn")).strip().lower()
+            if val in VALID_MODES:
+                return val
+    except (OSError, ValueError):
+        pass
+    return "warn"
 
 _DESTRUCTIVE_RULES: tuple[tuple[str, re.Pattern[str]], ...] = (
     ("강제 Git 리셋(git reset --hard)", re.compile(r"\bgit\s+reset\s+--hard\b", re.I)),

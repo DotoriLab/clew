@@ -274,12 +274,16 @@ def main(agent: str, raw: str, out: TextIO) -> None:
     try:  # 어떤 입력에도 훅이 예외로 죽지 않는다 (죽으면 도구 호출을 막지 않고 통과한다)
         call = parse(agent, json.loads(raw))
         reason = decide(call) if call else None
-        warning = safety_policy.warn_command(call.command) if (call and call.command and not reason) else None
+        safety_mode = safety_policy.resolve_mode() if (call and call.command and not reason) else "off"
+        warning = safety_policy.warn_command(call.command) if safety_mode in ("warn", "deny") else None
     except Exception:  # noqa: BLE001
         return
     if reason:
         out.write(deny_output(agent, reason))
     elif warning:
-        rendered = warn_output(agent, warning)
-        if rendered:
-            out.write(rendered)
+        if safety_mode == "deny":
+            out.write(deny_output(agent, warning.replace("초기 경고 모드", "차단 모드")))
+        else:
+            rendered = warn_output(agent, warning)
+            if rendered:
+                out.write(rendered)

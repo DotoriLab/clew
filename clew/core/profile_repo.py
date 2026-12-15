@@ -107,6 +107,8 @@ def _parse_profile(text: str) -> dict:
         raise ValueError("profile.json의 language는 문자열이어야 한다.")
     if "compact" in data and not isinstance(data["compact"], bool):
         raise ValueError("profile.json의 compact는 불리언이어야 한다.")
+    if "safety_gate_mode" in data and data["safety_gate_mode"] not in ("warn", "deny", "off"):
+        raise ValueError("profile.json의 safety_gate_mode는 warn | deny | off 중 하나여야 한다.")
     if "orca" in data:
         _check_orca(data["orca"])
     return data
