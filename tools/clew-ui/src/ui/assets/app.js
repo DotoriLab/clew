@@ -22,6 +22,7 @@ let visible = null;
 let rowMap = new Map();
 let lastView = null;
 let selectedMode = null;
+let reviewCache = new Map();
 let loomDirty = true;
 let selectedId = null;
 let corePanelOpen = false;
@@ -279,27 +280,89 @@ function renderTokenBreakdown() {
   );
 }
 
+const VERDICT_META = {
+  approve: { label: "승인 권장", cls: "v-approve" },
+  compress: { label: "압축 후 승인 권장", cls: "v-compress" },
+  reject: { label: "거절 권장", cls: "v-reject" },
+};
+
+function renderReviewBox(p, rev) {
+  const meta = VERDICT_META[rev.verdict] || VERDICT_META.reject;
+  const tokNote = rev.compressed_text && rev.compressed_tokens > 0
+    ? `${rev.token_cost} → ${rev.compressed_tokens} tok`
+    : `${rev.token_cost} tok`;
+
+  const applyBtns = [];
+  if (rev.compressed_text) {
+    const compBtn = el("button", {
+      type: "button",
+      class: `btn${rev.verdict === "compress" ? " primary" : ""} evo-btn`,
+    }, `판정 적용: 압축본 승인 (~${rev.compressed_tokens} tok)`);
+    compBtn.disabled = cliBusy;
+    compBtn.addEventListener("click", () => runCliAction(
+      "ApplyCompressedProposal",
+      { id: p.id, text: rev.compressed_text },
+      "압축본 적용 및 승인 창 대기 중...",
+    ));
+    applyBtns.push(compBtn);
+  }
+  if (rev.verdict === "approve") {
+    const okBtn = el("button", { type: "button", class: "btn primary evo-btn" }, "판정 적용: 원문 승인");
+    okBtn.disabled = cliBusy;
+    okBtn.addEventListener("click", () => runCliAction("ApproveProposal", { id: p.id }, "제안 승인 중..."));
+    applyBtns.push(okBtn);
+  } else if (rev.verdict === "reject") {
+    const rejBtn = el("button", { type: "button", class: "btn danger evo-btn" }, "판정 적용: 거절");
+    rejBtn.disabled = cliBusy;
+    rejBtn.addEventListener("click", () => runCliAction("RejectProposal", { id: p.id }, "제안 거절 중..."));
+    applyBtns.push(rejBtn);
+  }
+
+  const children = [
+    el("div", { class: "evo-rev-head" },
+      el("strong", { class: meta.cls }, `제3자 AI 판정 · ${meta.label}`),
+      el("span", {}, `${rev.backend || "AI"} · ${tokNote}`)),
+  ];
+  if (rev.overlap) children.push(el("p", {}, el("b", {}, "중복: "), rev.overlap));
+  if (rev.risk) children.push(el("p", {}, el("b", {}, "부작용: "), rev.risk));
+  if (rev.reason) children.push(el("p", {}, el("b", {}, "권고: "), rev.reason));
+  if (rev.compressed_text) {
+    children.push(el("code", { class: "evo-rev-comp" }, rev.compressed_text));
+  }
+  if (applyBtns.length > 0) {
+    children.push(el("div", { class: "evo-actions" }, ...applyBtns));
+  }
+  return el("div", { class: "evo-review" }, ...children);
+}
+
 function buildProposalCard(p, isSnoozed) {
   const kindLabel = PROPOSAL_KINDS[p.kind] || p.kind;
   const snoozeNote = p.snoozed_until ? ` · 보류(~${p.snoozed_until.slice(0, 10)})` : "";
   const approveBtn = el("button", { type: "button", class: "btn primary evo-btn" }, "승인");
   const laterBtn = el("button", { type: "button", class: "btn evo-btn" }, isSnoozed ? "7일 연장" : "7일 보류");
   const rejectBtn = el("button", { type: "button", class: "btn danger evo-btn" }, "거절");
+  const reviewBtn = el("button", { type: "button", class: "btn evo-btn" }, reviewCache.has(p.id) ? "재리뷰" : "AI 리뷰");
   approveBtn.disabled = cliBusy;
   laterBtn.disabled = cliBusy;
   rejectBtn.disabled = cliBusy;
+  reviewBtn.disabled = cliBusy;
   approveBtn.addEventListener("click", () => runCliAction("ApproveProposal", { id: p.id }, "제안 승인 중..."));
   laterBtn.addEventListener("click", () => runCliAction("SnoozeProposal", { id: p.id, days: 7 }, "제안 보류 중..."));
   rejectBtn.addEventListener("click", () => runCliAction("RejectProposal", { id: p.id }, "제안 거절 중..."));
+  reviewBtn.addEventListener("click", () => runCliAction("ReviewProposal", { id: p.id }, "제3자 AI 리뷰 중..."));
 
-  return el("article", { class: `evo-item${isSnoozed ? " snoozed" : ""}` },
+  const rev = reviewCache.get(p.id);
+  const parts = [
     el("div", { class: "evo-head" },
       el("span", { class: "evo-kind" }, kindLabel),
       el("span", { class: "evo-agent" }, p.agent),
       el("span", { class: "evo-date" }, `${(p.created || "").slice(0, 10)}${snoozeNote}`)),
     el("h3", { class: "evo-summary" }, p.summary || p.id),
     renderDiffPreview(p.preview),
-    el("div", { class: "evo-actions" }, approveBtn, laterBtn, rejectBtn));
+    el("div", { class: "evo-actions" }, approveBtn, laterBtn, rejectBtn, reviewBtn),
+  ];
+  if (rev) parts.push(renderReviewBox(p, rev));
+  return el("article", { class: `evo-item${isSnoozed ? " snoozed" : ""}` }, ...parts);
 }
 
 function renderEvolutionInbox() {
@@ -487,6 +550,17 @@ const handlers = {
     setRunning(true);
     cliBusy = true;
     syncBusyControls();
+  },
+  ReviewResult(message) {
+    cliBusy = false;
+    cliBusyText = "";
+    syncBusyControls();
+    if (message.ok && message.review && message.review.id) {
+      reviewCache.set(message.review.id, message.review);
+      renderEvolutionInbox();
+    } else {
+      toast(false, message.error || "AI 리뷰 실패");
+    }
   },
   Cancelled() {},
   Error(message) {

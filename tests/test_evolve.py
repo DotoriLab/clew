@@ -247,6 +247,24 @@ class AutoProposeTest(EvolveHome):
         self.assertTrue(any("중복 없는 새 제안 없음" in line for line in lines2), lines2)
         self.assertEqual(pending.count_queue(), 1)
 
+    def test_review_and_rewrite_pending_proposal(self):
+        from clew.core import evolve_deep
+
+        self.submit(APPEND)
+        pid = pending.list_queue()[0]["id"]
+
+        def fake_reviewer(_prompt: str):
+            raw = '{"verdict":"compress","overlap":"없음","risk":"없음","reason":"1줄 영문 압축 권장","compressed_text":"Run tests before commit."}'
+            return ("mock-haiku", raw)
+
+        rev = evolve_deep.review_proposal(pid, runner=fake_reviewer)
+        self.assertEqual(rev["verdict"], "compress")
+        self.assertEqual(rev["compressed_text"], "Run tests before commit.")
+
+        updated = evolve_deep.rewrite_pending_text(pid, rev["compressed_text"])
+        self.assertEqual(updated["payload"]["text"], "Run tests before commit.")
+        self.assertEqual(pending.list_queue()[0]["payload"]["text"], "Run tests before commit.")
+
 
 if __name__ == "__main__":
     unittest.main()

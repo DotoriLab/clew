@@ -123,6 +123,27 @@ impl App {
                 self.state.finish_toggle(&self.home, &pending, &result);
             }
             JobOutcome::Cli { label, result } => {
+                if label == "AI 리뷰" {
+                    return Some(match result {
+                        Ok(out) => match serde_json::from_str::<serde_json::Value>(out.trim()) {
+                            Ok(review) => Response::ReviewResult {
+                                ok: true,
+                                review: Some(review),
+                                error: None,
+                            },
+                            Err(err) => Response::ReviewResult {
+                                ok: false,
+                                review: None,
+                                error: Some(format!("리뷰 JSON 파싱 실패: {err}")),
+                            },
+                        },
+                        Err(msg) => Response::ReviewResult {
+                            ok: false,
+                            review: None,
+                            error: Some(msg),
+                        },
+                    });
+                }
                 self.state.rescan(&self.home);
                 let banner = match result {
                     Ok(out) => (true, summarize_cli_output(&label, &out)),
@@ -197,6 +218,42 @@ impl App {
                     format!("later:{id}"),
                     vec!["later", &id, "--days", &days_str],
                 );
+            }
+            Request::ReviewProposal { id } => {
+                if !is_valid_proposal_id(&id) {
+                    return error("잘못된 제안 ID다");
+                }
+                return self.run_cli_action(
+                    "AI 리뷰",
+                    format!("review:{id}"),
+                    vec!["evolve", "--review", &id],
+                );
+            }
+            Request::ApplyCompressedProposal { id, text } => {
+                let trimmed = text.trim();
+                if !is_valid_proposal_id(&id) || trimmed.is_empty() || trimmed.len() > 2000 {
+                    return error("잘못된 압축 적용 요청이다");
+                }
+                if self.busy() {
+                    return error("다른 작업을 실행하는 중이다");
+                }
+                let home = self.home.clone();
+                let owned_id = id.clone();
+                let owned_text = trimmed.to_string();
+                self.job = Some(Job::spawn_cli("압축본 승인", move || {
+                    let runner = SystemCliRunner::new(&home);
+                    runner.run_capture(&[
+                        "evolve",
+                        "--rewrite",
+                        &owned_id,
+                        "--text",
+                        &owned_text,
+                    ])?;
+                    runner.run_capture(&["approve", &owned_id])
+                }));
+                return Response::Applying {
+                    id: format!("compress:{id}"),
+                };
             }
             Request::ApplyMode { mode } => {
                 if !is_valid_mode_arg(&mode) {

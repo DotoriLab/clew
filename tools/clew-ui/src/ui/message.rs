@@ -70,6 +70,13 @@ pub(super) enum Request {
         id: String,
         days: u8,
     },
+    ReviewProposal {
+        id: String,
+    },
+    ApplyCompressedProposal {
+        id: String,
+        text: String,
+    },
     ApplyMode {
         mode: String,
     },
@@ -110,6 +117,11 @@ pub enum Response {
     Cancelled,
     Applying {
         id: String,
+    },
+    ReviewResult {
+        ok: bool,
+        review: Option<Value>,
+        error: Option<String>,
     },
     Error {
         message: String,
