@@ -16,6 +16,11 @@ _ERROR_WORDS = (
     ("permission", ("permission", "denied", "forbidden", "401", "403")),
     ("network", ("network", "connect", "unreachable", "dns")),
     ("cancelled", ("cancel", "abort", "interrupt")),
+    ("file_lock", ("winerror 5", "winerror 32", "being used by another process", "ebusy", "etxtbsy")),
+    ("shell_syntax", ("&&", "unexpected token", "syntax error", "unrecognized arguments", "not recognized")),
+    ("missing_path", ("no such file", "cannot find", "filenotfounderror", "enoent", "modulenotfounderror")),
+    ("encoding", ("unicodedecodeerror", "unicodeencodeerror", "cp949", "codec can't")),
+    ("git_conflict", ("merge conflict", "non-fast-forward", "dirty working tree", "rebase")),
 )
 
 

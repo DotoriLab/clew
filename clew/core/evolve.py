@@ -28,6 +28,26 @@ _ERROR_TEMPLATES: dict[str, tuple[str, str]] = {
         "{agent}: 시간 초과 반복 방지를 위한 명령 분할",
         "시간 초과(timeout)가 잦은 명령은 범위를 줄이거나 백그라운드 작업으로 나눠 실행한다.",
     ),
+    "file_lock": (
+        "{agent}: 파일 잠금(WinError 5/32) 재시도·분리 처리",
+        "파일 잠금 오류(file_lock)가 반복되면 실행 중인 프로세스 확인 또는 임시 이름 변경 후 교체로 처리한다.",
+    ),
+    "shell_syntax": (
+        "{agent}: 셸 문법 오류 방지 (PowerShell 5.1 기준)",
+        "셸 문법 오류(shell_syntax)가 반복되면 `&&`/`||` 대신 `;`와 `$LASTEXITCODE`를 쓰고 POSIX 플래그를 피한다.",
+    ),
+    "missing_path": (
+        "{agent}: 경로·모듈 누락 사전 확인",
+        "경로·모듈 누락(missing_path)이 반복되면 실행 전 대상 파일 존재 여부와 작업 디렉터리를 먼저 확인한다.",
+    ),
+    "encoding": (
+        "{agent}: UTF-8 인코딩 명시",
+        "인코딩 오류(encoding)가 반복되면 파일 입출력과 셸 출력에 UTF-8을 명시한다.",
+    ),
+    "git_conflict": (
+        "{agent}: 원격 반영 전 fetch·rebase 확인",
+        "git 충돌(git_conflict)이 반복되면 푸시 전 원격 최신 커밋을 먼저 fetch·rebase로 동기화한다.",
+    ),
 }
 
 
@@ -106,24 +126,7 @@ def _auto_candidates_for_agent(
         if tpl:
             summary = tpl[0].format(agent=agent)
             text = f"{tpl[1]} (최근 14일 {cls} {cnt}회 관측)"
-        else:
-            summary = f"{agent}: 반복 오류({cls}) 대응 절차 추가"
-            text = f"`{cls}` 오류가 최근 14일간 {cnt}회 반복됐다. 같은 오류가 2회 연속 발생하면 즉시 원인과 재현 조건을 먼저 정리하고 대안을 제시한다."
-        items.append({"op": "append", "summary": summary, "text": text})
-    elif repeated_total >= _ERROR_THRESHOLD:
-        items.append({
-            "op": "append",
-            "summary": f"{agent}: 반복 오류 발생 시 원인·재현 선보고",
-            "text": f"최근 14일간 반복 오류가 {repeated_total}회 관측됐다. 같은 실패가 2회 이어지면 추가 시도 전에 원인과 확인 방법을 먼저 정리한다.",
-        })
-
-    quick_retries = sum(int(r.get("quick_retry", 0)) for r in agg.get("daily", []))
-    if quick_retries >= _RETRY_THRESHOLD:
-        items.append({
-            "op": "append",
-            "summary": f"{agent}: 잦은 빠른 재시도 감소를 위한 사전 범위 확인",
-            "text": f"최근 14일간 30초 내 빠른 재시도가 {quick_retries}회 관측됐다. 수정·실행 전에 목표와 변경 범위를 1줄로 확인하고 완료 전 결과를 직접 검증한다.",
-        })
+            items.append({"op": "append", "summary": summary, "text": text})
 
     if agent in over_budget:
         items.append({

@@ -161,7 +161,11 @@ impl App {
             }
             Request::ApplyToggle { id } => return self.apply(id),
             Request::EvolveAuto => {
-                return self.run_cli_action("신호 분석", "evolve:auto", vec!["evolve", "--auto"]);
+                return self.run_cli_action(
+                    "AI 심화 분석",
+                    "evolve:deep",
+                    vec!["evolve", "--deep"],
+                );
             }
             Request::ApproveProposal { id } => {
                 if !is_valid_proposal_id(&id) {

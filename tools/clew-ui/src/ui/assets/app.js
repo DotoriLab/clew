@@ -136,7 +136,7 @@ function syncBusyControls() {
   $("btn-packs-check").disabled = cliBusy;
   $("btn-mode-all").disabled = cliBusy;
   $("btn-packs-check").textContent = cliBusy && cliBusyText.includes("번들") ? "점검 중..." : "packs check";
-  $("btn-evolve-auto").textContent = cliBusy && cliBusyText.includes("신호") ? "분석 중..." : "14일 신호 분석";
+  $("btn-evolve-auto").textContent = cliBusy && cliBusyText.includes("분석") ? "AI 분석 중..." : "AI 심화 분석";
   if (cliBusy && cliBusyText) {
     $("mode-summary").textContent = cliBusyText;
   }
@@ -319,7 +319,7 @@ function renderEvolutionInbox() {
         el("strong", {}, snoozedProps.length > 0 ? "처리할 대기 제안 없음" : "대기 중인 제안 없음"),
         el("p", {}, snoozedProps.length > 0
           ? `보류 중인 제안 ${snoozedProps.length}건이 아래에 접혀 있습니다.`
-          : "오른쪽 [14일 신호 분석]으로 최근 로컬 신호에서 새 규칙 후보를 추출할 수 있습니다.")),
+          : "오른쪽 [AI 심화 분석]으로 최근 14일 신호와 현재 규칙을 에이전트가 교차 분석해 중복 없는 개선 후보를 추출합니다.")),
     );
   } else {
     children.push(...activeProps.map((p) => buildProposalCard(p, false)));
@@ -559,7 +559,7 @@ $("refresh").addEventListener("click", () => {
   $("toast").hidden = true;
   send("Scan");
 });
-$("btn-evolve-auto").addEventListener("click", () => runCliAction("EvolveAuto", {}, "14일 신호 분석 중..."));
+$("btn-evolve-auto").addEventListener("click", () => runCliAction("EvolveAuto", {}, "AI 심화 분석 중..."));
 $("btn-packs-check").addEventListener("click", () => runCliAction("CheckPacks", {}, "외부 번들 원격 점검 중..."));
 $("btn-mode-all").addEventListener("click", () => {
   const isAll = (report.active_modes || []).includes("all");
@@ -577,7 +577,7 @@ $("head-evolve-btn").addEventListener("click", () => {
   }
   const pendingN = report.pending_count || (report.pending_proposals || []).length;
   if (wasCockpit && pendingN === 0) {
-    runCliAction("EvolveAuto", {}, "14일 신호 분석 중...");
+    runCliAction("EvolveAuto", {}, "AI 심화 분석 중...");
   }
 });
 $("warning-button").addEventListener("click", () => {

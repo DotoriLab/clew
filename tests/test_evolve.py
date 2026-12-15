@@ -212,6 +212,41 @@ class AutoProposeTest(EvolveHome):
         self.assertIn("새 제안 없음", out2)
         self.assertEqual(pending.count_queue(), 1)
 
+    def test_auto_suppresses_generic_other_and_quick_retry_noise(self):
+        from clew.core import signal, signal_store
+
+        self.assertEqual(signal.classify_error("WinError 5 Access is denied"), "permission")
+        self.assertEqual(signal.classify_error("WinError 32 being used by another process"), "file_lock")
+        self.assertEqual(signal.classify_error("PowerShell && unexpected token"), "shell_syntax")
+        self.assertEqual(signal.classify_error("FileNotFoundError: no such file"), "missing_path")
+
+        ts = NOW.strftime("%Y-%m-%dT%H:%M:%SZ")
+        records = [
+            {"v": 1, "ts": ts, "agent": "antigravity", "kind": "error", "proj": "p1", "error_class": "other"}
+            for _ in range(7)
+        ]
+        signal_store.append("antigravity", records)
+        code, out = self.call("evolve", "--auto", "--agent", "antigravity")
+        self.assertEqual(code, 0, out)
+        self.assertIn("새 제안 없음", out)
+        self.assertEqual(pending.count_queue(), 0)
+
+    def test_deep_propose_uses_agent_json_and_deduplicates(self):
+        from clew.core import evolve_deep
+
+        def fake_runner(_prompt: str):
+            raw = '```json\n{"v":1,"agent_proposals":[{"agent":"claude","op":"append","summary":"WinError 5 교체 절차","text":"잠긴 실행 파일은 임시 이름으로 바꾼 뒤 교체한다."}]}\n```'
+            return ("mock-haiku", raw)
+
+        lines = evolve_deep.deep_propose(agents=["claude"], now=NOW, runner=fake_runner)
+        self.assertTrue(any("저장:" in line for line in lines), lines)
+        self.assertEqual(pending.count_queue(), 1)
+
+        # 같은 제안을 다시 반환해도 중복 저장하지 않는다.
+        lines2 = evolve_deep.deep_propose(agents=["claude"], now=NOW, runner=fake_runner)
+        self.assertTrue(any("중복 없는 새 제안 없음" in line for line in lines2), lines2)
+        self.assertEqual(pending.count_queue(), 1)
+
 
 if __name__ == "__main__":
     unittest.main()
