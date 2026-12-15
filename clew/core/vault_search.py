@@ -441,6 +441,18 @@ def _search_like(
     return hits
 
 
+_PRIORITY_MARKERS = ("dead-end", "함정", "결정", "handoff")
+
+
+def rank_lesson_hits(hits: list[SearchHit]) -> list[SearchHit]:
+    """교훈·함정·결정 기록 문서를 우선 정렬한다(기존 FTS5 순서를 안정적으로 유지)."""
+    def _key(hit: SearchHit) -> int:
+        hay = f"{hit.rel_path} {hit.title}".lower()
+        return 0 if any(marker in hay for marker in _PRIORITY_MARKERS) else 1
+
+    return sorted(hits, key=_key)
+
+
 def _run_query(db_path: Path, cleaned: str, tokens: list[str], limit: int) -> list[SearchHit]:
     with contextlib.closing(sqlite3.connect(db_path)) as conn:
         if len(cleaned) < 3:

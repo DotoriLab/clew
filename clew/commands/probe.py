@@ -5,7 +5,7 @@ import json
 import sys
 from pathlib import Path
 
-from clew.core import diff_probe, symbol_pack
+from clew.core import diff_probe, symbol_pack, ui_probe_js
 
 
 def run(argv: list[str]) -> int:
@@ -22,7 +22,13 @@ def run(argv: list[str]) -> int:
     pack_p.add_argument("--out", metavar="JSON", help="스냅샷 JSON 저장 경로")
     pack_p.add_argument("--verify", metavar="JSON", help="저장된 스냅샷 대비 누락 심볼 검증")
 
+    ui_p = sub.add_parser("ui", help="0-토큰 DOM 물리 결함 검사 JS 정본 출력(Orca·DevTools 즉시 실행)")
+    ui_p.add_argument("--print-js", action="store_true", help="브라우저 평가용 순수 JS 페이로드를 출력")
+
     args = parser.parse_args(argv)
+    if args.action == "ui":
+        print(ui_probe_js.UI_PROBE_JS)
+        return 0
     if args.action == "diff":
         try:
             raw, truncated = diff_probe.run_git_diff(Path(args.cwd), staged=args.staged, base=args.base)

@@ -8,7 +8,7 @@ import subprocess
 from datetime import datetime
 from pathlib import Path
 
-from clew.core import cost, evolve, lifecycle, pending, proposal, signal_store
+from clew.core import cost, evolve, lifecycle, pending, proposal, signal_store, transcript_scan
 from clew.core.paths import AGENTS, pending_dir
 
 _DEEP_MAX_ITEMS = 3
@@ -142,8 +142,11 @@ def deep_propose(
         if agent not in target_agents:
             continue
         item = {k: entry[k] for k in ("op", "rule", "summary", "text") if k in entry}
-        summary = item.get("summary")
-        if (agent, summary) in existing_summaries:
+        summary = str(item.get("summary", ""))
+        if any(
+            ex_agent == agent and transcript_scan.is_near_duplicate(str(ex_sum or ""), summary)
+            for ex_agent, ex_sum in existing_summaries
+        ):
             continue
         try:
             built = proposal.build(item, agent, now=now)

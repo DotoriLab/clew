@@ -14,6 +14,8 @@ PURE_TARGETS = (
     "clew/core/diff_probe.py",
     "clew/core/symbol_pack.py",
     "clew/core/txn.py",
+    "clew/core/transcript_scan.py",
+    "clew/core/ui_probe_js.py",
 )
 
 
@@ -66,6 +68,7 @@ def main(argv: list[str] | None = None) -> int:
     suites = [
         "tests/test_phase1_atoms.py",
         "tests/test_phase2_probes.py",
+        "tests/test_phase3_atoms.py",
         "tests/test_modes.py",
         "tests/test_evolve.py",
         "tests/test_signal.py",
