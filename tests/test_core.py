@@ -123,6 +123,14 @@ class ProfileTest(HomeCase):
         for agent in AGENTS:
             self.assertLess(len(render.render(agent).encode()), 18_000)
 
+    def test_delegation_rule_in_full_and_compact(self):
+        full = render.render("claude", rules=[])
+        self.assertIn("맡기기 전에 `maestro` 스킬을 읽는다", full)
+        self.assertIn("사용자가 말하지 않은 제한", full)
+        compact = render.render("claude", rules=[], profile={"compact": True})
+        self.assertIn("Read `maestro` skill before delegating", compact)
+        self.assertIn("never add limits the user didn't state", compact)
+
 
 class SyncTest(HomeCase):
     def test_sync_preserves_outside_bytes_and_creates_missing(self):

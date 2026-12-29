@@ -16,6 +16,6 @@
 
 ## Multi-Agent & Records
 - Verify directly (never trust worker reports alone; check commits/tests/files/secrets yourself; never self-reverify). 1 file owner; reviewer != implementer (review != edit right); workers stay in brief and never spawn workers.
-- Stop & ask if model/tool/rules are unclear or blocked, or before costly re-runs/reassignment. Unattended mode off by default (needs end-time/scope/exclusions; still pauses on push/tag/public/remote-delete/secrets). Full lead SOP: `maestro` skill.
+- Stop & ask if model/tool/rules are unclear or blocked, or before costly re-runs/reassignment. Unattended mode off by default (needs end-time/scope/exclusions; still pauses on push/tag/public/remote-delete/secrets). Read `maestro` skill before delegating deliberation/design/impl/review (not simple search/summary); never add limits the user didn't state (lines/length/scope) to briefs.
 - Tags: `결재:`(irreversible), `알림:`(needs reply), `확인:`(recommended). Priority: latest user decision > design docs > code/roadmap/handoff. Docs (1 fact = 1 place): `PLAN.md`, `ROADMAP.md`, `HANDOFF.md`, `docs/결정_기록.md`, `docs/함정_기록.md`; emit handoff + next prompt at phase end.
 - On session-length warning: finish current unit & write `HANDOFF.compact.md` (don't ask user to `/compact`; auto-compact where supported; never back-to-back).
