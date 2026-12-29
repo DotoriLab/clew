@@ -3,6 +3,7 @@
 import json
 import re
 import unittest
+from datetime import datetime, timezone
 
 from tests.test_pending import NOW, QueueHome
 from clew.core import evolve, pending, profile_repo, proposal
@@ -191,10 +192,11 @@ class PrepareTest(EvolveHome):
 
 
 class AutoProposeTest(EvolveHome):
+    # `evolve --auto`는 실제 현재 시각에서 최근 14일만 본다. 고정 NOW를 쓰면 날짜가 지나 신호가 사라진다.
     def test_auto_propose_from_repeated_errors_and_deduplicates(self):
         from clew.core import signal_store
 
-        ts = NOW.strftime("%Y-%m-%dT%H:%M:%SZ")
+        ts = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
         records = [
             {"v": 1, "ts": ts, "agent": "claude", "kind": "error", "proj": "p1", "error_class": "rate_limit"}
             for _ in range(4)
@@ -220,7 +222,7 @@ class AutoProposeTest(EvolveHome):
         self.assertEqual(signal.classify_error("PowerShell && unexpected token"), "shell_syntax")
         self.assertEqual(signal.classify_error("FileNotFoundError: no such file"), "missing_path")
 
-        ts = NOW.strftime("%Y-%m-%dT%H:%M:%SZ")
+        ts = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
         records = [
             {"v": 1, "ts": ts, "agent": "antigravity", "kind": "error", "proj": "p1", "error_class": "other"}
             for _ in range(7)
