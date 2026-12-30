@@ -47,14 +47,14 @@ jobs:
       - name: Build workspace (POSIX, excluding Windows-only clew-sh)
         if: runner.os != 'Windows'
         run: cargo build --workspace --exclude clew-sh --locked
-      - name: Run full verification gates (Windows: T0/T1/T2/TC + pack tests)
+      - name: Run full verification gates (Windows - T0/T1/T2/TC + pack tests)
         if: runner.os == 'Windows'
         env:
           CARGO_TARGET_DIR: ${{ github.workspace }}/target
           CLEW_NO_WINDOW: "1"
           PYTHONUTF8: "1"
         run: cargo --locked xtask verify --with-tc
-      - name: Run full verification gates (POSIX: T0/T1/T2 + pack tests)
+      - name: Run full verification gates (POSIX - T0/T1/T2 + pack tests)
         if: runner.os != 'Windows'
         env:
           CARGO_TARGET_DIR: ${{ github.workspace }}/target
