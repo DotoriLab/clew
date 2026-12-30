@@ -10,8 +10,8 @@ use std::path::{Path, PathBuf};
 use clew_consent::ConsentAction;
 use clew_contracts::InstallMode;
 use clew_install::{
-    apply_update_at, check_update_at, find_rollback_target_at, install_slot_bundle_at,
-    preview_slot_bundle_at, rollback_slot_at, runtime_install_mode_at,
+    apply_update_at, check_update_at, find_rollback_target_at, install_desktop_ui_shortcut_at,
+    install_slot_bundle_at, preview_slot_bundle_at, rollback_slot_at, runtime_install_mode_at,
 };
 use clew_kernel::atomic::is_link;
 use clew_kernel::paths::is_temp_home_for;
@@ -164,6 +164,15 @@ fn run_slot_bundle_update<WOut: Write, WErr: Write>(
             );
             if !out.pruned_slots.is_empty() {
                 let _ = writeln!(stdout, "정리한 이전 슬롯: {}", out.pruned_slots.join(", "));
+            }
+            match install_desktop_ui_shortcut_at(&ctx.home) {
+                Ok(Some(lnk)) => {
+                    let _ = writeln!(stdout, "바탕화면 바로가기: {}", lnk.display());
+                }
+                Ok(None) => {}
+                Err(err) => {
+                    let _ = writeln!(stderr, "경고: 바탕화면 바로가기 생략 ({err})");
+                }
             }
             if with_init {
                 return crate::commands::init_cmd::run_init_with_options(

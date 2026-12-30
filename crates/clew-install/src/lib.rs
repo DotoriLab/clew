@@ -4,6 +4,7 @@
 pub mod agent_defs;
 pub mod allow_write;
 pub mod bin_swap;
+pub mod desktop_shortcut;
 pub mod doctor;
 pub mod doctor_checks;
 pub mod doctor_i18n;
@@ -38,6 +39,9 @@ pub use bin_swap::{
     install_binaries_at, is_recorded_native_bin_at, remove_from_path_unlocked_at,
     remove_installed_binaries_at, resolve_bin_sources_at, retire_binary, swap_binary,
     write_runtime_install_unlocked_at, MANAGED_BIN_STEMS, MCP_PREV_KEY,
+};
+pub use desktop_shortcut::{
+    desktop_dir_at, install_desktop_ui_shortcut_at, remove_desktop_ui_shortcut_at,
 };
 pub use doctor::{
     extra_file_states_at, extra_states_at, hook_status_at, notice_lines_at,

@@ -471,6 +471,7 @@ fn uninstall_inner_at(
     }
 
     if errors.is_empty() {
+        changed.extend(crate::desktop_shortcut::remove_desktop_ui_shortcut_at(home));
         if let Err(err) =
             remove_command_phase_at(home, backend, &mut changed, &mut warnings, &mut errors)
         {

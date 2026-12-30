@@ -191,6 +191,14 @@ impl Drop for Sandbox {
 /// Orca 셸 등에서 `TEMP`가 `AppData\Roaming\...`으로 덮여 있어도
 /// `clew/core/temp_home.py`가 허용하는 OS 기본 임시 루트(`AppData\Local\Temp`)를 우선 선택한다.
 fn resolve_os_temp_root() -> PathBuf {
+    let raw = resolve_os_temp_root_raw();
+    match fs::canonicalize(&raw) {
+        Ok(canon) => PathBuf::from(strip_verbatim_prefix(&canon.to_string_lossy())),
+        Err(_) => raw,
+    }
+}
+
+fn resolve_os_temp_root_raw() -> PathBuf {
     let default_tmp = std::env::temp_dir();
     if cfg!(windows) {
         let lower = default_tmp.to_string_lossy().to_lowercase();

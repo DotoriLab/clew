@@ -4,7 +4,7 @@
 
 use crate::dialog::DialogOutcome;
 #[cfg(any(target_os = "linux", target_os = "macos"))]
-use crate::process::{resolve_in_path, run_process, ProcessSpec};
+use crate::process::{resolve_in_path, run_process, ProcessError, ProcessSpec};
 #[cfg(any(target_os = "linux", target_os = "macos"))]
 use std::ffi::OsString;
 #[cfg(any(target_os = "linux", target_os = "macos"))]
@@ -42,11 +42,15 @@ pub(crate) fn posix_confirm_dialog_backend(title: &str, body: &str) -> DialogOut
             OsString::from("--cancel-label=취소"),
         ];
         spec.timeout = POSIX_DIALOG_TIMEOUT;
-        if let Ok(out) = run_process(&spec) {
-            let mapped = map_posix_dialog_exit(out.exit_code, out.timed_out);
-            if mapped != DialogOutcome::Unavailable {
-                return mapped;
+        match run_process(&spec) {
+            Ok(out) => {
+                let mapped = map_posix_dialog_exit(out.exit_code, false);
+                if mapped != DialogOutcome::Unavailable {
+                    return mapped;
+                }
             }
+            Err(ProcessError::Timeout { .. }) => return DialogOutcome::Denied,
+            Err(_) => {}
         }
     }
 
@@ -63,8 +67,10 @@ pub(crate) fn posix_confirm_dialog_backend(title: &str, body: &str) -> DialogOut
             OsString::from("취소"),
         ];
         spec.timeout = POSIX_DIALOG_TIMEOUT;
-        if let Ok(out) = run_process(&spec) {
-            return map_posix_dialog_exit(out.exit_code, out.timed_out);
+        match run_process(&spec) {
+            Ok(out) => return map_posix_dialog_exit(out.exit_code, false),
+            Err(ProcessError::Timeout { .. }) => return DialogOutcome::Denied,
+            Err(_) => {}
         }
     }
 
@@ -90,7 +96,8 @@ end run";
     ];
     spec.timeout = POSIX_DIALOG_TIMEOUT;
     match run_process(&spec) {
-        Ok(out) => map_posix_dialog_exit(out.exit_code, out.timed_out),
+        Ok(out) => map_posix_dialog_exit(out.exit_code, false),
+        Err(ProcessError::Timeout { .. }) => DialogOutcome::Denied,
         Err(_) => DialogOutcome::Unavailable,
     }
 }
