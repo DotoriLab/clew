@@ -45,6 +45,20 @@ impl HookSandbox {
         }
     }
 
+    fn local_clew(&self) -> PathBuf {
+        #[cfg(target_os = "macos")]
+        {
+            self.home
+                .join("Library")
+                .join("Application Support")
+                .join("clew")
+        }
+        #[cfg(not(target_os = "macos"))]
+        {
+            self.local.join("clew")
+        }
+    }
+
     fn write_profile(&self, json_text: &str) {
         let dir = self.home.join(".clew").join("profile");
         fs::create_dir_all(&dir).unwrap();
@@ -210,8 +224,7 @@ fn v5_16_forced_safety_error_blocks_in_deny_and_passes_with_log_in_warn() {
 
         let err_log = fs::read_to_string(
             sb_deny
-                .local
-                .join("clew")
+                .local_clew()
                 .join(format!("hook_errors.{agent}.jsonl")),
         )
         .unwrap();
@@ -220,8 +233,7 @@ fn v5_16_forced_safety_error_blocks_in_deny_and_passes_with_log_in_warn() {
 
         let warn_log = fs::read_to_string(
             sb_deny
-                .local
-                .join("clew")
+                .local_clew()
                 .join(format!("safety_warns.{agent}.jsonl")),
         )
         .unwrap();
@@ -250,8 +262,7 @@ fn v5_16_forced_safety_error_blocks_in_deny_and_passes_with_log_in_warn() {
 
         let err_log = fs::read_to_string(
             sb_warn
-                .local
-                .join("clew")
+                .local_clew()
                 .join(format!("hook_errors.{agent}.jsonl")),
         )
         .unwrap();
@@ -292,8 +303,7 @@ fn review_k_non_string_shell_command_broken_json_and_stdin_read_error_block_in_d
 
         let err_log = fs::read_to_string(
             sb_deny
-                .local
-                .join("clew")
+                .local_clew()
                 .join(format!("hook_errors.{agent}.jsonl")),
         )
         .unwrap();
@@ -336,8 +346,7 @@ fn review_k_non_string_shell_command_broken_json_and_stdin_read_error_block_in_d
         }
         let err_log = fs::read_to_string(
             sb_warn
-                .local
-                .join("clew")
+                .local_clew()
                 .join(format!("hook_errors.{agent}.jsonl")),
         )
         .unwrap();

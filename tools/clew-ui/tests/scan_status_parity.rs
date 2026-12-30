@@ -55,6 +55,12 @@ fn scan_json_matches_clew_status_json_across_all_shared_fields() {
     let sb = make_os_temp_sandbox("parity");
     let home = sb.join("home");
     let local_base = sb.join("local");
+    #[cfg(target_os = "macos")]
+    let local_clew = home
+        .join("Library")
+        .join("Application Support")
+        .join("clew");
+    #[cfg(not(target_os = "macos"))]
     let local_clew = local_base.join("clew");
     fs::create_dir_all(&home).unwrap();
     fs::create_dir_all(&local_clew).unwrap();
