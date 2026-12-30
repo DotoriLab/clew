@@ -317,6 +317,7 @@ impl IsolatedEnv {
             .env_remove("CLAUDE_CONFIG_DIR")
             .env_remove("CODEX_HOME")
             .env_remove("PYTHONPATH")
+            .env_remove("PIPX_HOME")
             .stdin(Stdio::null())
             .stdout(Stdio::piped())
             .stderr(Stdio::piped());
