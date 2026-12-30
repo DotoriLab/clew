@@ -299,21 +299,25 @@ if errorlevel 1 (
 )
 
 setlocal EnableDelayedExpansion
+set "INIT_CMD="
+for /l %%I in (1,1,%INIT_COUNT%) do (
+  set "INIT_CMD=!INIT_CMD! "!INIT_ARG_%%I!""
+)
 if defined EXPECTED_SHA (
   if "!ASSUME_YES!"=="1" (
-    "!BUNDLE_PATH!\bin\clew.exe" update --bundle "!BUNDLE_PATH!" --sha256 "!EXPECTED_SHA!" --yes
+    "!BUNDLE_PATH!\bin\clew.exe" update --bundle "!BUNDLE_PATH!" --sha256 "!EXPECTED_SHA!" --with-init --yes --!INIT_CMD!
   ) else (
-    "!BUNDLE_PATH!\bin\clew.exe" update --bundle "!BUNDLE_PATH!" --sha256 "!EXPECTED_SHA!"
+    "!BUNDLE_PATH!\bin\clew.exe" update --bundle "!BUNDLE_PATH!" --sha256 "!EXPECTED_SHA!" --with-init --!INIT_CMD!
   )
 ) else (
   if "!ASSUME_YES!"=="1" (
-    "!BUNDLE_PATH!\bin\clew.exe" update --bundle "!BUNDLE_PATH!" --yes
+    "!BUNDLE_PATH!\bin\clew.exe" update --bundle "!BUNDLE_PATH!" --with-init --yes --!INIT_CMD!
   ) else (
-    "!BUNDLE_PATH!\bin\clew.exe" update --bundle "!BUNDLE_PATH!"
+    "!BUNDLE_PATH!\bin\clew.exe" update --bundle "!BUNDLE_PATH!" --with-init --!INIT_CMD!
   )
 )
 endlocal & set "RC=%ERRORLEVEL%"
-if not "%RC%"=="0" goto cleanup_and_end
+goto cleanup_and_end
 
 :run_clew_init
 rmdir /s /q "%STAGE_DIR%" >nul 2>nul

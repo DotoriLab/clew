@@ -5,6 +5,7 @@
 pub mod acl;
 pub mod challenge;
 pub mod dialog;
+mod dialog_posix;
 pub mod env_os;
 pub mod fs_ops;
 pub mod lock;

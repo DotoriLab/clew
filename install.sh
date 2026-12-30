@@ -263,11 +263,23 @@ else
     exit 1
   fi
   chmod 755 "$STAGE_CLEW" 2>/dev/null || true
-  if [ "$ASSUME_YES" -eq 1 ]; then
-    "$STAGE_CLEW" update --bundle "$STAGE_DIR/extracted" --yes
-  else
-    "$STAGE_CLEW" update --bundle "$STAGE_DIR/extracted"
+  set --
+  if [ -n "$EXTRA_INIT_NL" ]; then
+    OLD_IFS="$IFS"
+    IFS='
+'
+    set -f
+    # shellcheck disable=SC2086
+    set -- $EXTRA_INIT_NL
+    set +f
+    IFS="$OLD_IFS"
   fi
+  if [ "$ASSUME_YES" -eq 1 ]; then
+    "$STAGE_CLEW" update --bundle "$STAGE_DIR/extracted" --with-init --yes -- "$@"
+  else
+    "$STAGE_CLEW" update --bundle "$STAGE_DIR/extracted" --with-init -- "$@"
+  fi
+  exit $?
 fi
 
 set --

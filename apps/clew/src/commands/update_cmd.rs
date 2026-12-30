@@ -93,11 +93,14 @@ fn resolve_bundle_arg_path(ctx: &CliContext, raw: &str) -> PathBuf {
     }
 }
 
+#[allow(clippy::too_many_arguments)]
 fn run_slot_bundle_update<WOut: Write, WErr: Write>(
     ctx: &CliContext,
     bundle_raw: &str,
     sha256_opt: Option<&str>,
     assume_yes: bool,
+    with_init: bool,
+    init_args: &[String],
     stdout: &mut WOut,
     stderr: &mut WErr,
 ) -> i32 {
@@ -111,8 +114,13 @@ fn run_slot_bundle_update<WOut: Write, WErr: Write>(
     };
 
     let from_label = prev_ver.as_deref().unwrap_or("(없음)");
+    let init_note = if with_init {
+        "\n  후속 작업: 에이전트 지침 · 훅 · PATH 초기 설정(`clew init`)을 함께 반영한다"
+    } else {
+        ""
+    };
     let preview_body = format!(
-        "슬롯 묶음 설치:\n  이전 버전: {from_label}\n  대상 버전: {}\n  플랫폼: {}-{}\n  묶음 경로: {}\n  검증된 파일: {}개 (실행 파일 {}개)",
+        "슬롯 묶음 설치:\n  이전 버전: {from_label}\n  대상 버전: {}\n  플랫폼: {}-{}\n  묶음 경로: {}\n  검증된 파일: {}개 (실행 파일 {}개){init_note}",
         manifest.version,
         manifest.os,
         manifest.arch,
@@ -122,11 +130,21 @@ fn run_slot_bundle_update<WOut: Write, WErr: Write>(
     );
     let _ = writeln!(stdout, "{preview_body}");
 
+    let action = if with_init && prev_ver.is_none() {
+        ConsentAction::InitFirstInstall
+    } else {
+        ConsentAction::UpdateFastForward
+    };
+    let title = if with_init {
+        "clew 설치 (슬롯 + init)"
+    } else {
+        "clew update --bundle"
+    };
     let Some(approval) = confirm_with_consent(
         ctx,
-        &ConsentAction::UpdateFastForward,
+        &action,
         assume_yes,
-        "clew update --bundle",
+        title,
         &preview_body,
         vec![ctx.home.join(".clew")],
         stdout,
@@ -146,6 +164,16 @@ fn run_slot_bundle_update<WOut: Write, WErr: Write>(
             );
             if !out.pruned_slots.is_empty() {
                 let _ = writeln!(stdout, "정리한 이전 슬롯: {}", out.pruned_slots.join(", "));
+            }
+            if with_init {
+                return crate::commands::init_cmd::run_init_with_options(
+                    init_args,
+                    ctx,
+                    Some(&approval),
+                    true,
+                    stdout,
+                    stderr,
+                );
             }
             0
         }
@@ -215,9 +243,11 @@ pub fn run_update<WOut: Write, WErr: Write>(
 ) -> i32 {
     let mut assume_yes = false;
     let mut with_gui = false;
+    let mut with_init = false;
     let mut bundle_opt: Option<String> = None;
     let mut sha256_opt: Option<String> = None;
     let mut rollback = false;
+    let mut init_args: Vec<String> = Vec::new();
     let mut unrecognized = Vec::new();
     let mut after_dd = false;
     let mut idx = 0usize;
@@ -280,6 +310,11 @@ pub fn run_update<WOut: Write, WErr: Write>(
                     idx += 1;
                     continue;
                 }
+                "--with-init" => {
+                    with_init = true;
+                    idx += 1;
+                    continue;
+                }
                 "--rollback" => {
                     rollback = true;
                     idx += 1;
@@ -288,12 +323,17 @@ pub fn run_update<WOut: Write, WErr: Write>(
                 _ => {}
             }
         }
+        if after_dd && with_init {
+            init_args.push(arg.to_string());
+            idx += 1;
+            continue;
+        }
         unrecognized.push(arg);
         idx += 1;
     }
 
     let is_slot_mode = runtime_install_mode_at(&ctx.home) == Some(InstallMode::Slot);
-    let slot_flags_used = bundle_opt.is_some() || sha256_opt.is_some() || rollback;
+    let slot_flags_used = bundle_opt.is_some() || sha256_opt.is_some() || rollback || with_init;
     if !unrecognized.is_empty() {
         let usage = if slot_flags_used || is_slot_mode {
             SLOT_USAGE
@@ -325,12 +365,23 @@ pub fn run_update<WOut: Write, WErr: Write>(
         );
     }
 
+    if with_init && bundle_opt.is_none() {
+        return write_argparse_error(
+            stderr,
+            SLOT_USAGE,
+            PROG,
+            "argument --with-init: requires --bundle",
+        );
+    }
+
     if let Some(bundle_raw) = bundle_opt.as_deref() {
         return run_slot_bundle_update(
             ctx,
             bundle_raw,
             sha256_opt.as_deref(),
             assume_yes,
+            with_init,
+            &init_args,
             stdout,
             stderr,
         );

@@ -229,7 +229,7 @@ pub fn swap_binary(dest: &Path, raw: &[u8]) -> Result<(), String> {
     {
         use std::os::unix::fs::PermissionsExt;
         let _ = fs::set_permissions(&new_path, fs::Permissions::from_mode(0o755));
-        return replace_file(&new_path, dest).map_err(|e| format!("{}: {e}", dest.display()));
+        replace_file(&new_path, dest).map_err(|e| format!("{}: {e}", dest.display()))
     }
 
     #[cfg(not(unix))]

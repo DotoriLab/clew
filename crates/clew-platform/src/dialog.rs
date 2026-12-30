@@ -291,8 +291,8 @@ fn native_confirm_dialog_backend(title: &str, body: &str) -> DialogOutcome {
 }
 
 #[cfg(not(windows))]
-fn native_confirm_dialog_backend(_title: &str, _body: &str) -> DialogOutcome {
-    DialogOutcome::Unavailable
+fn native_confirm_dialog_backend(title: &str, body: &str) -> DialogOutcome {
+    crate::dialog_posix::posix_confirm_dialog_backend(title, body)
 }
 
 pub fn confirm_dialog_with_scope(

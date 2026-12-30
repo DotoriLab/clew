@@ -8,7 +8,8 @@ use std::path::{Path, PathBuf};
 
 use clew_agents::{bin_dir_at, clew_bin_file_at, global_instruction_file_at};
 use clew_consent::{
-    inspect_unapproved_commits_at, profile_head_sha_at, ApprovalTier, ConsentAction,
+    classify_tier, inspect_unapproved_commits_at, profile_head_sha_at, Approval, ApprovalTier,
+    ConsentAction,
 };
 use clew_contracts::{AgentId, ConsentValue};
 use clew_install::{
@@ -93,6 +94,20 @@ fn offer_consent_after_init<WOut: Write, WErr: Write>(
 pub fn run_init<WOut: Write, WErr: Write>(
     args: &[String],
     ctx: &CliContext,
+    stdout: &mut WOut,
+    stderr: &mut WErr,
+) -> i32 {
+    run_init_with_options(args, ctx, None, false, stdout, stderr)
+}
+
+/// 슬롯 설치(`clew update --bundle --with-init`)와 1회 통합 동의를 공유하는 내부 진입점.
+/// 등급 2가 필요한 작업(`--allow-write`, `--without`, 미승인 규칙 커밋)은
+/// 선행 승인이 등급 2 미만이면 별도 등급 2 확인을 반드시 요구한다.
+pub(crate) fn run_init_with_options<WOut: Write, WErr: Write>(
+    args: &[String],
+    ctx: &CliContext,
+    preapproved: Option<&Approval>,
+    skip_privacy_prompt: bool,
     stdout: &mut WOut,
     stderr: &mut WErr,
 ) -> i32 {
@@ -210,18 +225,24 @@ pub fn run_init<WOut: Write, WErr: Write>(
             ConsentAction::InitStandard
         };
 
-        let Some(approval) = confirm_with_consent(
-            ctx,
-            &action,
-            parsed.assume_yes,
-            "clew init",
-            &preview_body,
-            temp_targets,
-            stdout,
-            stderr,
-        ) else {
-            let _ = writeln!(stdout, "취소했다. 바꾼 것이 없다.");
-            return Ok(false);
+        let approval = match preapproved {
+            Some(pre) if pre.tier() >= classify_tier(&action) => pre.clone(),
+            _ => match confirm_with_consent(
+                ctx,
+                &action,
+                parsed.assume_yes,
+                "clew init",
+                &preview_body,
+                temp_targets,
+                stdout,
+                stderr,
+            ) {
+                Some(a) => a,
+                None => {
+                    let _ = writeln!(stdout, "취소했다. 바꾼 것이 없다.");
+                    return Ok(false);
+                }
+            },
         };
 
         let sync_approval = if approval.tier() >= ApprovalTier::Tier2
@@ -377,7 +398,12 @@ pub fn run_init<WOut: Write, WErr: Write>(
     }
 
     print_other_hooks(&ctx.home, ctx.lang().is_en(), stdout);
-    offer_consent_after_init(ctx, parsed.assume_yes, stdout, stderr);
+    offer_consent_after_init(
+        ctx,
+        parsed.assume_yes || skip_privacy_prompt,
+        stdout,
+        stderr,
+    );
     if read_pause_at(&ctx.local_root.join("state.json")) {
         let _ = writeln!(
             stdout,
