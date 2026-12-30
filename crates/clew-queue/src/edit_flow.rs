@@ -21,8 +21,9 @@ use crate::transitions::{
 /// Python `shlex.split(EDITOR, posix=False)` + 바깥 따옴표 제거 동등 파서 (`commands/edit.py:editor_command`).
 pub fn parse_editor_command(editor_env: Option<&str>) -> Vec<String> {
     let raw = editor_env.unwrap_or("").trim();
+    let default_ed = if cfg!(windows) { "notepad" } else { "vi" };
     if raw.is_empty() {
-        return vec!["notepad".to_string()];
+        return vec![default_ed.to_string()];
     }
     let mut tokens = Vec::new();
     let mut cur = String::new();
@@ -66,7 +67,7 @@ pub fn parse_editor_command(editor_env: Option<&str>) -> Vec<String> {
         .filter(|t| !t.is_empty())
         .collect();
     if cleaned.is_empty() {
-        vec!["notepad".to_string()]
+        vec![default_ed.to_string()]
     } else {
         cleaned
     }

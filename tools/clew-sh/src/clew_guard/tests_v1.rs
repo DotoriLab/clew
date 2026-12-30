@@ -92,9 +92,16 @@ fn v1_05_walks_run_only_in_argv_and_cmd_raw() {
 
 #[tokio::test]
 async fn v1_05_builtin_rm_rechecks_after_glob_and_var_expansion() {
-    let base = std::env::temp_dir().join(format!("clew_v105_rm_{}", std::process::id()));
+    let base_raw = std::env::temp_dir().join(format!("clew_v105_rm_{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&base_raw);
+    std::fs::create_dir_all(&base_raw).unwrap();
+    let base = std::fs::canonicalize(&base_raw)
+        .map(|p| {
+            let s = p.to_string_lossy();
+            std::path::PathBuf::from(s.strip_prefix(r"\\?\").unwrap_or(&s))
+        })
+        .unwrap_or(base_raw);
     let _cleanup = TempDirCleanup(base.clone());
-    let _ = std::fs::remove_dir_all(&base);
 
     let parent = base.join("sandbox_parent");
     let ws = parent.join("ws_target");

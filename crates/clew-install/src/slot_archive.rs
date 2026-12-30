@@ -39,9 +39,13 @@ impl Drop for OpenedSlotBundle {
 }
 
 fn create_extract_temp_dir() -> Result<PathBuf, String> {
-    let base = real_account_home()
+    let raw_base = real_account_home()
         .and_then(|real| os_temp_candidates(&real).into_iter().find(|p| p.is_dir()))
         .unwrap_or_else(std::env::temp_dir);
+    #[cfg(unix)]
+    let base = fs::canonicalize(&raw_base).unwrap_or(raw_base);
+    #[cfg(not(unix))]
+    let base = raw_base;
     if is_link(&base) {
         return Err(format!(
             "OS 임시 폴더가 링크 · 정션이다: {}",
