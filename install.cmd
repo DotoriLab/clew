@@ -154,13 +154,21 @@ if "%RECOVER_ONLY%"=="1" (
 set "TMP_BASE=%TEMP%"
 if not defined TMP_BASE set "TMP_BASE=%TMP%"
 if not defined TMP_BASE set "TMP_BASE=%CLEW_HOME%\AppData\Local\Temp"
-set "STAGE_DIR=%TMP_BASE%\clew-install-%RANDOM%-%RANDOM%"
-mkdir "%STAGE_DIR%" >nul 2>nul
-if errorlevel 1 (
-  echo [clew] ERROR: Failed to create temporary staging directory "%STAGE_DIR%". 1>&2
-  set "RC=1"
-  goto finish_no_stage
+set "STAGE_DIR="
+set "STAGE_TRY=0"
+:mk_stage_retry
+set /a STAGE_TRY+=1
+set "CAND_STAGE=%TMP_BASE%\clew-install-%RANDOM%-%RANDOM%-%STAGE_TRY%"
+mkdir "%CAND_STAGE%" >nul 2>nul
+if not errorlevel 1 (
+  set "STAGE_DIR=%CAND_STAGE%"
+  goto mk_stage_done
 )
+if %STAGE_TRY% LSS 16 goto mk_stage_retry
+echo [clew] ERROR: Failed to create temporary staging directory under "%TMP_BASE%". 1>&2
+set "RC=1"
+goto finish_no_stage
+:mk_stage_done
 
 if defined BUNDLE_PATH goto have_local_bundle
 

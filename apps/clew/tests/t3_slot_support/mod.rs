@@ -163,7 +163,6 @@ pub fn build_real_slot_bundle(
         bin_hashes.insert(stem.to_string(), sha);
     };
 
-    let can_overlay_sh = !cfg!(target_os = "macos");
     match hook_exe_opt {
         Some(p) => write_bin("clew-hook", &fs::read(p).unwrap(), false),
         None => write_bin(
@@ -173,7 +172,16 @@ pub fn build_real_slot_bundle(
         ),
     }
     match sh_exe_opt {
-        Some(p) => write_bin("clew-sh", &fs::read(p).unwrap(), can_overlay_sh),
+        Some(p) => {
+            #[cfg(windows)]
+            write_bin("clew-sh", &fs::read(p).unwrap(), true);
+            #[cfg(unix)]
+            {
+                let _ = p;
+                let script = format!("#!/bin/sh\n# clew-sh-stub-{version}\nexec /bin/cat\n");
+                write_bin("clew-sh", script.as_bytes(), false);
+            }
+        }
         None if cfg!(windows) => write_bin(
             "clew-sh",
             format!("slot-clew-sh-bin-{version}").as_bytes(),
@@ -239,6 +247,8 @@ pub fn build_real_slot_bundle(
     }
     let tar_exe = resolve_system_tar_exe().expect("시스템 tar");
     let mut spec = ProcessSpec::new(tar_exe);
+    spec.set_envs
+        .push((OsString::from("COPYFILE_DISABLE"), OsString::from("1")));
     if cfg!(windows) {
         spec.args.push(OsString::from("-a"));
         spec.args.push(OsString::from("-cf"));

@@ -173,6 +173,8 @@ pub(crate) fn build_archive_from_stage(out_dir: &Path, archive_path: &Path) -> R
     }
     let tar_exe = resolve_tar_exe()?;
     let mut spec = ProcessSpec::new(tar_exe);
+    spec.set_envs
+        .push((OsString::from("COPYFILE_DISABLE"), OsString::from("1")));
     let is_zip = archive_path
         .extension()
         .and_then(|e| e.to_str())
