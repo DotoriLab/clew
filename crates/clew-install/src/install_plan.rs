@@ -85,9 +85,12 @@ pub(crate) fn check_shim_ownership_at(home: &Path, allow_native_clew: bool) -> R
         ));
     }
     if fs::symlink_metadata(&sfile).is_ok() && !is_clew_shim(&sfile) {
+        let runtime_missing = !home.join(".clew").join("runtime.json").exists();
         let ok_native = allow_native_clew
             && sfile == clew_bin_file_at(home)
-            && is_recorded_native_bin_at(home, "clew", Some(&sfile));
+            && !is_link(&sfile)
+            && sfile.is_file()
+            && (is_recorded_native_bin_at(home, "clew", Some(&sfile)) || runtime_missing);
         if !ok_native {
             return Err(format!(
                 "clew가 생성한 내용과 다르거나 링크인 기존 파일이 있다: {}",

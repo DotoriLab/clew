@@ -89,11 +89,18 @@ jobs:
         if: runner.os == 'Windows'
         env:
           LOCALAPPDATA: ${{ runner.temp }}\clew-sh-appdata
-        run: cargo test --workspace --locked
+          CLEW_NO_WINDOW: "1"
+        run: |
+          cargo build --bin clew --bin clew-hook --locked
+          cargo test --workspace --locked
 
       - name: Run Rust tests (POSIX)
         if: runner.os != 'Windows'
-        run: cargo test --workspace --exclude clew-sh --locked
+        env:
+          CLEW_NO_WINDOW: "1"
+        run: |
+          cargo build --bin clew --bin clew-hook --locked
+          cargo test --workspace --exclude clew-sh --locked
 
       - name: Build release binaries (Windows)
         if: runner.os == 'Windows'

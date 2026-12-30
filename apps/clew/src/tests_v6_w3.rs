@@ -297,8 +297,20 @@ fn shield_d10_skips_py_check_with_notice_when_python_absent_from_path() {
     .unwrap();
 
     let mut path_parts: Vec<PathBuf> = Vec::new();
-    if let Some(git_dir) = resolve_in_path("git").and_then(|g| g.parent().map(PathBuf::from)) {
-        path_parts.push(git_dir);
+    if let Some(git_exe) = resolve_in_path("git") {
+        #[cfg(unix)]
+        {
+            let git_only_bin = ctx.home.join("git_only_bin");
+            fs::create_dir_all(&git_only_bin).unwrap();
+            std::os::unix::fs::symlink(&git_exe, git_only_bin.join("git")).unwrap();
+            path_parts.push(git_only_bin);
+        }
+        #[cfg(windows)]
+        {
+            if let Some(git_dir) = git_exe.parent().map(PathBuf::from) {
+                path_parts.push(git_dir);
+            }
+        }
     }
     #[cfg(windows)]
     if let Some(sys_root) = std::env::var_os("SystemRoot") {
