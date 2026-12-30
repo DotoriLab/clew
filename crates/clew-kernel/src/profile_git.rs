@@ -1,6 +1,7 @@
 //! `~/.clew/profile/` git 읽기 실행기: 절대 경로 `git`(`GIT_*` 환경 정리, `GIT_TERMINAL_PROMPT=0`),
 //! `ls-tree -z`, `git cat-file --batch` 단 1회 배치 조회 (`clew/core/profile_repo.py` git 부분, V4-03).
 
+#[cfg(windows)]
 use std::env;
 use std::ffi::OsString;
 use std::fmt;

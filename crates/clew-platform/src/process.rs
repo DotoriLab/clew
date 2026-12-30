@@ -134,6 +134,7 @@ fn is_executable_file(candidate: &Path) -> bool {
     }
 }
 
+#[cfg(windows)]
 fn parse_pathext(pathext_var: Option<&OsStr>) -> Vec<String> {
     let raw = pathext_var
         .and_then(|s| s.to_str())

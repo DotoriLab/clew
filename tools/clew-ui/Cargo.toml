@@ -2,6 +2,7 @@
 name = "clew-ui"
 version = "1.3.3"
 edition = "2021"
+publish = false
 rust-version = "1.88"
 license = "MIT"
 description = "Local manager for clew and agent assets (scan, reversible toggle)"

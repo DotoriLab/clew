@@ -49,7 +49,7 @@ pub fn run(home: PathBuf, local_app_data: Option<PathBuf>, on_open: fn()) -> Res
     // 지정하지 않으면 WebView2가 exe 옆에 데이터 폴더를 만든다.
     let mut context = WebContext::new(local_app_data.as_ref().map(|dir| dir.join("clew-ui")));
     let proxy = event_loop.create_proxy();
-    let webview = WebViewBuilder::with_web_context(&mut context)
+    let builder = WebViewBuilder::with_web_context(&mut context)
         .with_custom_protocol("clew".into(), |_, request| {
             protocol::respond(request.uri().path())
         })
@@ -59,9 +59,22 @@ pub fn run(home: PathBuf, local_app_data: Option<PathBuf>, on_open: fn()) -> Res
             // 보내기 실패는 창이 닫히는 중일 때뿐이다.
             let _ = proxy.send_event(request.into_body());
         })
-        .with_url("clew://localhost/index.html")
+        .with_url("clew://localhost/index.html");
+    #[cfg(target_os = "linux")]
+    let webview = {
+        use tao::platform::unix::WindowExtUnix;
+        use wry::WebViewBuilderExtUnix;
+        let vbox = window
+            .default_vbox()
+            .ok_or_else(|| "GTK vbox를 찾지 못했다".to_string())?;
+        builder
+            .build_gtk(vbox)
+            .map_err(|e| format!("WebKitGTK: {e}"))?
+    };
+    #[cfg(not(target_os = "linux"))]
+    let webview = builder
         .build(&window)
-        .map_err(|e| format!("WebView2: {e}"))?;
+        .map_err(|e| format!("WebView: {e}"))?;
     on_open();
 
     let mut app = App::new(home, local_app_data);

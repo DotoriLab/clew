@@ -2,6 +2,7 @@
 name = "clew-sh"
 version = "0.1.0"
 edition = "2021"
+publish = false
 rust-version = "1.88"
 license = "MIT"
 description = "Customized lean Windows command runner & MCP server for clew (derived from fastsh v1.4.3)"

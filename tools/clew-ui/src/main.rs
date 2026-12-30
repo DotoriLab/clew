@@ -38,6 +38,11 @@ fn print_scan(home: &std::path::Path, local: Option<PathBuf>) -> ExitCode {
 }
 
 fn open_window(home: PathBuf, local: Option<PathBuf>) -> ExitCode {
+    // WebKitGTK 2.42+ DMABUF 렌더러는 Wayland/VM/NVIDIA 환경에서 빈 흰 화면을 그릴 수 있다.
+    #[cfg(target_os = "linux")]
+    if std::env::var_os("WEBKIT_DISABLE_DMABUF_RENDERER").is_none() {
+        std::env::set_var("WEBKIT_DISABLE_DMABUF_RENDERER", "1");
+    }
     match clew_ui::ui::run(home, local, detach_console) {
         Ok(()) => ExitCode::SUCCESS,
         Err(error) => {

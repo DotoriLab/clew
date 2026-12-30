@@ -49,6 +49,7 @@ jobs:
         run: cargo build --workspace --exclude clew-sh --locked
       - name: Run full verification gates (T0/T1/T2/TC + pack tests)
         env:
+          CARGO_TARGET_DIR: ${{ github.workspace }}/target
           CLEW_NO_WINDOW: "1"
           PYTHONUTF8: "1"
         run: cargo --locked xtask verify --with-tc

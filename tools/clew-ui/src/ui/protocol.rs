@@ -7,8 +7,9 @@ const HTML: &str = "text/html; charset=utf-8";
 const CSS: &str = "text/css; charset=utf-8";
 const JS: &str = "text/javascript; charset=utf-8";
 
-/// 화면이 스스로도 외부 요청을 하지 못하게 한다.
-const CSP: &str = "default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'";
+/// 화면이 스스로도 외부 요청을 하지 못하게 한다 (`clew:`는 Linux WebKitGTK에서 `'self'`와 별개로 명시 필요).
+const CSP: &str =
+    "default-src 'none'; script-src 'self' clew:; style-src 'self' clew:; img-src 'self' clew:";
 
 pub fn asset(path: &str) -> Option<(&'static str, &'static [u8])> {
     Some(match path {
