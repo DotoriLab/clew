@@ -65,7 +65,17 @@ impl TempHome {
     }
 
     fn local_clew(&self) -> PathBuf {
-        self.local.join("clew")
+        #[cfg(target_os = "macos")]
+        {
+            self.home
+                .join("Library")
+                .join("Application Support")
+                .join("clew")
+        }
+        #[cfg(not(target_os = "macos"))]
+        {
+            self.local.join("clew")
+        }
     }
 
     fn run_hook(&self, args: &[&str], stdin_bytes: &[u8], env_mode: Option<&str>) -> Output {

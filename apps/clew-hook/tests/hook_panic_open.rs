@@ -55,7 +55,17 @@ impl PanicSandbox {
     }
 
     fn local_clew(&self) -> PathBuf {
-        self.local.join("clew")
+        #[cfg(target_os = "macos")]
+        {
+            self.home
+                .join("Library")
+                .join("Application Support")
+                .join("clew")
+        }
+        #[cfg(not(target_os = "macos"))]
+        {
+            self.local.join("clew")
+        }
     }
 
     fn write_profile(&self, mode: &str, extras: &[&str]) {

@@ -231,8 +231,9 @@ fn approve_and_edit_prepare_detect_toctou_and_validate_editor_and_inbox() {
     run_profile_git_at(&profile_root, &["commit", "-q", "-m", "seed rule"], None).unwrap();
 
     // EDITOR 파싱 검증
-    assert_eq!(parse_editor_command(None), vec!["notepad"]);
-    assert_eq!(parse_editor_command(Some("  ")), vec!["notepad"]);
+    let default_ed = if cfg!(windows) { "notepad" } else { "vi" };
+    assert_eq!(parse_editor_command(None), vec![default_ed]);
+    assert_eq!(parse_editor_command(Some("  ")), vec![default_ed]);
     assert_eq!(
         parse_editor_command(Some(r#""C:\a b\ed.exe" -n"#)),
         vec![r"C:\a b\ed.exe", "-n"]
