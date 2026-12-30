@@ -274,6 +274,11 @@ pub fn normalize_plain_string(input: &str, ctx: &NormContext) -> String {
         s = replace_path_token(&s, variant, token);
     }
     s = s.replace('\\', "/");
+    s = replace_path_token(
+        &s,
+        "C:/Windows/system32/cmd.exe",
+        "C:/WINDOWS/system32/cmd.exe",
+    );
     for stem in ["clew-hook", "clew-sh", "clew-ui", "clew"] {
         let win_bin = format!("<HOME>/.clew/bin/{stem}.exe");
         let norm_bin = format!("<HOME>/.clew/bin/{stem}");

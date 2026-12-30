@@ -49,7 +49,7 @@ pub(crate) fn posix_confirm_dialog_backend(title: &str, body: &str) -> DialogOut
                     return mapped;
                 }
             }
-            Err(ProcessError::Timeout { .. }) => return DialogOutcome::Denied,
+            Err(ProcessError::TimedOut { .. }) => return DialogOutcome::Denied,
             Err(_) => {}
         }
     }
@@ -69,7 +69,7 @@ pub(crate) fn posix_confirm_dialog_backend(title: &str, body: &str) -> DialogOut
         spec.timeout = POSIX_DIALOG_TIMEOUT;
         match run_process(&spec) {
             Ok(out) => return map_posix_dialog_exit(out.exit_code, false),
-            Err(ProcessError::Timeout { .. }) => return DialogOutcome::Denied,
+            Err(ProcessError::TimedOut { .. }) => return DialogOutcome::Denied,
             Err(_) => {}
         }
     }
@@ -97,7 +97,7 @@ end run";
     spec.timeout = POSIX_DIALOG_TIMEOUT;
     match run_process(&spec) {
         Ok(out) => map_posix_dialog_exit(out.exit_code, false),
-        Err(ProcessError::Timeout { .. }) => DialogOutcome::Denied,
+        Err(ProcessError::TimedOut { .. }) => DialogOutcome::Denied,
         Err(_) => DialogOutcome::Unavailable,
     }
 }
