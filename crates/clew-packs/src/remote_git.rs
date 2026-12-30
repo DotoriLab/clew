@@ -127,9 +127,17 @@ pub fn run_isolated_git_with_env(
 }
 
 pub(crate) fn os_safe_temp_root() -> PathBuf {
-    real_account_home()
+    let raw = real_account_home()
         .and_then(|real| os_temp_candidates(&real).into_iter().find(|p| p.is_dir()))
-        .unwrap_or_else(env::temp_dir)
+        .unwrap_or_else(env::temp_dir);
+    #[cfg(unix)]
+    {
+        fs::canonicalize(&raw).unwrap_or(raw)
+    }
+    #[cfg(not(unix))]
+    {
+        raw
+    }
 }
 
 /// `clew packs check`용 원격 저장소 기본 브랜치(`HEAD`) 40자 commit SHA 조회 (`packs.py:resolve_remote_head`).

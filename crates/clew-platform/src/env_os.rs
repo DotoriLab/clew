@@ -428,6 +428,9 @@ mod imp {
         #[cfg(target_os = "macos")]
         {
             vec![
+                PathBuf::from("/private/tmp"),
+                PathBuf::from("/private/var/tmp"),
+                PathBuf::from("/private/var/folders"),
                 PathBuf::from("/tmp"),
                 PathBuf::from("/var/tmp"),
                 PathBuf::from("/var/folders"),
