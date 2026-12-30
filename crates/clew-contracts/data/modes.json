@@ -3,7 +3,7 @@
     {
       "name": "core",
       "label": "핵심 기본",
-      "skills": ["spec", "anvil", "handoff", "ship", "maestro", "evolve", "senior-workflow"]
+      "skills": ["spec", "anvil", "handoff", "ship", "maestro", "evolve", "senior-workflow", "loupe"]
     },
     {
       "name": "ui",

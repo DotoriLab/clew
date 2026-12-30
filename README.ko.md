@@ -74,7 +74,7 @@
 | 슬롯 설치 · 즉시 되돌리기 | `clew update --bundle <경로>` · `clew update --rollback` | `~/.clew/app/<ver>/` 슬롯 + SHA-256 `manifest.json` + `~/.clew/bin/` 고정 진입점 구조로 이전 슬롯 1개를 보존하고 즉시 롤백한다 |
 | 고속 셸 MCP (`clew-sh`) | `run` · `run_batch` · `session` | Windows에서 `rg`, `fd`, `jq`, `outline`, `fetch`(루프백 기본 차단)와 git 루트 쓰기 울타리를 프로세스 안에서 실행한다 |
 | 토큰 · 실사용량 가시화 | `clew cost --detail` · `clew cost --actual` | 링크 스킬·`SessionStart` 출력을 모두 세고, 실제 세션 첫 `usage` 기준으로 통제 가능·불가 토큰을 분리해 보여 준다 |
-| 스킬 팩 35종 · 외부 번들 | `clew packs install/check/upgrade` | 매니페스트 35종(슬롯 번들 로컬 26종 + 40자 SHA 고정 외부 9종) 및 임의 GitHub `<owner/repo> --commit <SHA>` 고정 설치를 지원한다 |
+| 스킬 팩 36종 · 외부 번들 | `clew packs install/check/upgrade` | 매니페스트 36종(슬롯 번들 로컬 27종 + 40자 SHA 고정 외부 9종) 및 임의 GitHub `<owner/repo> --commit <SHA>` 고정 설치를 지원한다 |
 | 순수 Rust 세컨드 브레인 | `clew vault search <질의>` | 별도 SQLite 파생 캐시 없이 Obsidian 볼트(`wiki`·`project`·`archive`)를 순수 Rust(`aho-corasick`)로 직접 훑어 문장 스니펫을 출력한다 |
 | MCP 허브 · 프로젝트 격리 규칙 | `clew mcp print/apply/remove` · `clew project` | 비밀값 3종을 먼저 차단한 뒤 공식 `claude`·`codex` CLI에 등급 2로 위임하고, 프로젝트별 규칙은 팀 저장소 밖에 격리한다 |
 
@@ -201,7 +201,7 @@ clew mode safety          # PreToolUse 안전 가드 모드 조회 · 변경 (de
 | `clew-sh` | Windows MCP 셸 | `clew-sh.exe`(`run` · `run_batch` · `session`)를 git 루트 쓰기 울타리·루프백 기본 차단 상태로 등록한다 | 끔 |
 | `agents` | 하위 에이전트 정의 | 3대 에이전트용 하위 에이전트 정의 파일을 렌더링해 설치한다 | 끔 |
 
-### 4. 스킬 팩 35종 · 임의 GitHub 팩 고정 설치
+### 4. 스킬 팩 36종 · 임의 GitHub 팩 고정 설치
 
 ```powershell
 clew packs                                                          # 목록과 설치 상태
@@ -212,8 +212,8 @@ clew packs upgrade
 clew packs remove <이름>
 ```
 
-- `packs/manifest.json`에는 **총 35개 팩**(**슬롯 `packs/` 번들 로컬 26종** + **40자 커밋 SHA 고정 외부 9종**)이 등록되어 있다:
-  - **검증 · 보안 · 공학**: `assay` · `stem` · `anvil` · `ship` · `wire` · `sec-audit` · `qa-guard`
+- `packs/manifest.json`에는 **총 36개 팩**(**슬롯 `packs/` 번들 로컬 27종** + **40자 커밋 SHA 고정 외부 9종**)이 등록되어 있다:
+  - **검증 · 보안 · 공학**: `loupe` · `assay` · `stem` · `anvil` · `ship` · `wire` · `sec-audit` · `qa-guard`
   - **설계 · 시각 · 문서**: `blueprint` · `spec` · `clash` · `frontend-design` · `nothing-design` · `anatomy` · `stageshow` · `folio` · `hwpx-docs` · `egm` · `ponytail`
   - **스택 · 운영 · 협업**: `senior-workflow` · `stack-craft` · `backend-db` · `mobile-app` · `infra-ops` · `ai-ml` · `maestro` · `handoff` · `refresh`
   - **지식 볼트 · 문체**: `recall` · `harvest` · `obsidian-skills` · `graphify` · `comb` · `tone` · `humanizer` · `improve`

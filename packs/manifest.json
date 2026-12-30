@@ -292,5 +292,13 @@
     "source": "local",
     "license": "MIT",
     "agents": ["claude", "codex", "antigravity"]
+  },
+  {
+    "name": "loupe",
+    "kind": "skill",
+    "description": "샘플링·스크립트 일괄 치환 없이 1줄부터 끝줄까지 전수 완독해 정밀 분석하고 5대 원칙(계층화·최적화·모듈화·경량화·유지보수성)으로 개편한다.",
+    "source": "local",
+    "license": "MIT",
+    "agents": ["claude", "codex", "antigravity"]
   }
 ]}

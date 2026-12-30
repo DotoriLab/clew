@@ -21,6 +21,7 @@ fn modes_json_parses_all_sixteen_canonical_modes() {
             "maestro",
             "evolve",
             "senior-workflow",
+            "loupe",
         ]
     );
     for mode in &contract_modes.modes {
