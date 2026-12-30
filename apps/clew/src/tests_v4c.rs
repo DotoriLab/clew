@@ -3,6 +3,7 @@
 use std::ffi::OsString;
 use std::fs;
 use std::path::Path;
+#[cfg(windows)]
 use std::process::Command;
 
 use clew_contracts::{default_modes_spec, validate_status_snapshot_json};
