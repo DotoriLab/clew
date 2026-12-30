@@ -9,7 +9,6 @@ mod t3_slot_support;
 use std::fs;
 #[cfg(windows)]
 use std::fs::OpenOptions;
-#[cfg(windows)]
 use std::path::Path;
 #[cfg(windows)]
 use std::time::Instant;
