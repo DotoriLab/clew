@@ -1,0 +1,4 @@
+shield 차단: 3건 발견 (2개 파일 점검):
+  - leak.txt:1: 토큰
+  - leak.txt:1: 비밀 대입
+  - oauth_creds.json: 금지된 비밀 파일

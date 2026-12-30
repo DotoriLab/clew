@@ -1,0 +1,5 @@
+{
+  "intended_change": null,
+  "decision": null,
+  "note": "V4-11에서 스킬 루트(.claude/skills/) 안의 정상 심볼릭 링크·정션 스킬 폴더(linked -> ext_skill)도 누락 없이 집계한다(깨진 YAML/TOML·1MiB 초과·비디렉터리는 계속 제외) [VER2-18 / PLAN_v2.md 6장 V4c V4-11..14]"
+}

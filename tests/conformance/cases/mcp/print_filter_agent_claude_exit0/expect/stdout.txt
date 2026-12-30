@@ -1,0 +1,12 @@
+=== Claude Code (.mcp.json) ===
+# 프로젝트 루트의 .mcp.json에 그대로 둘 수 있으며 ${ENV_VAR} 참조를 지원한다.
+{
+  "mcpServers": {
+    "qmd": {
+      "command": "qmd",
+      "args": [
+        "mcp"
+      ]
+    }
+  }
+}

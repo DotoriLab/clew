@@ -1,0 +1,1 @@
+update 실패: 업스트림이 없다 (git rev-parse 실패:)

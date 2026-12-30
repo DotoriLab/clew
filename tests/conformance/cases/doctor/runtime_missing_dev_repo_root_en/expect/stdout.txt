@@ -1,0 +1,10 @@
+Issue: dev_repo_root path missing in runtime.json
+  Fix: cargo xtask install
+claude: hooks missing · verified
+codex: hooks missing · unverified
+  Fallback: check pending proposals with `clew pending`. Codex requires approving hook trust via `/hooks`.
+antigravity: hooks missing · verified
+claude: notice hook · hook not fired
+codex: notice fallback · hook unverified
+antigravity: notice fallback · hook not fired
+Pending proposals: 0

@@ -10,6 +10,12 @@ const RENAME_BACKOFF_MS: [u64; 5] = [10, 25, 50, 100, 150];
 
 static ATOMIC_TMP_SEQ: AtomicU64 = AtomicU64::new(0);
 
+#[cfg(test)]
+thread_local! {
+    // PC 부하에 흔들리는 경과 시간 단언 대신 재시도 대기 진입 횟수로 판정하기 위해 둔다.
+    static RENAME_RETRY_SLEEPS: std::cell::Cell<usize> = const { std::cell::Cell::new(0) };
+}
+
 /// Streaming atomic file writer that writes to a fenced sibling temp file and
 /// commits via bounded Windows-lock retry `fs::rename`, cleaning up on error/`Drop`.
 pub(crate) struct SafeAtomicFile {
@@ -279,6 +285,8 @@ fn rename_with_backoff(tmp_path: &Path, dst_path: &Path) -> io::Result<()> {
                 if err.raw_os_error() == Some(5) && is_readonly_file(dst_path) {
                     return Err(err);
                 }
+                #[cfg(test)]
+                RENAME_RETRY_SLEEPS.with(|c| c.set(c.get() + 1));
                 std::thread::sleep(Duration::from_millis(RENAME_BACKOFF_MS[attempt]));
                 attempt += 1;
             }
@@ -502,16 +510,16 @@ mod tests {
             .expect("write_atomic_durable should succeed");
         assert_eq!(fs::read(&durable).unwrap(), b"{\"ok\":true}");
 
-        // Read-only target must fail fast without sleeping through transient lock backoff.
+        // 읽기 전용 덮어쓰기는 재시도 대기를 타지 않고 즉시 실패해야 한다.
         let ro = dir.path.join("readonly.txt");
         fs::write(&ro, b"initial").unwrap();
         let mut perms = fs::metadata(&ro).unwrap().permissions();
         perms.set_readonly(true);
         fs::set_permissions(&ro, perms).unwrap();
 
-        let t0 = std::time::Instant::now();
+        RENAME_RETRY_SLEEPS.with(|c| c.set(0));
         let res = write_atomic_safe(&ro, b"overwrite", None, false);
-        let elapsed = t0.elapsed();
+        let ro_sleeps = RENAME_RETRY_SLEEPS.with(|c| c.get());
 
         // Restore writable bit so TempTestDir Drop can clean up cleanly.
         let mut perms2 = fs::metadata(&ro).unwrap().permissions();
@@ -520,9 +528,34 @@ mod tests {
         let _ = fs::set_permissions(&ro, perms2);
 
         assert!(res.is_err(), "expected error overwriting readonly file");
-        assert!(
-            elapsed < std::time::Duration::from_millis(250),
-            "readonly overwrite should fast-fail without retry backoff, took {elapsed:?}"
+        assert_eq!(
+            ro_sleeps, 0,
+            "readonly overwrite should fast-fail without retry backoff sleeps"
         );
+
+        #[cfg(windows)]
+        {
+            use std::os::windows::fs::OpenOptionsExt;
+            let locked = dir.path.join("locked.txt");
+            fs::write(&locked, b"initial").unwrap();
+            let hold = OpenOptions::new()
+                .read(true)
+                .share_mode(0)
+                .open(&locked)
+                .expect("open exclusive handle");
+            RENAME_RETRY_SLEEPS.with(|c| c.set(0));
+            let locked_res = write_atomic_safe(&locked, b"overwrite", None, false);
+            let locked_sleeps = RENAME_RETRY_SLEEPS.with(|c| c.get());
+            drop(hold);
+            assert!(
+                locked_res.is_err(),
+                "expected error overwriting exclusively locked file"
+            );
+            assert_eq!(
+                locked_sleeps,
+                RENAME_BACKOFF_MS.len(),
+                "transient sharing lock must increment retry sleep counter"
+            );
+        }
     }
 }

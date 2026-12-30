@@ -1,0 +1,1 @@
+{"hookSpecificOutput":{"hookEventName":"PreToolUse","permissionDecision":"deny","permissionDecisionReason":"토큰 절약 관문: 45초 sleep은 막는다. 기다림마다 대화 전체를 다시 읽는다. 배경 실행(run_in_background)이나 완료 알림(Monitor)을 쓰고, 그래도 필요하면 30초 미만으로 나눈다."}}

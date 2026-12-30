@@ -1,0 +1,2 @@
+usage: clew edit [-h] [--text TEXT] id
+clew edit: error: unrecognized arguments: --yes

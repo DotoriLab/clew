@@ -1,0 +1,6 @@
+shield 차단: 1건 발견 (2개 파일 점검):
+  - broken.py: Python 구문 오류 (  File "<HOME>/work/broken.py", line 1
+    def broken(:
+               ^
+SyntaxError: invalid syntax
+)

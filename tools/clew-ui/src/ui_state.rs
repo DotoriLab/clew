@@ -3,7 +3,9 @@
 
 use crate::model::{Agent, Category, HarnessItem, Origin, ScanReport};
 use crate::scanner::scan_home;
-use crate::toggler::{apply_toggle, preview_toggle, CliRunner};
+use crate::toggler::preview_toggle;
+#[cfg(test)]
+use crate::toggler::{apply_toggle, CliRunner};
 use std::path::{Path, PathBuf};
 
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
@@ -174,8 +176,13 @@ impl UiState {
         self.rescan(home);
     }
 
-    /// 확인을 기다리는 변경만 이 스레드에서 실행한다.
-    pub fn execute_confirmed(&mut self, home: &Path, runner: &dyn CliRunner) -> Result<(), String> {
+    /// 단위 시험 전용 동기 실행 도우미 (`#[cfg(test)]` 격리, 운영 경로는 `App` + `clew-consent`만 사용).
+    #[cfg(test)]
+    pub(crate) fn execute_confirmed(
+        &mut self,
+        home: &Path,
+        runner: &dyn CliRunner,
+    ) -> Result<(), String> {
         let Some(pending) = self.take_confirmed() else {
             return Err("확인한 변경이 없다".into());
         };
@@ -250,5 +257,56 @@ impl UiState {
             user: items.len() - managed,
             warnings: self.report.warnings.len(),
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use std::cell::Cell;
+    use std::fs;
+    use tempfile::TempDir;
+
+    #[derive(Default)]
+    struct CountingCli(Cell<usize>);
+
+    impl CliRunner for CountingCli {
+        fn run(&self, _args: &[&str]) -> Result<(), String> {
+            self.0.set(self.0.get() + 1);
+            Ok(())
+        }
+    }
+
+    #[test]
+    fn execute_confirmed_requires_pending_and_runs_at_most_once() {
+        let dir = TempDir::new().unwrap();
+        let skill = dir.path().join(".claude/skills/mine");
+        fs::create_dir_all(&skill).unwrap();
+        fs::write(skill.join("SKILL.md"), "---\ndescription: \"s\"\n---\n").unwrap();
+
+        let mut state = UiState::new(dir.path(), None);
+        let cli = CountingCli::default();
+        assert!(state.execute_confirmed(dir.path(), &cli).is_err());
+        assert_eq!(cli.0.get(), 0);
+
+        let id = state
+            .report
+            .items
+            .iter()
+            .find(|i| i.category == Category::Skill && i.name == "mine")
+            .unwrap()
+            .id
+            .clone();
+        state.request_toggle(&id);
+        state.cancel_confirm();
+        assert!(state.execute_confirmed(dir.path(), &cli).is_err());
+        assert!(skill.exists());
+
+        state.request_toggle(&id);
+        state.execute_confirmed(dir.path(), &cli).unwrap();
+        assert!(!skill.exists());
+        assert!(state.confirm_pending.is_none());
+        assert!(matches!(state.status_banner, Some((true, _))));
+        assert!(state.execute_confirmed(dir.path(), &cli).is_err());
     }
 }

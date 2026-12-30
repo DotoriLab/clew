@@ -1,0 +1,10 @@
+{
+  "argv": [
+    "claude",
+    "token_gate"
+  ],
+  "env": {},
+  "now": "2026-01-05T00:00:00Z",
+  "kind": "hook",
+  "stdin": "{\"tool_name\": \"Bash\", \"tool_input\": {\"command\": \"if /i not exist foo echo ok && if a==b echo ok && if (true) echo ok && $x = 1 && $x += 2 && for x in a && time -- echo ok && command -v git && command -- echo ok && env -- echo ok && sudo -- echo ok && nice -- echo ok && timeout -- 5 echo ok && git grep '\\\\.env' clew/ && rm -r build_tmp && rm -rf /tmp/clew_scratch && bash -o pipefail +o xtrace -O extglob +O nullglob --rcfile rc.sh -cecho_ok && bash --norc -- script.sh && pwsh -- Write-Output ok && pwsh -EncodedCommand AAA= && pwsh -File run.ps1 && pwsh -ExecutionPolicy Bypass deploy.ps1 && pwsh -NoProfile \\\"{ Get-Content README.md }\\\" && cmd /a /u /q /d /s /e:on /f:off /v:on /c \\\"echo ok & echo done\\\"\"}}"
+}

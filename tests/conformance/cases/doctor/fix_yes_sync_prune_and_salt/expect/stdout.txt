@@ -1,0 +1,22 @@
+문제: state.json에 salt가 없다 (훅이 신호를 모두 버린다)
+  고치는 명령: clew init
+경고: 관리 구간이 최신이 아니다: <HOME>/.claude/CLAUDE.md
+  고치는 명령: clew sync
+경고: 60일 지난 신호가 있다
+  고치는 명령: clew pending (큐 명령이 시작할 때 지운다)
+claude: 훅 설치됨 · 검증됨
+codex: 훅 없음 · 미검증
+  폴백: `clew pending`으로 대기 제안을 확인한다. Codex는 `/hooks`로 훅 신뢰를 승인해야 돈다.
+antigravity: 훅 없음 · 검증됨
+claude: 알림 훅 알림 · 훅 발동
+codex: 알림 폴백 · 훅 미검증
+antigravity: 알림 폴백 · 훅 미발동
+대기 제안 0건
+자동 복구 예정:
+  - 누락된 salt 생성 (`state.ensure_salt`)
+  - 관리 구간 동기화 (`clew sync`)
+    <HOME>/.claude/CLAUDE.md
+  - 60일 지난 신호 정리
+복구함: 누락된 salt 생성 (`state.ensure_salt`)
+갱신: <HOME>/.claude/CLAUDE.md
+복구함: 60일 지난 신호 정리

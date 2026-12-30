@@ -1,0 +1,12 @@
+받는 커밋:
+  <GIT_SHA> 스킬 변경
+  <GIT_SHA> 조각 변경
+clew/adapters/claude/evolve/SKILL.md | 1 +
+ clew/core/fragments/10_work.md       | 1 +
+ 2 files changed, 2 insertions(+)
+관리 구간 조각이 바뀐다
+스킬 원본이 바뀐다
+개발 트리를 갱신했다. 새 실행 파일을 설치하려면 `cargo xtask install`을 다시 실행한다.
+관리 구간 조각이 바뀌었으므로 재설치 뒤 `clew sync`를 실행한다.
+`clew init`을 다시 실행해 스킬을 갱신한다
+되돌리기: git -C "<HOME>/work/repo" reset --keep <GIT_SHA> 뒤 `cargo xtask install`

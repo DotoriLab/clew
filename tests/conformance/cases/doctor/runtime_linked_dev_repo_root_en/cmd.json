@@ -1,0 +1,21 @@
+{
+  "argv": [
+    "doctor"
+  ],
+  "env": {
+    "CLEW_LANG": "en"
+  },
+  "kind": "cli",
+  "now": "2026-01-15T12:00:00Z",
+  "dir_links": {
+    "linked_repo": "real_repo"
+  },
+  "git_init": [
+    {
+      "dir": ".clew/profile",
+      "commit_files": [
+        "profile.json"
+      ]
+    }
+  ]
+}

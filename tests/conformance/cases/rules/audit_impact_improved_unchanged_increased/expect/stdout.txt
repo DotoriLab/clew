@@ -1,0 +1,9 @@
+- 01_improved.md
+    반영(explain): claude
+    효과(impact):  개선 (오류율 40.0% → 10.0%, 전 10턴 · 후 10턴)
+- 02_unchanged.md
+    반영(explain): claude
+    효과(impact):  유지 (오류율 20.0% → 20.0%, 전 10턴 · 후 10턴)
+- 03_increased.md
+    반영(explain): claude
+    효과(impact):  증가 (오류율 10.0% → 30.0%, 전 10턴 · 후 10턴)

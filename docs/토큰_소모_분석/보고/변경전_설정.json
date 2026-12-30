@@ -1,0 +1,46 @@
+{
+ "_설명": "변경 전 설정 (지시문·비밀값 제외). 되돌리기: orca automations edit <id> --model/--effort 를 이 값으로 편집",
+ "자동실행": [
+  {
+   "id": "de1bbcac-666d-4adf-84df-6a576fbdfba7",
+   "name": "세컨드 브레인 일일 정리 (/harvest)",
+   "agentId": "claude",
+   "rrule": "FREQ=DAILY;BYHOUR=22;BYMINUTE=0",
+   "timezone": "Asia/Seoul",
+   "enabled": true,
+   "reuseSession": false,
+   "workspaceMode": "existing",
+   "launchSetup": {},
+   "bot": null,
+   "모델": null,
+   "모델_해석": "칸 비어 있음 → Orca 전역값(claude-opus-5-5)으로 풀림",
+   "runsIn": null
+  },
+  {
+   "id": "0b4c84d3-df7d-4997-b439-d7bf7b11ad5b",
+   "name": "M1 비서냥!!",
+   "agentId": "claude",
+   "rrule": "40 22 * * *",
+   "timezone": "Asia/Seoul",
+   "enabled": true,
+   "reuseSession": false,
+   "workspaceMode": "existing",
+   "launchSetup": {},
+   "bot": {
+    "botId": "67479cd4-5fcf-43a9-bd9d-35b1325fa646",
+    "runsIn": "chat",
+    "resultsTo": "chat"
+   },
+   "모델": null,
+   "모델_해석": "칸 비어 있음 → Orca 전역값(claude-opus-5-5)으로 풀림",
+   "runsIn": "chat"
+  }
+ ],
+ "Home대화": {
+  "폴더": "~/.orca/bots/secretary",
+  "chatId": "881c85d3-2d7f-40d5-96ad-d55064f071da",
+  "현재": "opus/medium (지시서 기준, CLI로 확인 못 함)",
+  "변경": "못 바꿈 (CLI 없음)"
+ },
+ "변경_시도_결과": "3곳 모두 변경하지 않음 (CLI 한계, 보고서 참조)"
+}

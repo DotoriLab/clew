@@ -1,0 +1,24 @@
+{
+  "argv": [
+    "packs",
+    "install",
+    "Alice/Demo"
+  ],
+  "env": {},
+  "kind": "cli",
+  "now": "2026-01-15T12:00:00Z",
+  "git_init": [
+    {
+      "dir": ".clew/profile",
+      "commit_files": [
+        "profile.json"
+      ]
+    },
+    {
+      "dir": "gh_remotes/Alice/Demo.git",
+      "commit_files": [
+        "README.md"
+      ]
+    }
+  ]
+}

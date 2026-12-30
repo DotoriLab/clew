@@ -1,0 +1,5 @@
+{
+  "intended_change": null,
+  "decision": null,
+  "note": "V5-16(결정 D15 · PLAN_v2.md 5.5절 모드 × 판정 표)에서 기본 deny 모드의 Warn 판정(작업 폴더 밖 깊은 하위 폴더 삭제)은 차단하지 않고 경고(실행 허용) 컨텍스트와 기록을 남긴다 [VER2-19 (PLAN_v2.md 6장 V5-16 / D15)]"
+}

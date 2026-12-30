@@ -1,0 +1,5 @@
+{
+  "intended_change": null,
+  "decision": null,
+  "note": "V1_spec.md 8.3절(safety_corpus.json s83-limit01)에 따라 비밀 이름 규칙 밖의 .old 접미사(id_rsa.old)는 허용 한계로 분류됨 [V1_spec.md 8.3절 · safety_corpus.json s83-limit01]"
+}

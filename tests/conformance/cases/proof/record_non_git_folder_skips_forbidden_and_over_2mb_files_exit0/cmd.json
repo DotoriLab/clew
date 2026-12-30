@@ -1,0 +1,21 @@
+{
+  "argv": [
+    "proof",
+    "record",
+    "--cwd",
+    "<HOME>/plain",
+    "--",
+    "git",
+    "diff",
+    "--no-index",
+    "--quiet",
+    "a.txt",
+    "a.txt"
+  ],
+  "env": {},
+  "kind": "cli",
+  "now": "2026-01-15T12:00:00Z",
+  "truncate_files": {
+    "plain/huge.bin": 2097184
+  }
+}

@@ -1,0 +1,10 @@
+{
+  "argv": [
+    "claude",
+    "token_gate"
+  ],
+  "env": {},
+  "now": "2026-01-05T00:00:00Z",
+  "kind": "hook",
+  "stdin": "{\"tool_name\": \"Bash\", \"tool_input\": {\"command\": \"cat a.txt > a.bak && cat a.txt >> a.bak && head -5 a.txt 2> err.bak && cat a.txt &> all.bak && cat a.txt *> ps.bak && cat a.txt >| clob.bak && cat \\\"$f\\\" > \\\"${f}.bak\\\" && cat a.txt>tight.bak && rg -g '!*.bak' -e 'load_id_rsa' clew/ && grep -rn --exclude '*.bak' --regexp=resolve_mode clew/ && findstr /c:.env README.md && Select-String -Pattern:.env -Path:README.md -Exclude:*.bak && Get-Content *.txt -Exclude *.bak && bash -lc \\\"cat a.txt > a.bak\\\" && powershell -NoProfile -Command \\\"Select-String -Pattern .env -Path README.md\\\" && cmd /d /c \\\"echo status green\\\" && for item in a; do if [ -f README.md ]; then sudo -u app env -u FOO nice -n 5 timeout -k 2 5 command echo \\\"a`tb\\\"; fi; done\"}}"
+}

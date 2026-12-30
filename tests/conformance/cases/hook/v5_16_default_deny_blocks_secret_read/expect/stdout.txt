@@ -1,0 +1,1 @@
+{"hookSpecificOutput":{"hookEventName":"PreToolUse","permissionDecision":"deny","permissionDecisionReason":"[clew-guard:secret-read] 비밀 파일 읽기가 차단되었습니다. (.env)"}}

@@ -1,0 +1,41 @@
+clew가 아래를 만들거나 바꾼다.
+  * 선택 기능 변경: profile.json의 extras = [codex-rules, token-gate-claude, token-gate-codex, token-gate-antigravity, session-length-claude, session-length-codex, project-rules, verify-gate, reply-guard, compact-handoff]
+  - 선택 기능 codex-rules (<HOME>/.codex/rules/clew.rules. 확인만 더하는 규칙 4개)
+  - 선택 기능 token-gate-claude (claude PreToolUse 훅. 모든 셸 호출 직전에 훅 1회 실행)
+  - 선택 기능 token-gate-codex (codex PreToolUse 훅)
+  - 선택 기능 token-gate-antigravity (antigravity PreToolUse 훅)
+  - 선택 기능 session-length-claude (claude UserPromptSubmit 훅)
+  - 선택 기능 session-length-codex (codex UserPromptSubmit 훅)
+  - 선택 기능 project-rules (claude SessionStart 훅)
+  - 선택 기능 verify-gate (claude Stop 훅)
+  - 선택 기능 reply-guard (claude Stop 훅)
+  - 선택 기능 compact-handoff (claude SessionStart 훅)
+  - <HOME>/.clew/profile (로컬 git)
+  - <HOME>/.clew/runtime.json
+  - <HOME>/AppData/Local/clew/state.json (신호의 프로젝트 해시용 salt)
+  - <HOME>/.clew/bin/clew
+  - <HOME>/.clew/bin/clew-hook
+  - 사용자 PATH에 <HOME>/.clew/bin 추가
+  - <HOME>/.claude/CLAUDE.md (CLEW 관리 구간만)
+  - <HOME>/.codex/AGENTS.md (CLEW 관리 구간만)
+  - <HOME>/.gemini/config/GEMINI.md (CLEW 관리 구간만)
+  - <HOME>/.claude/settings.json (clew 훅 항목만)
+  - <HOME>/.codex/hooks.json (clew 훅 항목만)
+  - <HOME>/.gemini/config/hooks.json (clew 훅 항목만)
+  - <HOME>/.claude/skills/evolve (evolve 스킬)
+  - <HOME>/.agents/skills/evolve (evolve 스킬)
+  - <HOME>/.gemini/config/skills/evolve (evolve 스킬)
+Orca Claude 채팅은 새로 시작하는 세션부터 훅이 돈다 (Orca가 `~/.claude` 설정을 복사한다)
+썼다: <HOME>/.claude/CLAUDE.md
+썼다: <HOME>/.codex/AGENTS.md
+썼다: <HOME>/.gemini/config/GEMINI.md
+썼다: <HOME>/.claude/settings.json
+썼다: <HOME>/.codex/hooks.json
+썼다: <HOME>/.gemini/config/hooks.json
+썼다: <HOME>/.claude/skills/evolve/SKILL.md
+썼다: <HOME>/.agents/skills/evolve/SKILL.md
+썼다: <HOME>/.agents/skills/evolve/agents/openai.yaml
+썼다: <HOME>/.gemini/config/skills/evolve/SKILL.md
+썼다: <HOME>/.codex/rules/clew.rules
+설치 끝. 새 터미널에서 `clew doctor`를 실행한다.
+수집은 꺼져 있다. 켜기: clew privacy consent

@@ -1,0 +1,8 @@
+{
+  "intended_change": null,
+  "decision": null,
+  "note": "V5-06 ②(결정 D19)에서 clew update --with-gui는 tools/fetch_gui.py 대신 cargo xtask install 재실행을 안내한다 [VER2-19 (PLAN_v2.md 6장 V5-06)]",
+  "platforms": [
+    "windows"
+  ]
+}

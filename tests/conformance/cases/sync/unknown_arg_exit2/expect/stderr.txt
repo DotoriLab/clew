@@ -1,0 +1,2 @@
+usage: clew sync [-h] [--yes]
+clew sync: error: unrecognized arguments: --unknown-flag

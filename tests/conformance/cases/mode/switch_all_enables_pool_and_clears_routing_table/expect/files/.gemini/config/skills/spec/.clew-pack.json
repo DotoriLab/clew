@@ -1,0 +1,10 @@
+{
+  "v": 1,
+  "name": "spec",
+  "source": "local",
+  "commit": null,
+  "license": "MIT",
+  "files": {
+    "SKILL.md": "fa6023cb111192cefa97f38b7f6450245e9a8806aa5da5f7c4c5f4fff6ede33c"
+  }
+}

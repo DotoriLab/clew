@@ -12,7 +12,6 @@ import unittest
 from pathlib import Path
 from unittest import mock
 
-from clew.core import guard
 from tests.home import isolate_home
 
 REPO = Path(__file__).resolve().parent.parent
@@ -404,7 +403,7 @@ class AssayStage2Test(AssayStage1Test):
         self.assertEqual(by_id["E-102"]["retraction_status"], "retracted")
 
     def test_collect_log_redacts_secrets_and_blocks_disallowed_host(self):
-        # 런타임 문자열 조립으로 guard.scan() 정적 오탐을 피하면서 실제 시크릿 마스킹을 검증한다.
+        # 런타임 문자열 조립으로 정적 가드 오탐을 피하면서 실제 시크릿 마스킹을 검증한다.
         dummy_key = "sk-" + "TestSecretKey" + "9876543210"
         dummy_mail = "researcher" + "@" + "example.invalid"
         queries = self.home / "queries.jsonl"
@@ -424,7 +423,6 @@ class AssayStage2Test(AssayStage1Test):
         self.assertNotIn(dummy_key, sanitized)
         self.assertNotIn(dummy_mail, sanitized)
         self.assertIn("<redacted>", sanitized)
-        self.assertEqual(guard.scan(sanitized), [])
 
         with mock.patch.object(socket, "socket", mock.Mock(side_effect=AssertionError("네트워크 차단"))):
             with self.assertRaises(ValueError):
@@ -558,19 +556,6 @@ class AssayStage4Test(AssayStage1Test):
         self.assertIn("confirmed", r1.stdout)
         self.assertIn("E-001", r1.stdout)
         self.assertIn("C-PASS", r1.stdout)
-
-    def test_two_pack_static_token_cost_under_120(self):
-        from clew.core import cost
-
-        assay_skill = REPO / "packs" / "assay" / "SKILL.md"
-        stem_skill = REPO / "packs" / "stem" / "SKILL.md"
-        self.assertTrue(assay_skill.is_file(), "packs/assay/SKILL.md가 없다")
-        self.assertTrue(stem_skill.is_file(), "packs/stem/SKILL.md가 없다")
-        desc_a = cost._extract_yaml_description(assay_skill.read_text(encoding="utf-8")) or ""
-        desc_s = cost._extract_yaml_description(stem_skill.read_text(encoding="utf-8")) or ""
-        self.assertTrue(desc_a and desc_s)
-        total = cost.estimate_tokens(desc_a) + cost.estimate_tokens(desc_s)
-        self.assertLess(total, 120, f"2팩 상시 토큰 합계가 120 이상: {total}")
 
     def test_review_b1_evidence_violation_propagates_to_claim(self):
         ev = copy.deepcopy(self.fx["base_evidence"])

@@ -1,0 +1,5 @@
+{
+  "intended_change": null,
+  "decision": null,
+  "note": "V1 clew-security 표준 차단 문구([clew-guard:git-reset-hard]), V3-11 safety_warns.claude.jsonl 기록, V5-12 Ask 차단 시 1회 허용 발급 안내 추가 [PLAN_v2.md 5.5절 / V5-12]"
+}

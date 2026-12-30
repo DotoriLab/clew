@@ -1,0 +1,4 @@
+{깨진
+{"type": "user", "message": {"content": "해줘"}}
+{"type": "assistant", "message": {"content": [{"type": "text", "text": "진행한다."}]}}
+{"type": "assistant", "message": {"content": [{"type": "text", "text": "Now the robot is visible. Run the script again for the remaining robots."}]}}

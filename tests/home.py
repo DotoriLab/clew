@@ -1,6 +1,5 @@
 """시험 공통: 임시 HOME 격리. 실제 HOME · 에이전트 설정 · %LOCALAPPDATA%에 쓰지 않게 한다."""
 
-import contextlib
 import os
 import unittest
 from pathlib import Path
@@ -21,17 +20,3 @@ def isolate_home(case: unittest.TestCase, home: Path, local: Path) -> None:
     for name in ("CLAUDE_CONFIG_DIR", "CODEX_HOME"):
         os.environ.pop(name, None)
     assert Path.home() == home, "임시 HOME이 아니면 시험을 멈춘다"
-
-
-@contextlib.contextmanager
-def human_yes(argv: list[str]):
-    """approve · reject · edit · rollback의 옛 `--yes`를 '대화형 터미널의 사람이 y를 입력함'으로 바꾼다.
-
-    그 밖의 명령 · 인자는 그대로 둔다. 취소를 시험하는 쪽은 `--yes`를 쓰지 않는다.
-    """
-    if not argv or argv[0] not in ("approve", "reject", "edit", "rollback") or "--yes" not in argv:
-        yield argv
-        return
-    stdin = mock.Mock(isatty=mock.Mock(return_value=True))
-    with mock.patch("builtins.input", return_value="y"), mock.patch("sys.stdin", stdin):
-        yield [a for a in argv if a != "--yes"]

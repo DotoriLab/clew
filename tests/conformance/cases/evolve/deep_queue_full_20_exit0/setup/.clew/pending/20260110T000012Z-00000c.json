@@ -1,0 +1,14 @@
+{
+  "v": 1,
+  "id": "20260110T000012Z-00000c",
+  "created": "2026-01-10T00:00:00Z",
+  "agent": "claude",
+  "kind": "append",
+  "summary": "대기 제안 12",
+  "preview": "+ 새 규칙",
+  "payload": {
+    "op": "append",
+    "target": "rules/20260110T000012Z-00000c.md",
+    "text": "커밋 전에 단위 시험을 먼저 실행한다."
+  }
+}

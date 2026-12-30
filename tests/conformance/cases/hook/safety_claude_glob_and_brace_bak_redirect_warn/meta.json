@@ -1,0 +1,5 @@
+{
+  "intended_change": null,
+  "decision": null,
+  "note": "V1 clew-security가 비비밀 파일(a.txt)을 .bak 대상(write_dest)으로 리다이렉션하는 백업 생성 명령을 허용함 [HANDOFF.md · V1_spec.md 3.4절]"
+}

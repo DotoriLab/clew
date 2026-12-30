@@ -1,0 +1,27 @@
+{
+  "v": 1,
+  "files": {
+    "mod.py": [
+      {
+        "kind": "class",
+        "name": "A",
+        "line": 1
+      },
+      {
+        "kind": "method",
+        "name": "A.keep",
+        "line": 2
+      },
+      {
+        "kind": "method",
+        "name": "A.drop",
+        "line": 4
+      },
+      {
+        "kind": "func",
+        "name": "top",
+        "line": 7
+      }
+    ]
+  }
+}

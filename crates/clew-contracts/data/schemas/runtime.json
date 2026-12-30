@@ -1,0 +1,49 @@
+{
+  "version": 1,
+  "contract_id": "runtime",
+  "path_pattern": "~/.clew/runtime.json",
+  "format": "json",
+  "preserve_unknown_fields": true,
+  "max_bytes": 65536,
+  "fields": {
+    "path_added": {
+      "type": "boolean",
+      "required": false,
+      "description": "기존 키 1: clew가 사용자 PATH에 ~/.clew/bin을 추가했는지 여부"
+    },
+    "vault_files": {
+      "type": "array",
+      "required": false,
+      "description": "기존 키 2: sync가 볼트에 기록한 관리 구간 대상 파일 경로 목록"
+    },
+    "made_dirs": {
+      "type": "array",
+      "required": false,
+      "description": "기존 키 3: 선택 기능 설치가 새로 만든 폴더 경로 목록"
+    },
+    "bin_hashes": {
+      "type": "object",
+      "required": false,
+      "pattern": "^[0-9a-f]{64}$",
+      "description": "신규 키 1: ~/.clew/bin 실행 파일별 SHA-256 소문자 64자 해시 맵 (V3~V7)"
+    },
+    "dev_repo_root": {
+      "type": "string",
+      "required": false,
+      "description": "신규 키 2: 개발 트리 저장소 루트 절대 경로 (V3~V7, packs 탐색용)"
+    },
+    "install_mode": {
+      "type": "string",
+      "required": false,
+      "enum_values": ["local", "dev", "slot"],
+      "description": "신규 키 3: 설치 방식 식별자 (local|dev|slot, V8-08)"
+    }
+  },
+  "rules": [
+    "1. 쓰기 전에 ~/.clew/clew.lock 배타 잠금을 먼저 획득한다.",
+    "2. 기존 runtime.json을 읽는다 (없거나 손상된 경우 빈 객체 {}로 시작).",
+    "3. 호출자가 소유한 키만 갱신하거나 삭제한다 (V7부터 python 키는 기록하지 않는다).",
+    "4. 모르는 키와 다른 모듈이 관리하는 키를 그대로 보존한다.",
+    "5. 백업(.clew-bak) 없이 임시 파일 경유 원자 교체로 저장한다."
+  ]
+}

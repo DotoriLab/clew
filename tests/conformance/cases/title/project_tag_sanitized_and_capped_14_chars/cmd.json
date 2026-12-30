@@ -1,0 +1,14 @@
+{
+  "argv": [
+    "title",
+    "태그",
+    "정규화",
+    "--project",
+    "  @@ 한글Project_Name_Exceeds14Chars !! ",
+    "--date",
+    "26-12-15"
+  ],
+  "env": {},
+  "now": "2026-01-05T12:00:00Z",
+  "kind": "cli"
+}

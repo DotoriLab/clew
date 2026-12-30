@@ -1,0 +1,1 @@
+{"language": "ko", "agents": ["claude", "codex", "antigravity"], "extras": ["session-length-claude"], "safety_gate_mode": "warn"}

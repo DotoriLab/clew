@@ -1,0 +1,1 @@
+mcp print 실패: 카탈로그 파일이 없다: <HOME>/missing.mcp.json

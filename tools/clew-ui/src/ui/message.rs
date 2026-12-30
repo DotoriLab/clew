@@ -1,4 +1,4 @@
-//! IPC 메시지의 모양. 처리 규칙은 `bridge`.
+//! IPC 메시지의 모양. 모든 변이는 `Preview`/`PreviewToggle` → `Apply`/`ApplyToggle`(`id` + `token`) 2단계다 (V7-05).
 
 use crate::ui_state::{AgentFilter, CategoryFilter, OriginFilter};
 use serde::{Deserialize, Serialize};
@@ -35,6 +35,21 @@ enum CategoryDef {
     Privacy,
 }
 
+/// 2단계 `Preview → Apply`로만 실행 가능한 모든 상태 변이 및 외부 전송 동작.
+#[derive(Debug, Clone, Deserialize)]
+#[serde(tag = "kind", deny_unknown_fields)]
+pub(super) enum MutationAction {
+    Toggle { id: String },
+    ApproveProposal { id: String },
+    RejectProposal { id: String },
+    SnoozeProposal { id: String, days: u8 },
+    ReviewProposal { id: String },
+    ApplyCompressedProposal { id: String, text: String },
+    EvolveAuto,
+    ApplyMode { mode: String },
+    UpgradePacks,
+}
+
 #[derive(Deserialize)]
 #[serde(tag = "type", deny_unknown_fields)]
 pub(super) enum Request {
@@ -52,36 +67,23 @@ pub(super) enum Request {
         only_disabled: bool,
     },
     OpenExtras,
+    CheckPacks,
     PreviewToggle {
         id: String,
     },
+    Preview {
+        action: MutationAction,
+    },
     CancelToggle,
+    CancelPreview,
     ApplyToggle {
         id: String,
+        token: String,
     },
-    EvolveAuto,
-    ApproveProposal {
+    Apply {
         id: String,
+        token: String,
     },
-    RejectProposal {
-        id: String,
-    },
-    SnoozeProposal {
-        id: String,
-        days: u8,
-    },
-    ReviewProposal {
-        id: String,
-    },
-    ApplyCompressedProposal {
-        id: String,
-        text: String,
-    },
-    ApplyMode {
-        mode: String,
-    },
-    CheckPacks,
-    UpgradePacks,
 }
 
 #[derive(Serialize)]
@@ -110,9 +112,15 @@ pub enum Response {
     View {
         view: View,
     },
+    /// 1단계 미리보기 응답: `Apply`는 반드시 이 `id`와 64자 SHA-256 `token`을 함께 돌려보내야 한다.
     Preview {
         id: String,
+        token: String,
+        tier: u8,
+        title: String,
+        target_path: String,
         preview: String,
+        reversible: bool,
     },
     Cancelled,
     Applying {

@@ -1,0 +1,8 @@
+{
+  "intended_change": null,
+  "decision": null,
+  "note": "V4-10 Rust 이관 시 주간 스케줄 등록 안내 명령을 `py -3 -m clew weekly --deep`에서 고정 진입점 `%USERPROFILE%\\.clew\\bin\\clew.exe weekly --deep`(Unix: `~/.clew/bin/clew weekly --deep`)으로 갱신한다 [VER2-17 (C3 D-12 / PLAN_v2.md 6장 V4-10)]",
+  "platforms": [
+    "windows"
+  ]
+}

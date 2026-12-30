@@ -1,0 +1,1 @@
+mcp print 실패: 카탈로그 최상위에 'mcpServers' 객체가 있어야 한다.

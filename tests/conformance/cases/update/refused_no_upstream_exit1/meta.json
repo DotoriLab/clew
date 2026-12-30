@@ -1,0 +1,5 @@
+{
+  "intended_change": null,
+  "decision": null,
+  "note": "V5-06에서 update는 개발 트리 fast-forward 후 cargo xtask install 재실행 안내로 의도 변경 예정 (자동 sync 제거)"
+}

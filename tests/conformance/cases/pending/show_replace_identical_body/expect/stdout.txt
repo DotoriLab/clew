@@ -1,0 +1,7 @@
+id: 20260110T010000Z-aaaaaa
+kind: replace
+agent: claude
+created: <TIMESTAMP>
+summary: 동일 본문
+
+(바뀌는 내용이 없다)

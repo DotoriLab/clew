@@ -1,0 +1,10 @@
+Issue: invalid profile.json format: profile.json의 agents는 ['claude', 'codex', 'antigravity']의 목록이어야 한다.
+  Fix: <HOME>/.clew/profile/profile.json에서 오류가 가리키는 키를 고친다
+claude: hooks missing · verified
+codex: hooks missing · unverified
+  Fallback: check pending proposals with `clew pending`. Codex requires approving hook trust via `/hooks`.
+antigravity: hooks missing · verified
+claude: notice hook · hook not fired
+codex: notice fallback · hook unverified
+antigravity: notice fallback · hook not fired
+Pending proposals: 0

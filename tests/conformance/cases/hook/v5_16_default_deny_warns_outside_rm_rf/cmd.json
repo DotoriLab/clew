@@ -1,0 +1,11 @@
+{
+  "argv": [
+    "claude",
+    "pre_tool"
+  ],
+  "env": {},
+  "now": "2026-01-05T00:00:00Z",
+  "kind": "hook",
+  "cwd": "work/proj",
+  "stdin": "{\"cwd\": \"<HOME>/work/proj\", \"tool_name\": \"Bash\", \"tool_input\": {\"command\": \"rm -rf /opt/other/deep/sub/folder\"}}"
+}

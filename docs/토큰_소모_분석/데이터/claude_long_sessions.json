@@ -1,0 +1,792 @@
+[
+ {
+  "id": "5dfffb01",
+  "model": "claude-haiku-5-5",
+  "turns": 444,
+  "cacheRead": 97372962,
+  "cacheWrite": 3245498,
+  "first": "2026-12-07T07:05:58.056Z",
+  "last": "2026-12-09T05:02:01.371Z",
+  "cwd": "바탕화면/Beot-src"
+ },
+ {
+  "id": "595e6112",
+  "model": "claude-sonnet-5-5",
+  "turns": 190,
+  "cacheRead": 34404555,
+  "cacheWrite": 1833260,
+  "first": "2026-12-07T08:47:19.508Z",
+  "last": "2026-12-09T05:01:42.845Z",
+  "cwd": "바탕화면/gazebo-tunner"
+ },
+ {
+  "id": "071e83fd",
+  "model": "claude-sonnet-5-5",
+  "turns": 687,
+  "cacheRead": 144505436,
+  "cacheWrite": 2941314,
+  "first": "2026-12-07T08:02:34.146Z",
+  "last": "2026-12-09T02:54:02.529Z",
+  "cwd": "Beot/Project_Nova-owner"
+ },
+ {
+  "id": "e09e39f3",
+  "model": "claude-opus-5-5",
+  "turns": 468,
+  "cacheRead": 93631327,
+  "cacheWrite": 3967864,
+  "first": "2026-11-22T13:09:23.252Z",
+  "last": "2026-12-09T01:54:42.343Z",
+  "cwd": "바탕화면/주간 보고"
+ },
+ {
+  "id": "89bfd0a2",
+  "model": "claude-sonnet-5-5",
+  "turns": 248,
+  "cacheRead": 45922684,
+  "cacheWrite": 1726433,
+  "first": "2026-12-06T15:23:13.577Z",
+  "last": "2026-12-09T00:59:27.138Z",
+  "cwd": "Beot/Project_Nova"
+ },
+ {
+  "id": "0880ff28",
+  "model": "claude-sonnet-5-5",
+  "turns": 103,
+  "cacheRead": 17225996,
+  "cacheWrite": 792038,
+  "first": "2026-12-07T08:47:01.312Z",
+  "last": "2026-12-09T00:58:35.537Z",
+  "cwd": "바탕화면/gazebo-tunner"
+ },
+ {
+  "id": "e2564167",
+  "model": "claude-sonnet-5-5",
+  "turns": 170,
+  "cacheRead": 33798284,
+  "cacheWrite": 1437342,
+  "first": "2026-12-07T08:17:37.837Z",
+  "last": "2026-12-08T11:59:28.460Z",
+  "cwd": "projects/wisp"
+ },
+ {
+  "id": "cee072e8",
+  "model": "claude-sonnet-5-5",
+  "turns": 100,
+  "cacheRead": 18830792,
+  "cacheWrite": 944050,
+  "first": "2026-12-07T08:09:04.087Z",
+  "last": "2026-12-08T05:26:45.690Z",
+  "cwd": "Beot/Project_Nova-owner"
+ },
+ {
+  "id": "4299aeb8",
+  "model": "claude-sonnet-5-5",
+  "turns": 106,
+  "cacheRead": 20163051,
+  "cacheWrite": 5010864,
+  "first": "2026-12-08T00:32:05.533Z",
+  "last": "2026-12-08T01:21:40.115Z",
+  "cwd": "바탕화면/Project_PRIMM"
+ },
+ {
+  "id": "87131837",
+  "model": "claude-sonnet-5-5",
+  "turns": 193,
+  "cacheRead": 42663591,
+  "cacheWrite": 425548,
+  "first": "2026-12-07T08:02:48.394Z",
+  "last": "2026-12-07T10:00:42.555Z",
+  "cwd": "Beot/Project_Nova-owner"
+ },
+ {
+  "id": "f818831d",
+  "model": "claude-haiku-5-5",
+  "turns": 297,
+  "cacheRead": 50561547,
+  "cacheWrite": 2656820,
+  "first": "2026-12-01T00:59:56.659Z",
+  "last": "2026-12-07T08:10:16.061Z",
+  "cwd": "바탕화면/Project_PRIMM"
+ },
+ {
+  "id": "e29b9226",
+  "model": "claude-opus-5-5",
+  "turns": 361,
+  "cacheRead": 76596688,
+  "cacheWrite": 2484773,
+  "first": "2026-12-05T05:09:44.498Z",
+  "last": "2026-12-07T07:49:27.241Z",
+  "cwd": "Beot/Project_Nova-owner"
+ },
+ {
+  "id": "1b1a0582",
+  "model": "claude-sonnet-5-5",
+  "turns": 525,
+  "cacheRead": 113150191,
+  "cacheWrite": 2833861,
+  "first": "2026-12-05T11:03:23.306Z",
+  "last": "2026-12-07T06:22:31.923Z",
+  "cwd": "projects/wisp"
+ },
+ {
+  "id": "a6066c48",
+  "model": "claude-sonnet-5-5",
+  "turns": 808,
+  "cacheRead": 102664994,
+  "cacheWrite": 4422678,
+  "first": "2026-12-06T15:20:34.157Z",
+  "last": "2026-12-07T05:32:12.581Z",
+  "cwd": "Beot/Project_Nova-owner"
+ },
+ {
+  "id": "2e7d91c6",
+  "model": "claude-sonnet-5-5",
+  "turns": 324,
+  "cacheRead": 60390432,
+  "cacheWrite": 5347663,
+  "first": "2026-11-25T05:20:49.891Z",
+  "last": "2026-12-07T03:43:48.337Z",
+  "cwd": "bots/bot-2"
+ },
+ {
+  "id": "76511504",
+  "model": "claude-sonnet-5-5",
+  "turns": 122,
+  "cacheRead": 28208870,
+  "cacheWrite": 311823,
+  "first": "2026-12-07T02:14:37.909Z",
+  "last": "2026-12-07T03:18:26.517Z",
+  "cwd": "Beot-src/화면개선-B3-홈일검토"
+ },
+ {
+  "id": "825b366f",
+  "model": "claude-sonnet-5-5",
+  "turns": 7955,
+  "cacheRead": 935958515,
+  "cacheWrite": 46663976,
+  "first": "2026-12-04T08:10:31.460Z",
+  "last": "2026-12-06T15:17:55.737Z",
+  "cwd": "Beot/Project_Nova-owner"
+ },
+ {
+  "id": "45285d43",
+  "model": "claude-opus-5-5",
+  "turns": 538,
+  "cacheRead": 111314280,
+  "cacheWrite": 6559750,
+  "first": "2026-12-03T05:43:29.412Z",
+  "last": "2026-12-06T15:02:56.884Z",
+  "cwd": "Beot/Project_Nova"
+ },
+ {
+  "id": "cf5ed8ea",
+  "model": "claude-sonnet-5-5",
+  "turns": 292,
+  "cacheRead": 60409884,
+  "cacheWrite": 1495221,
+  "first": "2026-12-05T12:50:29.428Z",
+  "last": "2026-12-06T14:04:31.045Z",
+  "cwd": "projects/orca 관리"
+ },
+ {
+  "id": "2372b676",
+  "model": "claude-opus-5-5",
+  "turns": 776,
+  "cacheRead": 157516494,
+  "cacheWrite": 5653934,
+  "first": "2026-12-03T05:14:15.365Z",
+  "last": "2026-12-06T14:02:56.020Z",
+  "cwd": "bots/bot-7"
+ },
+ {
+  "id": "37645c56",
+  "model": "claude-haiku-5-5",
+  "turns": 309,
+  "cacheRead": 91004736,
+  "cacheWrite": 13295928,
+  "first": "2026-11-22T12:55:33.104Z",
+  "last": "2026-12-06T13:58:04.397Z",
+  "cwd": "Beot/Project_Nova-owner"
+ },
+ {
+  "id": "70a1fc47",
+  "model": "claude-opus-5-5",
+  "turns": 123,
+  "cacheRead": 38205703,
+  "cacheWrite": 7533327,
+  "first": "2026-11-22T12:56:22.905Z",
+  "last": "2026-12-06T13:51:12.293Z",
+  "cwd": "Beot/Project_Nova"
+ },
+ {
+  "id": "1ae6ae69",
+  "model": "claude-sonnet-5-5",
+  "turns": 270,
+  "cacheRead": 54676645,
+  "cacheWrite": 923738,
+  "first": "2026-12-05T12:50:43.013Z",
+  "last": "2026-12-06T13:51:10.240Z",
+  "cwd": "바탕화면/Beot-src"
+ },
+ {
+  "id": "d12e0663",
+  "model": "claude-sonnet-5-5",
+  "turns": 199,
+  "cacheRead": 41331339,
+  "cacheWrite": 1006887,
+  "first": "2026-12-06T05:02:00.637Z",
+  "last": "2026-12-06T13:44:50.750Z",
+  "cwd": "바탕화면/gazebo-tunner"
+ },
+ {
+  "id": "690f2d11",
+  "model": "claude-sonnet-5-5",
+  "turns": 110,
+  "cacheRead": 20601488,
+  "cacheWrite": 581021,
+  "first": "2026-12-06T05:02:10.723Z",
+  "last": "2026-12-06T13:44:39.024Z",
+  "cwd": "바탕화면/gazebo-tunner"
+ },
+ {
+  "id": "8cf63c84",
+  "model": "claude-sonnet-5-5",
+  "turns": 112,
+  "cacheRead": 18737160,
+  "cacheWrite": 544781,
+  "first": "2026-12-05T12:51:43.349Z",
+  "last": "2026-12-06T13:35:38.218Z",
+  "cwd": "03_프로젝트/PLC_CSV"
+ },
+ {
+  "id": "0de43b08",
+  "model": "claude-sonnet-5-5",
+  "turns": 282,
+  "cacheRead": 55221885,
+  "cacheWrite": 1226215,
+  "first": "2026-12-05T12:51:59.041Z",
+  "last": "2026-12-06T13:24:12.263Z",
+  "cwd": "03_프로젝트/PLC_CSV"
+ },
+ {
+  "id": "170f75b4",
+  "model": "claude-sonnet-5-5",
+  "turns": 188,
+  "cacheRead": 44273976,
+  "cacheWrite": 637795,
+  "first": "2026-12-06T10:16:01.638Z",
+  "last": "2026-12-06T11:52:52.660Z",
+  "cwd": "Beot-src/화면-개선-A3"
+ },
+ {
+  "id": "b66f73f5",
+  "model": "claude-sonnet-5-5",
+  "turns": 137,
+  "cacheRead": 27806873,
+  "cacheWrite": 270907,
+  "first": "2026-12-06T08:32:54.796Z",
+  "last": "2026-12-06T10:03:10.971Z",
+  "cwd": "Beot-src/ui-sun"
+ },
+ {
+  "id": "b2deaee0",
+  "model": "claude-sonnet-5-5",
+  "turns": 625,
+  "cacheRead": 160040050,
+  "cacheWrite": 5804321,
+  "first": "2026-11-20T02:30:55.780Z",
+  "last": "2026-12-05T13:50:50.986Z",
+  "cwd": "바탕화면/CRAFTANYTHING"
+ },
+ {
+  "id": "5308724e",
+  "model": "claude-sonnet-5-5",
+  "turns": 122,
+  "cacheRead": 19238271,
+  "cacheWrite": 525182,
+  "first": "2026-12-04T16:01:25.635Z",
+  "last": "2026-12-05T12:03:13.048Z",
+  "cwd": "bots/pc-2"
+ },
+ {
+  "id": "a2e5638d",
+  "model": "claude-opus-5-5",
+  "turns": 310,
+  "cacheRead": 65760410,
+  "cacheWrite": 2969617,
+  "first": "2026-12-03T15:40:07.370Z",
+  "last": "2026-12-05T11:41:59.531Z",
+  "cwd": "바탕화면/gazebo-tunner"
+ },
+ {
+  "id": "60b4418a",
+  "model": "claude-fable-5-2",
+  "turns": 3343,
+  "cacheRead": 541819877,
+  "cacheWrite": 23691376,
+  "first": "2026-12-04T08:08:02.826Z",
+  "last": "2026-12-05T10:17:14.549Z",
+  "cwd": "worktrees/wf_59f597ce-d35-7"
+ },
+ {
+  "id": "250d963f",
+  "model": "claude-opus-5-5",
+  "turns": 580,
+  "cacheRead": 123842921,
+  "cacheWrite": 5333435,
+  "first": "2026-11-27T12:48:54.584Z",
+  "last": "2026-12-05T09:20:12.647Z",
+  "cwd": "03_프로젝트/PLC_CSV"
+ },
+ {
+  "id": "2e6da865",
+  "model": "claude-sonnet-5-5",
+  "turns": 552,
+  "cacheRead": 85674350,
+  "cacheWrite": 2611975,
+  "first": "2026-12-04T16:28:15.315Z",
+  "last": "2026-12-05T09:19:44.678Z",
+  "cwd": "03_프로젝트/PLC_CSV"
+ },
+ {
+  "id": "938bb858",
+  "model": "claude-sonnet-5-5",
+  "turns": 104,
+  "cacheRead": 13359813,
+  "cacheWrite": 135550,
+  "first": "2026-12-05T07:33:54.881Z",
+  "last": "2026-12-05T09:15:44.005Z",
+  "cwd": "projects/orca 관리"
+ },
+ {
+  "id": "7fccf9d0",
+  "model": "claude-sonnet-5-5",
+  "turns": 156,
+  "cacheRead": 13903617,
+  "cacheWrite": 641949,
+  "first": "2026-12-05T06:01:13.475Z",
+  "last": "2026-12-05T08:10:54.673Z",
+  "cwd": "projects/orca 관리"
+ },
+ {
+  "id": "34d9140e",
+  "model": "claude-sonnet-5-5",
+  "turns": 300,
+  "cacheRead": 36825182,
+  "cacheWrite": 1113949,
+  "first": "2026-12-05T04:19:05.208Z",
+  "last": "2026-12-05T05:58:23.480Z",
+  "cwd": "projects/orca 관리"
+ },
+ {
+  "id": "6d934e1b",
+  "model": "claude-opus-5-5",
+  "turns": 135,
+  "cacheRead": 28564332,
+  "cacheWrite": 513522,
+  "first": "2026-12-04T14:42:46.581Z",
+  "last": "2026-12-04T17:17:33.556Z",
+  "cwd": "03_프로젝트/PLC_CSV"
+ },
+ {
+  "id": "b989528f",
+  "model": "claude-opus-5-5",
+  "turns": 268,
+  "cacheRead": 32437881,
+  "cacheWrite": 2044050,
+  "first": "2026-12-04T16:44:52.523Z",
+  "last": "2026-12-04T17:17:26.463Z",
+  "cwd": "바탕화면/Beot-src"
+ },
+ {
+  "id": "0aaef79c",
+  "model": "claude-opus-5-5",
+  "turns": 279,
+  "cacheRead": 56419187,
+  "cacheWrite": 1562358,
+  "first": "2026-12-04T03:21:04.885Z",
+  "last": "2026-12-04T17:15:38.143Z",
+  "cwd": "Beot/Project_Nova-owner"
+ },
+ {
+  "id": "e0aee90c",
+  "model": "claude-sonnet-5-5",
+  "turns": 145,
+  "cacheRead": 26796670,
+  "cacheWrite": 819487,
+  "first": "2026-12-04T06:38:06.455Z",
+  "last": "2026-12-04T16:50:50.170Z",
+  "cwd": "바탕화면/Beot-src"
+ },
+ {
+  "id": "9e051332",
+  "model": "claude-opus-5-5",
+  "turns": 221,
+  "cacheRead": 46486776,
+  "cacheWrite": 1310763,
+  "first": "2026-12-04T05:04:53.871Z",
+  "last": "2026-12-04T11:59:42.626Z",
+  "cwd": "projects/wisp"
+ },
+ {
+  "id": "73fc4e1d",
+  "model": "claude-sonnet-5-5",
+  "turns": 492,
+  "cacheRead": 117973470,
+  "cacheWrite": 1497463,
+  "first": "2026-11-30T23:23:52.161Z",
+  "last": "2026-12-04T08:56:24.551Z",
+  "cwd": "bots/pc-2"
+ },
+ {
+  "id": "e3016803",
+  "model": "claude-sonnet-5-5",
+  "turns": 338,
+  "cacheRead": 110786590,
+  "cacheWrite": 8013393,
+  "first": "2026-11-25T05:34:01.342Z",
+  "last": "2026-12-04T08:36:08.497Z",
+  "cwd": "bots/bot-7"
+ },
+ {
+  "id": "18311552",
+  "model": "claude-opus-5-5",
+  "turns": 740,
+  "cacheRead": 152064092,
+  "cacheWrite": 1833429,
+  "first": "2026-12-02T12:27:57.262Z",
+  "last": "2026-12-04T05:50:48.094Z",
+  "cwd": "바탕화면/Beot-src"
+ },
+ {
+  "id": "c5d68a69",
+  "model": "claude-sonnet-5-5",
+  "turns": 430,
+  "cacheRead": 86738964,
+  "cacheWrite": 2423141,
+  "first": "2026-12-03T06:29:13.737Z",
+  "last": "2026-12-04T05:02:25.218Z",
+  "cwd": "바탕화면/gazebo-tunner"
+ },
+ {
+  "id": "8470fce5",
+  "model": "claude-opus-5-5",
+  "turns": 241,
+  "cacheRead": 47363136,
+  "cacheWrite": 439054,
+  "first": "2026-12-03T22:44:49.657Z",
+  "last": "2026-12-04T04:24:25.852Z",
+  "cwd": "projects/wisp"
+ },
+ {
+  "id": "db0da02c",
+  "model": "claude-sonnet-5-5",
+  "turns": 2583,
+  "cacheRead": 1168967509,
+  "cacheWrite": 15496124,
+  "first": "2026-11-22T15:37:26.928Z",
+  "last": "2026-12-04T03:17:59.231Z",
+  "cwd": "Beot/Project_Nova-owner"
+ },
+ {
+  "id": "ffb9ff24",
+  "model": "claude-sonnet-5-5",
+  "turns": 141,
+  "cacheRead": 26720859,
+  "cacheWrite": 707435,
+  "first": "2026-12-03T23:33:47.858Z",
+  "last": "2026-12-04T03:17:51.526Z",
+  "cwd": "Beot/Project_Nova-owner"
+ },
+ {
+  "id": "2e5af18c",
+  "model": "claude-sonnet-5-5",
+  "turns": 165,
+  "cacheRead": 29534540,
+  "cacheWrite": 242619,
+  "first": "2026-12-04T02:39:56.896Z",
+  "last": "2026-12-04T03:12:59.403Z",
+  "cwd": "Beot-src/gate-cu2"
+ },
+ {
+  "id": "0f635038",
+  "model": "claude-sonnet-5-5",
+  "turns": 229,
+  "cacheRead": 42873394,
+  "cacheWrite": 709735,
+  "first": "2026-12-03T12:23:44.288Z",
+  "last": "2026-12-04T02:50:15.846Z",
+  "cwd": "바탕화면/Project_PRIMM"
+ },
+ {
+  "id": "a03079c2",
+  "model": "claude-sonnet-5-5",
+  "turns": 209,
+  "cacheRead": 45283561,
+  "cacheWrite": 304933,
+  "first": "2026-12-04T01:24:40.547Z",
+  "last": "2026-12-04T01:57:02.732Z",
+  "cwd": "Beot-src/gate-cu"
+ },
+ {
+  "id": "67718834",
+  "model": "claude-opus-5-5",
+  "turns": 106,
+  "cacheRead": 16281184,
+  "cacheWrite": 368362,
+  "first": "2026-12-03T18:29:25.365Z",
+  "last": "2026-12-03T18:43:08.015Z",
+  "cwd": "Beot-src/code-review-130"
+ },
+ {
+  "id": "b941dda3",
+  "model": "claude-haiku-5-5",
+  "turns": 157,
+  "cacheRead": 31326133,
+  "cacheWrite": 683127,
+  "first": "2026-12-03T12:57:44.024Z",
+  "last": "2026-12-03T17:16:29.351Z",
+  "cwd": "projects/orca관리"
+ },
+ {
+  "id": "c1345f5b",
+  "model": "claude-opus-5-5",
+  "turns": 144,
+  "cacheRead": 19868768,
+  "cacheWrite": 547628,
+  "first": "2026-12-03T15:28:57.754Z",
+  "last": "2026-12-03T17:01:54.034Z",
+  "cwd": "projects/orca-harness"
+ },
+ {
+  "id": "e1bd09a3",
+  "model": "claude-sonnet-5-5",
+  "turns": 378,
+  "cacheRead": 75810048,
+  "cacheWrite": 1006017,
+  "first": "2026-12-02T12:46:10.810Z",
+  "last": "2026-12-03T15:39:30.677Z",
+  "cwd": "바탕화면/gazebo-tunner"
+ },
+ {
+  "id": "2cb76ce6",
+  "model": "claude-sonnet-5-5",
+  "turns": 149,
+  "cacheRead": 24767028,
+  "cacheWrite": 501161,
+  "first": "2026-12-03T07:26:51.206Z",
+  "last": "2026-12-03T12:41:06.615Z",
+  "cwd": "Beot-src/n1-lead"
+ },
+ {
+  "id": "bfeb9e74",
+  "model": "claude-sonnet-5-5",
+  "turns": 201,
+  "cacheRead": 49231535,
+  "cacheWrite": 1207792,
+  "first": "2026-12-03T00:51:13.334Z",
+  "last": "2026-12-03T12:22:44.766Z",
+  "cwd": "바탕화면/Project_PRIMM"
+ },
+ {
+  "id": "53fce054",
+  "model": "claude-opus-5-5",
+  "turns": 1969,
+  "cacheRead": 437314654,
+  "cacheWrite": 13379584,
+  "first": "2026-11-26T16:08:13.971Z",
+  "last": "2026-12-03T06:27:57.556Z",
+  "cwd": "바탕화면/gazebo-tunner"
+ },
+ {
+  "id": "b348e7f9",
+  "model": "claude-haiku-5-5",
+  "turns": 142,
+  "cacheRead": 25017023,
+  "cacheWrite": 1159971,
+  "first": "2026-11-16T04:08:33.831Z",
+  "last": "2026-12-03T06:27:14.484Z",
+  "cwd": "기타/Ddium-src"
+ },
+ {
+  "id": "8c31c877",
+  "model": "claude-sonnet-5-5",
+  "turns": 124,
+  "cacheRead": 33103827,
+  "cacheWrite": 578402,
+  "first": "2026-11-23T15:26:02.151Z",
+  "last": "2026-12-03T05:49:50.899Z",
+  "cwd": "기타/Ddium-src"
+ },
+ {
+  "id": "84991ef8",
+  "model": "claude-opus-5-5",
+  "turns": 386,
+  "cacheRead": 62598108,
+  "cacheWrite": 1698880,
+  "first": "2026-12-02T14:51:58.157Z",
+  "last": "2026-12-03T05:46:14.036Z",
+  "cwd": "바탕화면/Beot-src"
+ },
+ {
+  "id": "f923979b",
+  "model": "claude-sonnet-5-5",
+  "turns": 989,
+  "cacheRead": 449412059,
+  "cacheWrite": 23029954,
+  "first": "2026-11-22T13:37:03.462Z",
+  "last": "2026-12-03T05:43:05.858Z",
+  "cwd": "Beot/Project_Nova"
+ },
+ {
+  "id": "9f405494",
+  "model": "claude-opus-5-5",
+  "turns": 196,
+  "cacheRead": 36516331,
+  "cacheWrite": 1062943,
+  "first": "2026-12-02T15:07:19.361Z",
+  "last": "2026-12-03T02:32:25.660Z",
+  "cwd": "Project_Nova-owner/nova-review-lead"
+ },
+ {
+  "id": "cb1fd925",
+  "model": "claude-sonnet-5-5",
+  "turns": 163,
+  "cacheRead": 27950920,
+  "cacheWrite": 519495,
+  "first": "2026-12-02T15:01:21.109Z",
+  "last": "2026-12-03T01:24:41.979Z",
+  "cwd": "projects/orca관리"
+ },
+ {
+  "id": "52ed97a3",
+  "model": "claude-sonnet-5-5",
+  "turns": 104,
+  "cacheRead": 16430161,
+  "cacheWrite": 704938,
+  "first": "2026-12-02T05:41:47.820Z",
+  "last": "2026-12-03T00:41:19.882Z",
+  "cwd": "바탕화면/Project_PRIMM"
+ },
+ {
+  "id": "7287f16f",
+  "model": "claude-sonnet-5-5",
+  "turns": 262,
+  "cacheRead": 48773246,
+  "cacheWrite": 641122,
+  "first": "2026-12-02T11:10:04.297Z",
+  "last": "2026-12-02T15:32:56.054Z",
+  "cwd": "projects/Portfolio"
+ },
+ {
+  "id": "52c31273",
+  "model": "claude-opus-5-5",
+  "turns": 258,
+  "cacheRead": 49061517,
+  "cacheWrite": 611355,
+  "first": "2026-12-02T10:16:04.011Z",
+  "last": "2026-12-02T14:52:19.940Z",
+  "cwd": "바탕화면/Beot-src"
+ },
+ {
+  "id": "986c9ac3",
+  "model": "claude-opus-5-5",
+  "turns": 186,
+  "cacheRead": 36157884,
+  "cacheWrite": 537126,
+  "first": "2026-12-02T11:01:54.400Z",
+  "last": "2026-12-02T13:06:38.378Z",
+  "cwd": "design-clash/final"
+ },
+ {
+  "id": "294724a3",
+  "model": "claude-opus-5-5",
+  "turns": 3656,
+  "cacheRead": 1141701684,
+  "cacheWrite": 27273149,
+  "first": "2026-11-17T01:19:53.974Z",
+  "last": "2026-12-02T12:45:46.660Z",
+  "cwd": "바탕화면/gazebo-tunner"
+ },
+ {
+  "id": "5258286b",
+  "model": "claude-haiku-5-5",
+  "turns": 1075,
+  "cacheRead": 284524020,
+  "cacheWrite": 8541678,
+  "first": "2026-11-30T09:16:41.769Z",
+  "last": "2026-12-02T11:10:00.201Z",
+  "cwd": "projects/Portfolio"
+ },
+ {
+  "id": "c025696d",
+  "model": "claude-opus-5-5",
+  "turns": 5446,
+  "cacheRead": 1801532186,
+  "cacheWrite": 32264201,
+  "first": "2026-11-20T00:13:17.476Z",
+  "last": "2026-12-02T09:13:21.035Z",
+  "cwd": "바탕화면/Beot-src"
+ },
+ {
+  "id": "0ff812bc",
+  "model": "claude-sonnet-5-5",
+  "turns": 189,
+  "cacheRead": 37285473,
+  "cacheWrite": 489433,
+  "first": "2026-12-02T06:32:09.095Z",
+  "last": "2026-12-02T09:06:48.974Z",
+  "cwd": "gazebo-tunner/goby"
+ },
+ {
+  "id": "06af0495",
+  "model": "claude-sonnet-5-5",
+  "turns": 141,
+  "cacheRead": 27254206,
+  "cacheWrite": 517015,
+  "first": "2026-12-02T03:50:21.765Z",
+  "last": "2026-12-02T09:04:01.462Z",
+  "cwd": "tasks/115-a-gi-112-dynamic"
+ },
+ {
+  "id": "64f530fa",
+  "model": "claude-sonnet-5-5",
+  "turns": 138,
+  "cacheRead": 27410868,
+  "cacheWrite": 1888400,
+  "first": "2026-11-27T12:45:54.976Z",
+  "last": "2026-12-02T07:20:21.774Z",
+  "cwd": "PLC_CSV/miniproject"
+ },
+ {
+  "id": "852c4486",
+  "model": "claude-opus-5-5",
+  "turns": 1567,
+  "cacheRead": 713539657,
+  "cacheWrite": 10101347,
+  "first": "2026-11-24T10:35:20.358Z",
+  "last": "2026-12-02T06:59:08.595Z",
+  "cwd": "03_프로젝트/PLC_CSV"
+ },
+ {
+  "id": "4c5471ad",
+  "model": "claude-opus-5-5",
+  "turns": 101,
+  "cacheRead": 28138216,
+  "cacheWrite": 348134,
+  "first": "2026-12-02T05:11:56.572Z",
+  "last": "2026-12-02T06:45:49.643Z",
+  "cwd": "gazebo-tunner/pollock"
+ },
+ {
+  "id": "f8eb1881",
+  "model": "claude-opus-5-5",
+  "turns": 125,
+  "cacheRead": 35859555,
+  "cacheWrite": 760135,
+  "first": "2026-12-01T05:32:32.452Z",
+  "last": "2026-12-02T06:17:58.958Z",
+  "cwd": "Beot-src/design-125"
+ }
+]

@@ -1,0 +1,8 @@
+name: clash
+description: 시험 스킬 팩
+source: local
+commit: (저장소 커밋)
+license: MIT
+  <HOME>/.claude/skills/clash (없음)
+설치: <HOME>/.clew/skills/clash
+경고: clash: 현재 경량 모드 비활성 대상이라 공용 풀에만 반영했다

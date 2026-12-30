@@ -1,0 +1,38 @@
+{
+  "hooks": {
+    "UserPromptSubmit": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "\"<HOME>/.clew/bin/clew-hook.exe\" claude turn_start",
+            "timeout": 10
+          }
+        ]
+      }
+    ],
+    "PreToolUse": [
+      {
+        "matcher": "Agent|Task|Bash|PowerShell",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "\"<HOME>/.clew/bin/clew-hook.exe\" claude pre_tool",
+            "timeout": 10
+          }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "\"<HOME>/.clew/bin/clew-hook.exe\" claude turn_end",
+            "timeout": 15
+          }
+        ]
+      }
+    ]
+  }
+}

@@ -2,8 +2,8 @@
 
 use super::json_toggle::{child_object, JsonFile};
 use super::{stale, Result};
-use crate::fs_safe::{self, io_error, refuse_link};
 use crate::model::*;
+use clew_kernel::atomic::{self, io_error, refuse_link};
 use serde_json::Value;
 use std::fs;
 use std::path::{Path, PathBuf};
@@ -52,7 +52,7 @@ impl Stash {
     fn load(home: &Path) -> Result<Self> {
         let path = hook_stash_path(home);
         refuse_link(&path)?;
-        let original = fs_safe::read_original(&path)?;
+        let original = atomic::read_original(&path)?;
         let data = match &original {
             None => HookStash::default(),
             Some(text) => serde_json::from_str(text)
@@ -71,7 +71,7 @@ impl Stash {
         refuse_link(folder)?;
         fs::create_dir_all(folder).map_err(io_error(folder))?;
         let text = serde_json::to_string_pretty(&self.data).map_err(|e| e.to_string())?;
-        fs_safe::atomic_write(&self.path, self.original.as_deref(), &text)?;
+        atomic::atomic_write(&self.path, self.original.as_deref(), &text)?;
         self.original = Some(text);
         Ok(())
     }

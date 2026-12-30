@@ -1,0 +1,5 @@
+{
+  "intended_change": null,
+  "decision": null,
+  "note": "V3-03에서 Claude SessionStart를 단일 디스패처로 합칠 때 source == 'compact'일 때만 compact_handoff가 실행된다(현행 Python은 settings.json matcher='compact'에 위임해 직접 호출 시 source='startup'에서도 출력함) [C3 D-06 / PLAN_v2.md 4.6절 · V3-03]"
+}

@@ -1,0 +1,8 @@
+{
+  "intended_change": null,
+  "decision": null,
+  "note": "등급 2 비대화형 승인 거부 시 큐 파일 바이트가 수정되지 않음을 검증한다",
+  "ignore_files": [
+    ".clew/clew.lock"
+  ]
+}

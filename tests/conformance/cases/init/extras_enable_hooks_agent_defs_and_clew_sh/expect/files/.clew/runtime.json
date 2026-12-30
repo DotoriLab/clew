@@ -1,0 +1,10 @@
+{
+  "dev_repo_root": "<REPO_ROOT>",
+  "made_dirs": [
+    "<HOME>/.codex/rules",
+    "<HOME>/.claude/agents",
+    "<HOME>/.codex/agents",
+    "<HOME>/.gemini/config/agents"
+  ],
+  "path_added": true
+}

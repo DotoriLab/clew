@@ -1,0 +1,1 @@
+{"python": "<PYTHON>", "dev_repo_root": "<REPO_ROOT>", "path_added": true, "made_dirs": ["{{NATIVE_HOME_JSON:.codex/rules}}", "{{NATIVE_HOME_JSON:.claude/agents}}", "{{NATIVE_HOME_JSON:.codex/agents}}", "{{NATIVE_HOME_JSON:.gemini/config/agents}}"]}

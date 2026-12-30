@@ -1,0 +1,9 @@
+claude: managed block 5131 bytes ≈ 1651 tokens · full file 16 bytes ≈ 4 tokens (not synced)
+antigravity: managed block 12 bytes ≈ 3 tokens · full file 50 bytes ≈ 13 tokens
+Total (managed block): ~1654 tokens/turn (approx: 4 ASCII chars = 1 token, other 1 char = 1 token; Korean text may read ~20% lower than a real BPE tokenizer; measured against tiktoken cl100k_base)
+Project rules (current folder, SessionStart): 1 rules · 45 bytes ≈ 15 tokens
+Skill/agent descriptions: 1 skills · 1 agents · 26 bytes ≈ 8 tokens
+  claude: 1 skills (13 bytes ≈ 4 tokens) · 1 agents (13 bytes ≈ 4 tokens)
+    [skill] my-skill: 13 bytes ≈ 4 tokens
+    [agent] reviewer: 13 bytes ≈ 4 tokens
+  antigravity: 0 skills (0 bytes ≈ 0 tokens) · 0 agents (0 bytes ≈ 0 tokens)

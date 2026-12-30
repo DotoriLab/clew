@@ -1,24 +1,12 @@
 mod common;
 
 use clew_ui::model::{Agent, Category, Origin};
-use clew_ui::toggler::CliRunner;
 use clew_ui::ui::{asset, is_app_url, App};
 use clew_ui::ui_state::{AgentFilter, CategoryFilter, OriginFilter, UiState};
 use common::*;
 use serde_json::{json, Value};
-use std::cell::Cell;
 use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
-
-#[derive(Default)]
-struct CountingCli(Cell<usize>);
-
-impl CliRunner for CountingCli {
-    fn run(&self, _args: &[&str]) -> Result<(), String> {
-        self.0.set(self.0.get() + 1);
-        Ok(())
-    }
-}
 
 fn state(home: &Path) -> UiState {
     UiState::new(home, Some(home.join("local")))
@@ -54,50 +42,25 @@ fn snapshot(root: &Path) -> BTreeMap<PathBuf, Vec<u8>> {
 }
 
 #[test]
-fn nothing_runs_without_a_pending_confirmation() {
+fn request_cancel_and_take_confirmed_never_touch_disk() {
     let home = fixture();
     let before = snapshot(home.path());
     let mut state = state(home.path());
-    let cli = CountingCli::default();
-    assert!(state.execute_confirmed(home.path(), &cli).is_err());
-    assert_eq!(cli.0.get(), 0);
-    assert_eq!(snapshot(home.path()), before);
-}
+    assert!(state.take_confirmed().is_none());
 
-#[test]
-fn request_then_cancel_changes_nothing() {
-    let home = fixture();
-    let before = snapshot(home.path());
-    let mut state = state(home.path());
-    let cli = CountingCli::default();
     let id = id_of(&state, Category::McpServer, "mine");
     state.request_toggle(&id);
     assert!(state.confirm_pending.is_some());
     assert_eq!(snapshot(home.path()), before);
-    state.cancel_confirm();
-    assert!(state.execute_confirmed(home.path(), &cli).is_err());
-    assert_eq!(snapshot(home.path()), before);
-}
 
-#[test]
-fn confirmed_toggle_runs_once_and_rescans() {
-    let home = fixture();
-    let mut state = state(home.path());
-    let cli = CountingCli::default();
-    let id = id_of(&state, Category::Skill, "mine");
+    state.cancel_confirm();
+    assert!(state.take_confirmed().is_none());
+
     state.request_toggle(&id);
-    state.execute_confirmed(home.path(), &cli).unwrap();
-    assert!(!find(home.path(), Category::Skill, "mine").enabled);
-    let skill = state
-        .report
-        .items
-        .iter()
-        .find(|i| i.category == Category::Skill && i.name == "mine")
-        .unwrap();
-    assert!(!skill.enabled);
-    assert!(state.confirm_pending.is_none());
-    assert!(matches!(state.status_banner, Some((true, _))));
-    assert!(state.execute_confirmed(home.path(), &cli).is_err());
+    let taken = state.take_confirmed().expect("confirmed item");
+    assert_eq!(taken.item.id, id);
+    assert!(state.take_confirmed().is_none());
+    assert_eq!(snapshot(home.path()), before);
 }
 
 #[test]
@@ -195,7 +158,7 @@ fn embedded_screen_files_are_present_and_navigation_stays_local() {
 }
 
 fn app(home: &Path) -> App {
-    App::new(home.into(), Some(home.join("local")))
+    App::new_headless_for_test(home.into(), Some(home.join("local")), None)
 }
 
 fn send(app: &mut App, message: Value) -> Value {
@@ -225,15 +188,22 @@ fn ipc_scan_preview_apply_round_trip() {
     let id = find(home.path(), Category::McpServer, "mine").id;
     let preview = send(&mut app, json!({"type": "PreviewToggle", "id": id}));
     assert_eq!(preview["type"], "Preview");
+    let token = preview["token"].as_str().unwrap().to_string();
     assert!(find(home.path(), Category::McpServer, "mine").enabled);
-    let applying = send(&mut app, json!({"type": "ApplyToggle", "id": id}));
+    let applying = send(
+        &mut app,
+        json!({"type": "ApplyToggle", "id": id, "token": token}),
+    );
     assert_eq!(applying["type"], "Applying");
     assert!(app.busy());
     // 적용 중에는 새 변경을 받지 않는다.
-    for kind in ["PreviewToggle", "ApplyToggle"] {
-        let second = send(&mut app, json!({"type": kind, "id": id}));
-        assert_eq!(second["type"], "Error", "{kind}");
-    }
+    let second_prev = send(&mut app, json!({"type": "PreviewToggle", "id": id}));
+    assert_eq!(second_prev["type"], "Error");
+    let second_apply = send(
+        &mut app,
+        json!({"type": "ApplyToggle", "id": id, "token": token}),
+    );
+    assert_eq!(second_apply["type"], "Error");
     let done = finish(&mut app);
     assert_eq!(done["type"], "Report");
     assert_eq!(done["notice"][0], true);
@@ -249,13 +219,20 @@ fn ipc_fails_closed_without_a_matching_confirmation() {
     send(&mut app, json!({"type": "Scan"}));
     let mine = find(home.path(), Category::McpServer, "mine").id;
     let skill = find(home.path(), Category::Skill, "mine").id;
-    let apply = |app: &mut App, id: &str| send(app, json!({"type": "ApplyToggle", "id": id}));
+    let apply = |app: &mut App, id: &str, token: &str| {
+        send(
+            app,
+            json!({"type": "ApplyToggle", "id": id, "token": token}),
+        )
+    };
 
-    assert_eq!(apply(&mut app, &mine)["type"], "Error");
-    send(&mut app, json!({"type": "PreviewToggle", "id": mine}));
-    assert_eq!(apply(&mut app, &skill)["type"], "Error");
+    assert_eq!(apply(&mut app, &mine, "none")["type"], "Error");
+    let prev = send(&mut app, json!({"type": "PreviewToggle", "id": mine}));
+    let tok = prev["token"].as_str().unwrap().to_string();
+    assert_eq!(apply(&mut app, &skill, &tok)["type"], "Error");
+    assert_eq!(apply(&mut app, &mine, "wrong-token")["type"], "Error");
     send(&mut app, json!({"type": "CancelToggle"}));
-    assert_eq!(apply(&mut app, &mine)["type"], "Error");
+    assert_eq!(apply(&mut app, &mine, &tok)["type"], "Error");
     let unknown = send(&mut app, json!({"type": "PreviewToggle", "id": "no-such"}));
     assert_eq!(unknown["type"], "Error");
     for bad in ["", "[]", r#"{"type":"Delete"}"#] {

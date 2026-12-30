@@ -1,0 +1,2 @@
+usage: clew doctor [-h] [--fix] [--yes] [--watch] [--snapshot]
+clew doctor: error: unrecognized arguments: --unknown

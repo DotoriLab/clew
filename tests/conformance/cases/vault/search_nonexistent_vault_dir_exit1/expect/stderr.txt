@@ -1,0 +1,1 @@
+vault search 실패: 볼트 폴더가 없다: <HOME>/no_such_vault

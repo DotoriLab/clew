@@ -1,0 +1,19 @@
+{
+  "intended_change": null,
+  "decision": null,
+  "note": "V5-06 ① · ③에서 lens use all은 옛 .clew-disabled-skills/를 ~/.clew/backup/lens/에 백업·이관한 뒤 공용 풀(~/.clew/skills/) 및 mode.json(all)로 통합 전환한다 [VER2-19 (PLAN_v2.md 6장 V5-06)]",
+  "ignore_files": [
+    "*.clew-bak",
+    "*.clew-pack.json",
+    ".claude/CLAUDE.md",
+    ".codex/AGENTS.md",
+    ".gemini/config/GEMINI.md",
+    ".claude/skills/**",
+    ".agents/skills/**",
+    ".gemini/config/skills/**",
+    ".clew/skills/**",
+    ".clew/profile/**",
+    ".clew/audit/**",
+    ".clew/clew.lock"
+  ]
+}

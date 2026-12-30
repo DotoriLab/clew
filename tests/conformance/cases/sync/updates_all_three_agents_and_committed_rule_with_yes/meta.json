@@ -1,0 +1,5 @@
+{
+  "intended_change": null,
+  "decision": null,
+  "note": "V5-06 · V5-09에서 감사 기록(approvals.jsonl)이 없는 직접 rules/ 커밋 반영은 등급 2(sync_unapproved)로 격상되어 무인 --yes를 거부하고 파일을 변경하지 않는다 [VER2-19 (PLAN_v2.md 4.8절 · 6장 V5-06 · V5-09)]; DotoriLab/clew PR #1/#2 반영"
+}

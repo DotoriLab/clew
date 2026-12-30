@@ -1,0 +1,5 @@
+{
+  "intended_change": null,
+  "decision": null,
+  "note": "V6-04(PLAN_v2 4.8절)에 따라 외부 MCP 등록은 등급 2(OS 인증) 필수이므로 비대화형 실행을 거부하고 외부 CLI를 호출하지 않는다"
+}

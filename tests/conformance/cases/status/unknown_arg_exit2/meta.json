@@ -1,0 +1,5 @@
+{
+  "intended_change": null,
+  "decision": null,
+  "note": "V4-14에서 clew status에 --json 플래그가 추가되어 사용법(usage) 줄이 [--json]으로 확장된다 [VER2-18 / PLAN_v2.md 6장 V4c V4-11..14]"
+}

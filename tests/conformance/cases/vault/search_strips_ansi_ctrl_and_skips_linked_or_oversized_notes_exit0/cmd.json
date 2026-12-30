@@ -1,0 +1,24 @@
+{
+  "argv": [
+    "vault",
+    "search",
+    "관문"
+  ],
+  "env": {},
+  "kind": "cli",
+  "now": "2026-01-15T12:00:00Z",
+  "truncate_files": {
+    "vault/wiki/huge.md": 524320
+  },
+  "dir_links": {
+    "vault/project/linked_sub": "outside_notes"
+  },
+  "git_init": [
+    {
+      "dir": ".clew/profile",
+      "commit_files": [
+        "profile.json"
+      ]
+    }
+  ]
+}

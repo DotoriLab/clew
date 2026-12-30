@@ -1,0 +1,11 @@
+경고: 에이전트 설정 폴더에 백업 파일이 남아 있다 (1개): <HOME>/.claude/settings.json.bak
+  고치는 명령: 내용을 확인한 뒤 불필요한 *.bak* 백업 파일을 정리한다
+문제 없음
+claude: 훅 설치됨 · 검증됨
+codex: 훅 없음 · 미검증
+  폴백: `clew pending`으로 대기 제안을 확인한다. Codex는 `/hooks`로 훅 신뢰를 승인해야 돈다.
+antigravity: 훅 없음 · 검증됨
+claude: 알림 훅 알림 · 훅 미발동
+codex: 알림 폴백 · 훅 미검증
+antigravity: 알림 폴백 · 훅 미발동
+대기 제안 0건

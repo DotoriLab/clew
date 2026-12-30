@@ -1,0 +1,59 @@
+[workspace]
+resolver = "2"
+members = [
+    "apps/*",
+    "crates/clew-contracts",
+    "crates/clew-platform",
+    "crates/clew-kernel",
+    "crates/clew-security",
+    "crates/clew-consent",
+    "crates/clew-agents",
+    "crates/clew-evolve",
+    "crates/clew-install",
+    "crates/clew-signals",
+    "crates/clew-queue",
+    "crates/clew-rules",
+    "crates/clew-packs",
+    "crates/clew-mcp",
+    "crates/clew-probe",
+    "crates/clew-vault",
+    "crates/clew-observe",
+    "tools/clew-sh",
+    "tools/clew-ui",
+    "xtask",
+]
+
+[workspace.package]
+version = "0.0.0"
+edition = "2021"
+rust-version = "1.88"
+publish = false
+
+[workspace.dependencies]
+aho-corasick = "1.1"
+clew-agents = { path = "crates/clew-agents" }
+clew-consent = { path = "crates/clew-consent" }
+clew-contracts = { path = "crates/clew-contracts" }
+clew-evolve = { path = "crates/clew-evolve" }
+clew-install = { path = "crates/clew-install" }
+clew-kernel = { path = "crates/clew-kernel" }
+clew-mcp = { path = "crates/clew-mcp" }
+clew-observe = { path = "crates/clew-observe" }
+clew-packs = { path = "crates/clew-packs" }
+clew-platform = { path = "crates/clew-platform" }
+clew-probe = { path = "crates/clew-probe" }
+clew-queue = { path = "crates/clew-queue" }
+clew-rules = { path = "crates/clew-rules" }
+clew-security = { path = "crates/clew-security" }
+clew-signals = { path = "crates/clew-signals" }
+clew-vault = { path = "crates/clew-vault" }
+regex = "1"
+serde = { version = "1", features = ["derive"] }
+serde_json = { version = "1", features = ["preserve_order"] }
+toml_edit = "0.22"
+
+[profile.release]
+opt-level = 3
+lto = "thin"
+codegen-units = 1
+strip = true

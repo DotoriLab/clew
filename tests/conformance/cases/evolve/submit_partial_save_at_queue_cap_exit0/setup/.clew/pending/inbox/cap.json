@@ -1,0 +1,1 @@
+{"v": 1, "proposals": [{"op": "append", "summary": "첫 항목 저장", "text": "첫 항목 본문"}, {"op": "append", "summary": "둘째 큐 가득", "text": "둘째 본문"}, {"op": "append", "summary": "셋째 큐 가득", "text": "셋째 본문"}]}

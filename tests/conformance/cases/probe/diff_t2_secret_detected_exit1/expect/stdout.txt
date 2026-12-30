@@ -1,0 +1,2 @@
+주의 (T2) · 파일 1개 (+1 / -1)
+- [비밀값/개인정보] config_loader.py:1: Finding(line=1, kind='토큰')

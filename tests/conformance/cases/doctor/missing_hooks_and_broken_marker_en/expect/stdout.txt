@@ -1,0 +1,12 @@
+Issue: claude: clew hook entry missing
+  Fix: clew init
+Issue: <HOME>/.claude/CLAUDE.md: 관리 구간 마커가 깨졌다 (BEGIN 1개, END 0개). 파일을 직접 고친다.
+  Fix: <HOME>/.claude/CLAUDE.md에서 <!-- BEGIN CLEW --> · <!-- END CLEW --> 줄을 1쌍으로 고친 뒤 clew sync
+claude: hooks missing · verified
+codex: hooks missing · unverified
+  Fallback: check pending proposals with `clew pending`. Codex requires approving hook trust via `/hooks`.
+antigravity: hooks missing · verified
+claude: notice hook · hook not fired
+codex: notice fallback · hook unverified
+antigravity: notice fallback · hook not fired
+Pending proposals: 0

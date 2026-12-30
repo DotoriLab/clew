@@ -1,0 +1,1 @@
+{"agent":"claude","masked_command":"cat .env","mode":"deny","rule_id":"secret-read","ts":"2026-01-05T00:00:00Z","v":1,"verdict":"block"}

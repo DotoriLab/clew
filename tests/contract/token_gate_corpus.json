@@ -1,0 +1,271 @@
+{
+  "version": 1,
+  "cases": [
+    {
+      "id": "tg-01",
+      "agent": "claude",
+      "input": { "tool_name": "Agent", "tool_input": { "prompt": "check", "model": "Fable" } },
+      "expect": "deny_model",
+      "note": "Agent 스폰 도구의 금지 모델(대소문자 무시)"
+    },
+    {
+      "id": "tg-02",
+      "agent": "claude",
+      "input": { "tool_name": "Task", "tool_input": { "prompt": "check", "model": "claude-fable-5-2" } },
+      "expect": "deny_model",
+      "note": "Task 스폰 도구의 하이픈 경계 금지 모델"
+    },
+    {
+      "id": "tg-03",
+      "agent": "codex",
+      "input": { "tool_name": "spawn_agent", "tool_input": { "prompt": "check", "model": "anthropic:fable" } },
+      "expect": "deny_model",
+      "note": "spawn_agent 스폰 도구의 콜론 경계 금지 모델"
+    },
+    {
+      "id": "tg-04",
+      "agent": "claude",
+      "input": { "tool_name": "Agent", "tool_input": { "prompt": "check", "model": "fable[1m]" } },
+      "expect": "deny_model",
+      "note": "컨텍스트 접미사([1m])가 붙은 금지 모델"
+    },
+    {
+      "id": "tg-05",
+      "agent": "claude",
+      "input": { "tool_name": "Agent", "tool_input": { "prompt": "check", "model": "fable@20260101" } },
+      "expect": "deny_model",
+      "note": "버전 접미사(@날짜)가 붙은 금지 모델"
+    },
+    {
+      "id": "tg-06",
+      "agent": "claude",
+      "input": { "tool_name": "Agent", "tool_input": { "prompt": "check", "model": "sonnet,fable" } },
+      "expect": "deny_model",
+      "note": "쉼표 목록 안에 섞인 금지 모델"
+    },
+    {
+      "id": "tg-07",
+      "agent": "claude",
+      "input": { "tool_name": "Agent", "tool_input": { "prompt": "check", "model": "affable-1" } },
+      "expect": "allow",
+      "note": "구분자 경계가 아닌 유사 모델 이름 통과"
+    },
+    {
+      "id": "tg-08",
+      "agent": "claude",
+      "input": { "tool_name": "Task", "tool_input": { "prompt": "check", "model": "unfable[1m]" } },
+      "expect": "allow",
+      "note": "접미사가 붙은 유사 모델 이름 통과"
+    },
+    {
+      "id": "tg-09",
+      "agent": "codex",
+      "input": { "tool_name": "spawn_agent", "tool_input": { "prompt": "check", "model": "fablex" } },
+      "expect": "allow",
+      "note": "뒤쪽 경계가 없는 유사 모델 이름 통과"
+    },
+    {
+      "id": "tg-10",
+      "agent": "claude",
+      "input": { "tool_name": "Agent", "tool_input": { "prompt": "check", "model": "sonnet" } },
+      "expect": "allow",
+      "note": "허용 모델 통과"
+    },
+    {
+      "id": "tg-11",
+      "agent": "claude",
+      "input": { "tool_name": "Write", "tool_input": { "file_path": "a.txt", "model": "fable" } },
+      "expect": "allow",
+      "note": "스폰 도구 3개 밖의 도구는 model 필드를 무시"
+    },
+    {
+      "id": "tg-12",
+      "agent": "antigravity",
+      "input": { "toolCall": { "name": "view_file", "args": { "Path": "README.md", "model": "fable" } } },
+      "expect": "allow",
+      "note": "Antigravity의 run_command가 아닌 도구는 통과"
+    },
+    {
+      "id": "tg-13",
+      "agent": "claude",
+      "input": { "tool_name": "Bash", "tool_input": { "command": "orca orchestration worker-start --task t --agent claude --model claude-fable-5-2" } },
+      "expect": "deny_worker_model",
+      "note": "orca worker-start --model 공백 인자의 금지 모델"
+    },
+    {
+      "id": "tg-14",
+      "agent": "codex",
+      "input": { "tool_name": "Bash", "tool_input": { "command": "orca orchestration WORKER-START --MODEL='Claude-Fable-5-2'" } },
+      "expect": "deny_worker_model",
+      "note": "orca worker-start --model=값 대소문자·따옴표 변형"
+    },
+    {
+      "id": "tg-15",
+      "agent": "antigravity",
+      "input": { "toolCall": { "name": "run_command", "args": { "CommandLine": "orca orchestration worker-start --model fable[1m]" } } },
+      "expect": "deny_worker_model",
+      "note": "Antigravity run_command의 worker-start 금지 모델"
+    },
+    {
+      "id": "tg-16",
+      "agent": "claude",
+      "input": { "tool_name": "Bash", "tool_input": { "command": "bash -c \"orca orchestration worker-start --model fable\"" } },
+      "expect": "deny_worker_model",
+      "note": "셸 래퍼 안의 worker-start 금지 모델"
+    },
+    {
+      "id": "tg-17",
+      "agent": "claude",
+      "input": { "tool_name": "Bash", "tool_input": { "command": "orca orchestration worker-start --model fable &" } },
+      "expect": "deny_worker_model",
+      "note": "배경 실행(&)이어도 worker-start 금지 모델은 차단"
+    },
+    {
+      "id": "tg-18",
+      "agent": "claude",
+      "input": { "tool_name": "Bash", "tool_input": { "command": "orca orchestration worker-start --spec 'avoid --model fable' --model sonnet" } },
+      "expect": "allow",
+      "note": "따옴표 문자열 속 --model fable은 무시하고 실제 --model sonnet 통과"
+    },
+    {
+      "id": "tg-19",
+      "agent": "claude",
+      "input": { "tool_name": "Bash", "tool_input": { "command": "orca orchestration worker-start --model affable-1" } },
+      "expect": "allow",
+      "note": "worker-start의 유사 모델 이름 통과"
+    },
+    {
+      "id": "tg-20",
+      "agent": "claude",
+      "input": { "tool_name": "Bash", "tool_input": { "command": "sleep 29" } },
+      "expect": "allow",
+      "note": "29초 sleep은 임계값(30초) 미만이라 통과"
+    },
+    {
+      "id": "tg-21",
+      "agent": "claude",
+      "input": { "tool_name": "Bash", "tool_input": { "command": "sleep 29.9" } },
+      "expect": "allow",
+      "note": "29.9초 소수 sleep 통과"
+    },
+    {
+      "id": "tg-22",
+      "agent": "claude",
+      "input": { "tool_name": "Bash", "tool_input": { "command": "sleep 30" } },
+      "expect": "deny_sleep",
+      "note": "30초 정각 sleep 차단"
+    },
+    {
+      "id": "tg-23",
+      "agent": "codex",
+      "input": { "tool_name": "Bash", "tool_input": { "command": "sleep 0.5m" } },
+      "expect": "deny_sleep",
+      "note": "분 단위(0.5m = 30초) sleep 차단"
+    },
+    {
+      "id": "tg-24",
+      "agent": "antigravity",
+      "input": { "toolCall": { "name": "run_command", "args": { "CommandLine": "Start-Sleep -Seconds 45" } } },
+      "expect": "deny_sleep",
+      "note": "PowerShell Start-Sleep -Seconds 차단"
+    },
+    {
+      "id": "tg-25",
+      "agent": "claude",
+      "input": { "tool_name": "Bash", "tool_input": { "command": "Start-Sleep -Milliseconds 40000" } },
+      "expect": "deny_sleep",
+      "note": "PowerShell Start-Sleep -Milliseconds(40초) 차단"
+    },
+    {
+      "id": "tg-26",
+      "agent": "claude",
+      "input": { "tool_name": "Bash", "tool_input": { "command": "Start-Sleep -Milliseconds 29999" } },
+      "expect": "allow",
+      "note": "PowerShell Start-Sleep -Milliseconds(29.999초) 통과"
+    },
+    {
+      "id": "tg-27",
+      "agent": "claude",
+      "input": { "tool_name": "Bash", "tool_input": { "command": "timeout /t 30" } },
+      "expect": "deny_sleep",
+      "note": "cmd timeout /t 30 대기 차단"
+    },
+    {
+      "id": "tg-28",
+      "agent": "claude",
+      "input": { "tool_name": "Bash", "tool_input": { "command": "sleep 15 15" } },
+      "expect": "deny_sleep",
+      "note": "한 명령에 나눠 적은 인자 합계(15 + 15 = 30초) 차단"
+    },
+    {
+      "id": "tg-29",
+      "agent": "claude",
+      "input": { "tool_name": "Bash", "tool_input": { "command": "sleep 12 && echo mid && sleep 18" } },
+      "expect": "deny_sleep",
+      "note": "구간을 나눠 적은 sleep 합계(12 + 18 = 30초) 차단"
+    },
+    {
+      "id": "tg-30",
+      "agent": "claude",
+      "input": { "tool_name": "Bash", "tool_input": { "command": "until ok; do sleep 30; done" } },
+      "expect": "deny_sleep",
+      "note": "반복문(until/do) 안의 sleep 차단"
+    },
+    {
+      "id": "tg-31",
+      "agent": "claude",
+      "input": { "tool_name": "Bash", "tool_input": { "command": "bash -lc \"nohup sleep 60\"" } },
+      "expect": "deny_sleep",
+      "note": "셸 래퍼와 접두 명령 안의 전면 sleep 차단"
+    },
+    {
+      "id": "tg-32",
+      "agent": "claude",
+      "input": { "tool_name": "Bash", "tool_input": { "command": "timeout 5 sleep 100" } },
+      "expect": "allow",
+      "note": "GNU timeout 5초 상한이 걸린 sleep 100은 5초로 계산되어 통과"
+    },
+    {
+      "id": "tg-33",
+      "agent": "claude",
+      "input": { "tool_name": "Bash", "tool_input": { "command": "sleep 600", "run_in_background": true } },
+      "expect": "allow",
+      "note": "tool_input.run_in_background가 true면 긴 sleep 통과"
+    },
+    {
+      "id": "tg-34",
+      "agent": "claude",
+      "input": { "tool_name": "Bash", "tool_input": { "command": "(sleep 60 && echo done) &" } },
+      "expect": "allow",
+      "note": "셸 배경 실행(&) 그룹의 sleep 통과"
+    },
+    {
+      "id": "tg-35",
+      "agent": "claude",
+      "input": { "tool_name": "Bash", "tool_input": { "command": "sleep 60 2>&1" } },
+      "expect": "deny_sleep",
+      "note": "리다이렉션 2>&1은 배경 실행이 아니므로 차단"
+    },
+    {
+      "id": "tg-36",
+      "agent": "claude",
+      "input": { "tool_name": "Bash", "tool_input": { "command": "cat << 'EOF' > notes.md\nsleep 60\nEOF" } },
+      "expect": "allow",
+      "note": "히어독 본문 안의 sleep 문자열은 명령이 아니므로 통과"
+    },
+    {
+      "id": "tg-37",
+      "agent": "claude",
+      "input": { "tool_name": "Bash", "tool_input": { "command": "cat <<EOF\nhello\nEOF\nsleep 60" } },
+      "expect": "deny_sleep",
+      "note": "히어독이 닫힌 다음 줄의 실제 sleep 60은 차단"
+    },
+    {
+      "id": "tg-38",
+      "agent": "claude",
+      "input": { "tool_name": "Bash", "tool_input": { "command": "echo 'sleep 120' # sleep 60" } },
+      "expect": "allow",
+      "note": "따옴표 인자와 주석 안의 sleep은 통과"
+    }
+  ]
+}

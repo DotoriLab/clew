@@ -1,0 +1,5 @@
+model = "gpt-5"
+
+[mcp_servers.clew-sh]
+command = "<HOME>//.clew//bin//clew-sh.exe" # note
+args = ["mcp"]

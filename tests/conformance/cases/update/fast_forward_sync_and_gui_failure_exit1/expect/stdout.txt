@@ -1,0 +1,7 @@
+받는 커밋:
+  <GIT_SHA> 코드 수정
+docs/note.md | 1 +
+ 1 file changed, 1 insertion(+)
+실행 파일(`clew-ui` 포함) 갱신은 fast-forward 뒤 `cargo xtask install`로 수행한다
+개발 트리를 갱신했다. 새 실행 파일을 설치하려면 `cargo xtask install`을 다시 실행한다.
+되돌리기: git -C "<HOME>/work/repo" reset --keep <GIT_SHA> 뒤 `cargo xtask install`

@@ -1,0 +1,27 @@
+[package]
+name = "clew"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+
+[dependencies]
+clew-agents = { workspace = true }
+clew-consent = { workspace = true }
+clew-contracts = { workspace = true }
+clew-evolve = { workspace = true }
+clew-install = { workspace = true }
+clew-kernel = { workspace = true }
+clew-mcp = { workspace = true }
+clew-observe = { workspace = true }
+clew-packs = { workspace = true }
+clew-platform = { workspace = true }
+clew-probe = { workspace = true }
+clew-queue = { workspace = true }
+clew-rules = { workspace = true }
+clew-security = { workspace = true }
+clew-signals = { workspace = true }
+clew-vault = { workspace = true }
+serde = { workspace = true }
+serde_json = { workspace = true }
+toml_edit = { workspace = true }

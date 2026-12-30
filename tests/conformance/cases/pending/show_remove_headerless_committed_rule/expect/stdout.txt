@@ -1,0 +1,8 @@
+id: 20260110T010000Z-aaaaaa
+kind: remove
+agent: claude
+created: <TIMESTAMP>
+summary: 은퇴 제안
+
+- 규칙 20260101T000000Z-abcdef 삭제
+- 머리 없는 옛 규칙 본문

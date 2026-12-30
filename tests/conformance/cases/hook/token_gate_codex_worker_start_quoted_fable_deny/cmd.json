@@ -1,0 +1,10 @@
+{
+  "argv": [
+    "codex",
+    "token_gate"
+  ],
+  "env": {},
+  "now": "2026-01-05T00:00:00Z",
+  "kind": "hook",
+  "stdin": "{\"tool_name\": \"Bash\", \"tool_input\": {\"command\": \"orca orchestration worker-start --task t --agent claude --model 'claude-fable-5-2' --effort high\"}}"
+}

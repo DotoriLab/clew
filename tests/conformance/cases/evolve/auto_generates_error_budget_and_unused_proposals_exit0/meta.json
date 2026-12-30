@@ -1,0 +1,8 @@
+{
+  "intended_change": null,
+  "decision": null,
+  "ignore_files": [
+    ".clew/clew.lock",
+    ".clew/pending/20260115T120000Z-*.json"
+  ]
+}

@@ -1,0 +1,5 @@
+{"type": "user", "message": {"content": "a"}}
+{"type": "assistant", "message": {"content": [{"type": "text", "text": "Now the robot is visible. Run the script again for the remaining robots."}]}}
+{"type": "attachment", "attachment": {"type": "queued_command", "prompt": "x"}}
+{"type": "assistant", "message": {"content": [{"type": "text", "text": "완료했다."}]}}
+{"type": "system", "subtype": "stop_hook_summary"}

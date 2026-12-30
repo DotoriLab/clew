@@ -1,0 +1,8 @@
+{
+  "intended_change": null,
+  "decision": null,
+  "note": "V5-17에서 safety_gate_mode 상향(warn -> deny)은 등급 0으로 확인 창이나 --yes 없이 즉시 profile.json에 커밋하고 approvals.jsonl에 감사 기록한다 [VER2-19 (PLAN_v2.md 6장 V5-09 · V5-17)]",
+  "ignore_files": [
+    ".clew/clew.lock"
+  ]
+}

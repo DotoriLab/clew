@@ -1,0 +1,26 @@
+문제: claude: clew 훅 항목이 없다
+  고치는 명령: clew init
+문제: codex: clew 훅 항목이 없다
+  고치는 명령: clew init
+문제: 선택 훅 reply-guard이 없다
+  고치는 명령: clew init
+문제: 선택 기능 agents 파일이 없다
+  고치는 명령: clew init
+문제: 선택 기능 codex-rules 파일이 없다
+  고치는 명령: clew init
+문제: 볼트 폴더가 없다 (볼트 파일은 sync에서 건너뛴다): <HOME>/missing_vault
+  고치는 명령: clew init --orca-vault <새 경로>
+문제: <HOME>/.codex/AGENTS.md: 관리 구간 마커가 깨졌다 (BEGIN 1개, END 0개). 파일을 직접 고친다.
+  고치는 명령: <HOME>/.codex/AGENTS.md에서 <!-- BEGIN CLEW --> · <!-- END CLEW --> 줄을 1쌍으로 고친 뒤 clew sync
+문제: 옛 이름(wisp) 설치가 남아 있다: <HOME>/.codex/rules/wisp.rules
+  고치는 명령: wisp uninstall (옛 판에서), 안 되면 `clew init`의 안내를 따른다
+claude: 훅 없음 · 검증됨
+codex: 훅 없음 · 미검증
+  폴백: `clew pending`으로 대기 제안을 확인한다. Codex는 `/hooks`로 훅 신뢰를 승인해야 돈다.
+antigravity: 훅 없음 · 검증됨
+claude: 선택 훅 reply-guard 없음 · compact-handoff 꺼짐 · token-gate-claude 꺼짐 · token-gate-codex 꺼짐 · token-gate-antigravity 꺼짐 · session-length-claude 꺼짐 · session-length-codex 꺼짐 · verify-gate 꺼짐 · project-rules 꺼짐
+선택 파일 agents 없음 · codex-rules 없음
+claude: 알림 훅 알림 · 훅 미발동
+codex: 알림 폴백 · 훅 미검증
+antigravity: 알림 폴백 · 훅 미발동
+대기 제안 0건

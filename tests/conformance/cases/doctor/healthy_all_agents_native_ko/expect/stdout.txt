@@ -1,0 +1,13 @@
+경고: 관리 구간이 최신이 아니다: <HOME>/.claude/CLAUDE.md, <HOME>/.codex/AGENTS.md, <HOME>/.gemini/config/GEMINI.md
+  고치는 명령: clew sync
+문제 없음
+claude: 훅 설치됨 · 검증됨
+codex: 훅 설치됨 · 미검증
+  폴백: `clew pending`으로 대기 제안을 확인한다. Codex는 `/hooks`로 훅 신뢰를 승인해야 돈다.
+antigravity: 훅 설치됨 · 검증됨
+claude: 선택 훅 reply-guard 설치됨 · compact-handoff 꺼짐 · token-gate-claude 꺼짐 · token-gate-codex 꺼짐 · token-gate-antigravity 설치됨 (미검증) · session-length-claude 꺼짐 · session-length-codex 꺼짐 · verify-gate 꺼짐 · project-rules 꺼짐
+선택 파일 agents 설치됨 · codex-rules 설치됨
+claude: 알림 훅 알림 · 훅 발동
+codex: 알림 폴백 · 훅 미검증
+antigravity: 알림 폴백 · 훅 미발동
+대기 제안 1건

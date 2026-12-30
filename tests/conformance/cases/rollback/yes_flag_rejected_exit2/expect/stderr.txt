@@ -1,0 +1,2 @@
+usage: clew rollback [-h]
+clew rollback: error: unrecognized arguments: --yes

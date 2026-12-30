@@ -7,6 +7,7 @@ mod clew_guard;
 mod diff;
 mod digest;
 mod encoding;
+mod guard_walk;
 mod hash_ops;
 mod metrics;
 mod output;
@@ -15,6 +16,7 @@ mod session;
 mod shell;
 mod web;
 mod workspace_cache;
+mod write_fence;
 
 use std::io::{IsTerminal, Read, Write};
 use std::path::{Path, PathBuf};
@@ -84,6 +86,20 @@ enum Commands {
         /// Restrict file mutations and cwd inside this root directory (also reads FASTSH_ROOT)
         #[arg(long)]
         root: Option<String>,
+        /// Allow fetch requests to local loopback addresses
+        #[arg(long)]
+        allow_loopback: bool,
+        /// Write-fence mode for out-of-root mutations (off, log, or enforce; alias: deny)
+        #[arg(
+            long,
+            value_enum,
+            ignore_case = true,
+            default_value_t = write_fence::WriteFenceMode::Enforce
+        )]
+        write_fence: write_fence::WriteFenceMode,
+        /// Additional directories always permitted by write-fence (repeatable)
+        #[arg(long = "allow-write", value_name = "DIR")]
+        allow_write: Vec<String>,
     },
     /// Print instant measured efficiency & health summary from local usage history
     Stats {
@@ -193,30 +209,45 @@ struct SessionArgs {
 }
 
 #[derive(Clone)]
-struct FastshMcp {
+pub(crate) struct FastshMcp {
     tool_router: ToolRouter<Self>,
     sessions: Arc<SessionManager>,
     metrics_writer: Arc<metrics::MetricsWriter>,
     root: Option<PathBuf>,
+    allow_loopback: bool,
+    write_fence: Arc<write_fence::WriteFence>,
     env_max_output_bytes: Option<usize>,
     client_name: Arc<OnceLock<String>>,
 }
 
 impl FastshMcp {
-    fn new(root: Option<PathBuf>) -> Self {
-        Self::with_metrics_writer(root, Arc::new(metrics::MetricsWriter::new()))
+    fn new(
+        root: Option<PathBuf>,
+        allow_loopback: bool,
+        write_fence: Arc<write_fence::WriteFence>,
+    ) -> Self {
+        Self::with_metrics_writer(
+            root,
+            allow_loopback,
+            write_fence,
+            Arc::new(metrics::MetricsWriter::new()),
+        )
     }
 
     #[cfg(test)]
     fn with_metrics_path(root: Option<PathBuf>, metrics_path: PathBuf) -> Self {
         Self::with_metrics_writer(
             root,
+            false,
+            write_fence::WriteFence::default_log(),
             Arc::new(metrics::MetricsWriter::with_path(metrics_path)),
         )
     }
 
-    fn with_metrics_writer(
+    pub(crate) fn with_metrics_writer(
         root: Option<PathBuf>,
+        allow_loopback: bool,
+        write_fence: Arc<write_fence::WriteFence>,
         metrics_writer: Arc<metrics::MetricsWriter>,
     ) -> Self {
         let mut tool_router = Self::tool_router();
@@ -236,6 +267,8 @@ impl FastshMcp {
             sessions: Arc::new(SessionManager::new()),
             metrics_writer,
             root,
+            allow_loopback,
+            write_fence,
             env_max_output_bytes: output::env_max_output_bytes(),
             client_name: Arc::new(OnceLock::new()),
         }
@@ -251,7 +284,7 @@ impl FastshMcp {
             .unwrap_or(output::DEFAULT_BATCH_MAX_OUTPUT_BYTES)
     }
 
-    fn metrics_writer(&self) -> Arc<metrics::MetricsWriter> {
+    pub(crate) fn metrics_writer(&self) -> Arc<metrics::MetricsWriter> {
         self.metrics_writer.clone()
     }
 
@@ -351,12 +384,14 @@ impl FastshMcp {
             .max_output_bytes
             .unwrap_or_else(|| self.default_run_cap_for_client(&client));
         let (cancel, _guard) = link_mcp_cancel(&ctx);
-        match shell::run_command_with_root_cancel(
+        match shell::run_command_with_root_cancel_loopback_fence(
             &args.cmd,
             args.cwd.as_deref(),
             args.timeout_ms,
             self.root.as_deref(),
             Some(cancel),
+            self.allow_loopback,
+            &self.write_fence,
         )
         .await
         {
@@ -468,12 +503,14 @@ impl FastshMcp {
         let fail_fast = args.fail_fast.unwrap_or(false);
         let client = self.client_for(&ctx);
         let (cancel, _guard) = link_mcp_cancel(&ctx);
-        let batch_out = shell::run_batch_with_opts_cancel(
+        let batch_out = shell::run_batch_with_opts_cancel_loopback_fence(
             jobs.clone(),
             args.max_concurrency,
             self.root.as_deref(),
             fail_fast,
             Some(cancel),
+            self.allow_loopback,
+            &self.write_fence,
         )
         .await;
         let measured = output::format_budgeted_batch_measured(&batch_out, &jobs, budget, compact);
@@ -989,9 +1026,18 @@ async fn async_main(cli: Cli) -> anyhow::Result<()> {
         Commands::Doctor => {
             println!("{}", session::run_doctor().await);
         }
-        Commands::Mcp { root } => {
+        Commands::Mcp {
+            root,
+            allow_loopback,
+            write_fence,
+            allow_write,
+        } => {
             let resolved_root = resolve_cli_root(root)?;
-            let mcp = FastshMcp::new(resolved_root);
+            let wf = Arc::new(write_fence::WriteFence::from_cli(
+                write_fence,
+                &allow_write,
+            )?);
+            let mcp = FastshMcp::new(resolved_root, allow_loopback, wf);
             let metrics_writer = mcp.metrics_writer();
             let service = mcp.serve(rmcp::transport::stdio()).await?;
             let wait_res = service.waiting().await;
@@ -1061,7 +1107,7 @@ mod tests {
 
     #[test]
     fn mcp_schema_has_zero_anyof_and_keeps_three_tools() {
-        let srv = FastshMcp::new(None);
+        let srv = FastshMcp::new(None, false, write_fence::WriteFence::default_log());
         let tools = srv.tool_router.list_all();
         assert_eq!(tools.len(), 3);
         let names: Vec<&str> = tools.iter().map(|t| t.name.as_ref()).collect();
@@ -1420,11 +1466,7 @@ mod tests {
         .unwrap();
         assert_eq!(r4.exit_code, 1);
         assert!(
-            r4.stderr
-                .contains("[blocked by --root: '../outside' escapes allowed root")
-                && r4
-                    .stderr
-                    .contains(&canon_root.to_string_lossy().to_string()),
+            r4.stderr.contains("[clew-guard:rm-recursive-force]"),
             "stderr={}",
             r4.stderr
         );
@@ -1586,7 +1628,10 @@ mod tests {
             let r_bad = resps.iter().find(|v| v["id"] == id).unwrap();
             assert_eq!(r_bad["result"]["isError"], true, "id={id}: {r_bad}");
             let text = r_bad["result"]["content"][0]["text"].as_str().unwrap();
-            assert!(text.contains("shell parse error"), "id={id}: {text}");
+            assert!(
+                text.contains("shell parse error") || text.contains("[clew-guard:too-deep]"),
+                "id={id}: {text}"
+            );
         }
 
         let r5 = resps.iter().find(|v| v["id"] == 5).unwrap();
@@ -1936,5 +1981,224 @@ mod tests {
         }
 
         let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn mcp_cli_write_fence_and_allow_write_parse_and_reject_invalid_values() {
+        let parsed_default = Cli::try_parse_from(["clew-sh", "mcp"]).expect("default mcp parse");
+        match parsed_default.command {
+            Some(Commands::Mcp {
+                write_fence,
+                allow_write,
+                allow_loopback,
+                root,
+            }) => {
+                assert_eq!(write_fence, write_fence::WriteFenceMode::Enforce);
+                assert!(allow_write.is_empty());
+                assert!(!allow_loopback);
+                assert!(root.is_none());
+            }
+            _ => panic!("expected Commands::Mcp"),
+        }
+
+        for (arg, expected) in [
+            ("off", write_fence::WriteFenceMode::Off),
+            ("log", write_fence::WriteFenceMode::Log),
+            ("enforce", write_fence::WriteFenceMode::Enforce),
+            ("deny", write_fence::WriteFenceMode::Enforce),
+            ("DENY", write_fence::WriteFenceMode::Enforce),
+        ] {
+            let parsed = Cli::try_parse_from(["clew-sh", "mcp", "--write-fence", arg])
+                .unwrap_or_else(|e| panic!("expected valid mode {arg:?}: {e}"));
+            match parsed.command {
+                Some(Commands::Mcp { write_fence, .. }) => assert_eq!(write_fence, expected),
+                _ => panic!("expected Commands::Mcp"),
+            }
+        }
+
+        let parsed_custom = Cli::try_parse_from([
+            "clew-sh",
+            "mcp",
+            "--write-fence",
+            "off",
+            "--allow-write",
+            "D:/allow_a",
+            "--allow-write",
+            "D:/allow_b",
+        ])
+        .expect("custom mcp parse");
+        match parsed_custom.command {
+            Some(Commands::Mcp {
+                write_fence,
+                allow_write,
+                ..
+            }) => {
+                assert_eq!(write_fence, write_fence::WriteFenceMode::Off);
+                assert_eq!(allow_write, vec!["D:/allow_a", "D:/allow_b"]);
+            }
+            _ => panic!("expected Commands::Mcp"),
+        }
+
+        for bad_mode in ["block", "warn", "1", "true", ""] {
+            assert!(
+                Cli::try_parse_from(["clew-sh", "mcp", "--write-fence", bad_mode]).is_err(),
+                "expected CLI rejection for --write-fence {bad_mode:?}"
+            );
+        }
+
+        assert!(write_fence::WriteFence::from_cli(
+            write_fence::WriteFenceMode::Log,
+            &["".to_string()],
+        )
+        .is_err());
+        assert!(write_fence::WriteFence::from_cli(
+            write_fence::WriteFenceMode::Log,
+            &["   ".to_string()],
+        )
+        .is_err());
+        assert!(write_fence::WriteFence::from_cli(
+            write_fence::WriteFenceMode::Log,
+            &["D:relative_dir".to_string()],
+        )
+        .is_err());
+    }
+
+    #[tokio::test]
+    async fn mcp_run_and_run_batch_wire_write_fence_and_allow_write() {
+        use tokio::io::{AsyncBufReadExt, AsyncWriteExt, BufReader};
+
+        let base = std::env::temp_dir().join(format!(
+            "fastsh_mcp_wf_{}_{}",
+            std::process::id(),
+            std::time::SystemTime::now()
+                .duration_since(std::time::UNIX_EPOCH)
+                .unwrap()
+                .as_nanos()
+        ));
+        let repo = base.join("repo");
+        let allowed = base.join("allowed_out");
+        let outside = base.join("outside");
+        let fake_temp = base.join("isolated_temp");
+        let fake_home = base.clone();
+        let log_path = base
+            .join("appdata")
+            .join("fastsh")
+            .join("write_fence.jsonl");
+        let metrics_path = base.join("appdata").join("fastsh").join("metrics.jsonl");
+        std::fs::create_dir_all(repo.join(".git")).unwrap();
+        std::fs::create_dir_all(&allowed).unwrap();
+        std::fs::create_dir_all(&outside).unwrap();
+        std::fs::create_dir_all(&fake_temp).unwrap();
+
+        let wf = write_fence::WriteFence::for_test(
+            write_fence::WriteFenceMode::Log,
+            vec![allowed.clone()],
+            fake_temp,
+            Some(fake_home.clone()),
+            vec!["SampleMcpAcct".to_string()],
+            log_path.clone(),
+        );
+        let mcp = FastshMcp::with_metrics_writer(
+            None,
+            false,
+            wf,
+            Arc::new(metrics::MetricsWriter::with_path(metrics_path)),
+        );
+        let writer = mcp.metrics_writer();
+
+        let (server_io, client_io) = tokio::io::duplex(64 * 1024);
+        let server_task = tokio::spawn(async move {
+            let svc = mcp.serve(server_io).await.unwrap();
+            let _ = svc.waiting().await;
+        });
+
+        let (r, mut w) = tokio::io::split(client_io);
+        let mut reader = BufReader::new(r);
+        let repo_cwd = repo.to_string_lossy().replace('\\', "/");
+        let home_target = fake_home
+            .join("d1/d2/d3/d4/note.txt")
+            .to_string_lossy()
+            .replace('\\', "/");
+        let allow_target = allowed.join("ok.txt").to_string_lossy().replace('\\', "/");
+        let out_target = outside
+            .join("batch.txt")
+            .to_string_lossy()
+            .replace('\\', "/");
+
+        let msgs = [
+            r#"{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2024-11-05","capabilities":{},"clientInfo":{"name":"test","version":"1.0"}}}"#.to_string(),
+            r#"{"jsonrpc":"2.0","method":"notifications/initialized"}"#.to_string(),
+            serde_json::json!({
+                "jsonrpc": "2.0",
+                "id": 2,
+                "method": "tools/call",
+                "params": {
+                    "name": "run",
+                    "arguments": {
+                        "cmd": format!("mkdir -p '{}' && touch '{}' '{}'", fake_home.join("d1/d2/d3/d4").to_string_lossy().replace('\\', "/"), home_target, allow_target),
+                        "cwd": repo_cwd
+                    }
+                }
+            })
+            .to_string(),
+            serde_json::json!({
+                "jsonrpc": "2.0",
+                "id": 3,
+                "method": "tools/call",
+                "params": {
+                    "name": "run_batch",
+                    "arguments": {
+                        "cmds": [format!("echo PAYLOAD_SECRET_42 > '{out_target}'")],
+                        "cwd": repo_cwd
+                    }
+                }
+            })
+            .to_string(),
+        ];
+        for m in &msgs {
+            w.write_all(m.as_bytes()).await.unwrap();
+            w.write_all(b"\n").await.unwrap();
+        }
+        w.flush().await.unwrap();
+
+        let mut resps = Vec::new();
+        for _ in 0..3 {
+            let mut line = String::new();
+            reader.read_line(&mut line).await.unwrap();
+            let v: serde_json::Value = serde_json::from_str(&line).unwrap();
+            resps.push(v);
+        }
+        for expected_id in [2, 3] {
+            let v = resps.iter().find(|v| v["id"] == expected_id).unwrap();
+            assert_ne!(v["result"]["isError"], true, "resp: {v}");
+        }
+
+        drop(w);
+        drop(reader);
+        server_task.await.unwrap();
+        writer.shutdown();
+
+        let raw_log = std::fs::read_to_string(&log_path).expect("write_fence.jsonl created");
+        assert!(!raw_log.contains("PAYLOAD_SECRET_42"));
+        assert!(!raw_log.contains("note.txt"));
+        assert!(!raw_log.contains("allowed_out"));
+        let records: Vec<serde_json::Value> = raw_log
+            .lines()
+            .map(|l| serde_json::from_str(l).unwrap())
+            .collect();
+        assert_eq!(
+            records.len(),
+            3,
+            "expected mkdir + touch(home) + redirect(batch): {raw_log}"
+        );
+        assert!(records.iter().all(|v| v.as_object().unwrap().len() == 3));
+        assert!(records
+            .iter()
+            .any(|v| v["cmd"] == "touch" && v["target"] == "~/d1/d2/d3"));
+        assert!(records
+            .iter()
+            .any(|v| v["cmd"] == "redirect" && v["target"] == "~/outside/batch.txt"));
+
+        let _ = std::fs::remove_dir_all(&base);
     }
 }

@@ -1,0 +1,7 @@
+{
+  "language": "en",
+  "agents": [
+    "claude",
+    "codex"
+  ]
+}

@@ -1,0 +1,5 @@
+=== Codex (config.toml) ===
+# 주의: Codex config.toml의 env 값은 평문으로 저장될 수 있으므로 비밀값 직접 기입을 피한다.
+[mcp_servers.qmd]
+command = "qmd"
+args = ["mcp"]

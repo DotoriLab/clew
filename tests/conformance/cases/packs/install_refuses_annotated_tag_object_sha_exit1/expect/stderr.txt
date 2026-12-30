@@ -1,0 +1,1 @@
+packs 실패: demo: 받은 커밋 <GIT_SHA>이 매니페스트의 <GIT_SHA>와 다르다

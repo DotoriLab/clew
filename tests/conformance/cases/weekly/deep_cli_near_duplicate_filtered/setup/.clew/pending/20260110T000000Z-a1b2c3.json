@@ -1,0 +1,14 @@
+{
+  "v": 1,
+  "id": "20260110T000000Z-a1b2c3",
+  "created": "2026-01-10T00:00:00Z",
+  "agent": "claude",
+  "kind": "append",
+  "summary": "lock file atomic swap",
+  "preview": "+ 저장된 미리보기",
+  "payload": {
+    "target": "rules/20260110T000000Z-a1b2c3.md",
+    "op": "append",
+    "text": "always rename a locked binary to a temp name before replacement"
+  }
+}

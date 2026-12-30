@@ -1,0 +1,51 @@
+=== Claude Code (.mcp.json) ===
+# 프로젝트 루트의 .mcp.json에 그대로 둘 수 있으며 ${ENV_VAR} 참조를 지원한다.
+{
+  "mcpServers": {
+    "qmd-vault": {
+      "command": "D://Tools//qmd.exe",
+      "args": [
+        "mcp",
+        "--root",
+        "D://Data//vault"
+      ],
+      "cwd": "/srv/vault",
+      "env": {
+        "API_KEY": "${API_KEY}",
+        "QMD_COLLECTION": "vault"
+      }
+    }
+  }
+}
+
+=== Codex (config.toml) ===
+# 주의: Codex config.toml의 env 값은 평문으로 저장될 수 있으므로 비밀값 직접 기입을 피한다.
+# 주의: Codex는 ${VAR}를 자동 치환하지 않고 리터럴로 전달할 수 있으므로 필요 시 env_vars · bearer_token_env_var · env_http_headers 등 공식 환경변수 참조 키를 사용한다.
+[mcp_servers.qmd-vault]
+command = "D://Tools//qmd.exe"
+args = ["mcp", "--root", "D://Data//vault"]
+cwd = "/srv/vault"
+
+[mcp_servers.qmd-vault.env]
+API_KEY = "${API_KEY}"
+QMD_COLLECTION = "vault"
+
+=== Antigravity (mcp_config.json) ===
+# 주의: 환경변수 참조 치환 여부는 버전에 따라 다를 수 있으며 평문 비밀값 저장에 주의한다.
+{
+  "mcpServers": {
+    "qmd-vault": {
+      "command": "D://Tools//qmd.exe",
+      "args": [
+        "mcp",
+        "--root",
+        "D://Data//vault"
+      ],
+      "cwd": "/srv/vault",
+      "env": {
+        "API_KEY": "${API_KEY}",
+        "QMD_COLLECTION": "vault"
+      }
+    }
+  }
+}

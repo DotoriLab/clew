@@ -1,0 +1,10 @@
+{
+  "v": 1,
+  "name": "clash",
+  "source": "synced",
+  "commit": null,
+  "license": "account-synced",
+  "files": {
+    "SKILL.md": "e616fb1793298a81e2d893cba86b6a6ff47389fb2a45b1feb0ce47cc7693b1b1"
+  }
+}

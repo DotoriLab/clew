@@ -1,0 +1,16 @@
+Warning: managed block is out of date: <HOME>/.claude/CLAUDE.md
+  Fix: clew sync
+No issues
+claude: hooks installed · verified
+codex: hooks missing · unverified
+  Fallback: check pending proposals with `clew pending`. Codex requires approving hook trust via `/hooks`.
+antigravity: hooks missing · verified
+claude: notice hook · hook not fired
+codex: notice fallback · hook unverified
+antigravity: notice fallback · hook not fired
+Pending proposals: 0
+Auto-fix plan:
+  - 관리 구간 동기화 (`clew sync`)
+    <HOME>/.claude/CLAUDE.md
+대화형 터미널이 아니라 진행하지 않는다. 사람이 PowerShell · cmd에서 직접 실행한다.
+Cancelled.

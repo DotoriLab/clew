@@ -1,0 +1,5 @@
+{
+  "intended_change": null,
+  "decision": null,
+  "note": "V6-07(SEC-12)에서 weekly --deep의 하위 evolve --deep이 실제 전송 대상 외부 CLI(claude, claude-haiku)를 명시해 등급 2(external_send) 승인을 요구하며 무인 환경에서는 외부 호출 전 거부(exit 1)된다 [VER2-20 (PLAN_v2.md 6장 V6-07)]"
+}

@@ -1,0 +1,22 @@
+{
+  "argv": [
+    "probe",
+    "diff",
+    "--cwd",
+    "work"
+  ],
+  "env": {},
+  "kind": "cli",
+  "now": "2026-01-15T12:00:00Z",
+  "git_init": [
+    {
+      "dir": "work",
+      "commit_files": [
+        "config_loader.py"
+      ],
+      "write_after_commit_hex": {
+        "config_loader.py": "4b4559203d2022736b2d623262326232623262326232623262326232623262326232220a"
+      }
+    }
+  ]
+}

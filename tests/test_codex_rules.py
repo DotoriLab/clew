@@ -4,7 +4,8 @@ import re
 import unittest
 from pathlib import Path
 
-RULES = Path(__file__).resolve().parent.parent / "clew" / "adapters" / "codex" / "clew.rules"
+_ROOT = Path(__file__).resolve().parent.parent
+RULES = _ROOT / "crates" / "clew-agents" / "templates" / "codex" / "clew.rules"
 PERSONAL = re.compile(r"@|[A-Za-z]:\\|Users", re.IGNORECASE)  # 이메일 · 드라이브 경로 · 사용자 폴더
 
 

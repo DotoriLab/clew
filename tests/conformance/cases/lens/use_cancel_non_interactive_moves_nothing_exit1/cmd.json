@@ -1,0 +1,11 @@
+{
+  "argv": [
+    "lens",
+    "use",
+    "core"
+  ],
+  "env": {},
+  "kind": "cli",
+  "now": "2026-01-15T12:00:00Z",
+  "stdin": "y\n"
+}

@@ -1,0 +1,10 @@
+{
+  "argv": [
+    "antigravity",
+    "turn_end"
+  ],
+  "env": {},
+  "now": "2026-01-05T00:00:00Z",
+  "kind": "hook",
+  "stdin": "{\"session_id\": \"00000000-0000-0000-0000-000000000008\", \"transcript_path\": \"D:/fake/transcript-7.jsonl\", \"cwd\": \"D:/fake/proj\", \"hook_event_name\": \"Stop\", \"permission_mode\": \"default\", \"prompt\": \"rawprompt-7\", \"last_assistant_message\": \"rawanswer-7\", \"terminationReason\": \"model_stop\", \"executionNum\": 7, \"error\": \"unclassified exotic failure\"}"
+}

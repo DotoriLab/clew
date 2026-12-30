@@ -1,0 +1,17 @@
+{
+  "language": "ko",
+  "agents": [
+    "claude",
+    "codex"
+  ],
+  "extras": [
+    "git-safety"
+  ],
+  "orca": {
+    "vault": "<HOME>/my_private_vault",
+    "roles": {
+      "설계 · 조사": "Claude",
+      "구현": "Codex"
+    }
+  }
+}

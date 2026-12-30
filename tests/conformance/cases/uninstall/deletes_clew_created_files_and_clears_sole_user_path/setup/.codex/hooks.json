@@ -1,0 +1,1 @@
+{ "hooks": {"Stop": [{"hooks": [{"type": "command", "command": "cmd /c \"clew-hook.py codex turn_end\"", "timeout": 10}]}]} }

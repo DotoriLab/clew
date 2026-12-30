@@ -1,0 +1,20 @@
+Warning: managed block is out of date: <HOME>/.claude/CLAUDE.md, <HOME>/.codex/AGENTS.md, <HOME>/.gemini/config/GEMINI.md
+  Fix: clew sync
+No issues
+claude: hooks installed · verified
+codex: hooks installed · unverified
+  Fallback: check pending proposals with `clew pending`. Codex requires approving hook trust via `/hooks`.
+antigravity: hooks installed · verified
+claude: optional hooks reply-guard skipped (언어 en은 지원하지 않는다) · compact-handoff installed · token-gate-claude off · token-gate-codex off · token-gate-antigravity installed (unverified) · session-length-claude off · session-length-codex off · verify-gate off · project-rules off
+optional files agents installed · codex-rules skipped (clew가 만든 파일이 아닌 같은 이름의 파일이 있다 (<HOME>/.codex/rules/clew.rules))
+<ORCA_PROFILES>/p1/home/settings.json: hooks missing
+<HOME>/extra_claude/settings.json: hooks missing (info: not synced by Orca)
+claude: notice hook · hook not fired
+codex: notice fallback · hook unverified
+antigravity: notice fallback · hook not fired
+Pending proposals: 0
+Note: Orca profiles without clew hooks yet: <ORCA_PROFILES>/p1/home/settings.json
+      Start a new Orca session.
+Note: Non-clew hooks exist on the events below. clew will not modify them.
+      Disable one manually if they duplicate functionality.
+  - claude Stop: echo custom-stop-hook

@@ -1,0 +1,10 @@
+{
+  "argv": [
+    "claude",
+    "token_gate"
+  ],
+  "env": {},
+  "now": "2026-01-05T00:00:00Z",
+  "kind": "hook",
+  "stdin": "{\"tool_name\": \"Bash\", \"tool_input\": {\"command\": \"(sleep 60)\"}}"
+}

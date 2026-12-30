@@ -6203,6 +6203,8 @@ mod tests {
             root: None,
             abort_event: None,
             allowed_read_files: Arc::new(Vec::new()),
+            allow_loopback: false,
+            write_fence: crate::write_fence::WriteFenceExec::off(),
         };
         let cwd = Path::new(".");
         for (input, expected) in [
@@ -6527,6 +6529,8 @@ mod tests {
             root: None,
             abort_event: None,
             allowed_read_files: Arc::new(Vec::new()),
+            allow_loopback: false,
+            write_fence: crate::write_fence::WriteFenceExec::off(),
         };
         let (tr_r, tr_w) = deno_task_shell::pipe();
         let (out_r, mut out_w) = deno_task_shell::pipe();
@@ -6656,6 +6660,8 @@ mod tests {
             root: None,
             abort_event: None,
             allowed_read_files: Arc::new(Vec::new()),
+            allow_loopback: false,
+            write_fence: crate::write_fence::WriteFenceExec::off(),
         };
         aborted_ctx.stats.abort_flag.store(true, Ordering::Relaxed);
         let (xin_r, mut xin_w) = deno_task_shell::pipe();

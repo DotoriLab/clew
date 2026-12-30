@@ -1,0 +1,9 @@
+{
+  "language": "ko",
+  "agents": [
+    "claude"
+  ],
+  "orca": {
+    "vault": "<HOME>/vault"
+  }
+}

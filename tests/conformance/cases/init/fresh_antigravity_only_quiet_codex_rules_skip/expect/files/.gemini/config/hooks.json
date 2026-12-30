@@ -1,0 +1,33 @@
+{
+  "trustedWorkspaces": [
+    "D:/work"
+  ],
+  "clew-hook": {
+    "PreInvocation": [
+      {
+        "type": "command",
+        "command": "C:/WINDOWS/system32/cmd.exe /d /c \"\"<HOME>/.clew/bin/clew-hook\" antigravity turn_start\"",
+        "timeout": 10
+      }
+    ],
+    "PreToolUse": [
+      {
+        "matcher": "run_command",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "C:/WINDOWS/system32/cmd.exe /d /c \"\"<HOME>/.clew/bin/clew-hook\" antigravity pre_tool\"",
+            "timeout": 10
+          }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "type": "command",
+        "command": "C:/WINDOWS/system32/cmd.exe /d /c \"\"<HOME>/.clew/bin/clew-hook\" antigravity turn_end\"",
+        "timeout": 10
+      }
+    ]
+  }
+}

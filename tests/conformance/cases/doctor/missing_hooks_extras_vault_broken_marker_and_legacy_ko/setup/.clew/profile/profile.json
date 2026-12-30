@@ -1,0 +1,15 @@
+{
+  "language": "ko",
+  "agents": [
+    "claude",
+    "codex"
+  ],
+  "extras": [
+    "reply-guard",
+    "codex-rules",
+    "agents"
+  ],
+  "orca": {
+    "vault": "<HOME>/missing_vault"
+  }
+}

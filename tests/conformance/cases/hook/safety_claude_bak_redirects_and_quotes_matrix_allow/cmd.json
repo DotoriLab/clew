@@ -1,0 +1,10 @@
+{
+  "argv": [
+    "claude",
+    "token_gate"
+  ],
+  "env": {},
+  "now": "2026-01-05T00:00:00Z",
+  "kind": "hook",
+  "stdin": "{\"tool_name\": \"Bash\", \"tool_input\": {\"command\": \"cat a.txt > 'out.bak' && cat a.txt > \\\"out2.bak\\\" && cat a.txt 1>> num.bak && cat a.txt &>> amp.bak && echo $(echo hi) (echo ok) > sub_before.bak && bash -c \\\"cat \\\\\\\"\\\\$1\\\\\\\" > \\\\\\\"x y.bak\\\\\\\"\\\" _ a.txt && powershell -Command \\\"Get-Content a.txt > \\\\\\\"out.bak\\\\\\\"\\\"\"}}"
+}

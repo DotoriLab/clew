@@ -1,0 +1,13 @@
+{
+  "v": 1,
+  "id": "20260110T010000Z-aaaaaa",
+  "created": "2026-01-10T00:00:00Z",
+  "agent": "claude",
+  "kind": "remove",
+  "summary": "미커밋 삭제 시도",
+  "preview": "+ 저장된 미리보기",
+  "payload": {
+    "target": "rules/20260101T000000Z-abcdef.md",
+    "op": "remove"
+  }
+}

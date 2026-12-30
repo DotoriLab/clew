@@ -1,0 +1,3 @@
+20260110T010000Z-aaaaaa  append  claude  <TIMESTAMP>  concise replies  snoozed until <TIMESTAMP>
+3 unreadable file(s) occupy queue slots: <HOME>/.clew/pending
+Pending: 1

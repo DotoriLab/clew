@@ -1,0 +1,10 @@
+{
+  "argv": [
+    "codex",
+    "token_gate"
+  ],
+  "env": {},
+  "now": "2026-01-05T00:00:00Z",
+  "kind": "hook",
+  "stdin": "{\"tool_name\": \"Task\", \"tool_input\": {\"prompt\": \"x\", \"model\": \"FABLE\"}}"
+}

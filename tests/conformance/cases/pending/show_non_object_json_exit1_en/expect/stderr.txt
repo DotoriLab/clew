@@ -1,0 +1,1 @@
+Failed to read proposal: 제안 파일의 최상위는 객체여야 한다.

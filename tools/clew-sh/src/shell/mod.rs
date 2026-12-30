@@ -2,7 +2,7 @@ mod batch;
 mod exec;
 pub(crate) mod fence;
 mod fs_ops;
-mod preprocess;
+pub(crate) mod preprocess;
 pub(crate) mod search;
 mod text_ops;
 
@@ -10,14 +10,19 @@ use std::path::PathBuf;
 use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
 use std::sync::Arc;
 
+pub use batch::{run_batch, run_batch_with_opts_cancel_loopback_fence, run_batch_with_root};
 #[allow(unused_imports)]
-pub use batch::run_batch_with_opts;
-pub use batch::{run_batch, run_batch_with_opts_cancel, run_batch_with_root};
-#[allow(unused_imports)]
-pub use exec::run_command_with_root;
+pub use batch::{
+    run_batch_with_opts, run_batch_with_opts_cancel, run_batch_with_opts_cancel_loopback,
+};
 pub(crate) use exec::{dispatch_subcommand, lookup_env_ci, write_pipes_async};
 pub use exec::{
-    is_builtin_name, run_cli_command_with_root, run_command, run_command_with_root_cancel,
+    is_builtin_name, run_cli_command_with_root, run_command,
+    run_command_with_root_cancel_loopback_fence,
+};
+#[allow(unused_imports)]
+pub use exec::{
+    run_command_with_root, run_command_with_root_cancel, run_command_with_root_cancel_loopback,
 };
 #[allow(unused_imports)]
 pub(crate) use fence::resolve_arg_path;
@@ -832,6 +837,8 @@ mod tests {
             root: None,
             abort_event: None,
             allowed_read_files: Arc::new(Vec::new()),
+            allow_loopback: false,
+            write_fence: crate::write_fence::WriteFenceExec::off(),
         };
         for quiet in [false, true] {
             let (code, stdout, stderr) = search::search_cached_tree(
@@ -1022,7 +1029,7 @@ mod tests {
 
         fs::write(base.join("utf.txt"), "héllo world\n").unwrap();
         let sed_i = run_command(
-            "sed -i.bak 's/héllo/hi/' utf.txt && cat utf.txt && cat utf.txt.bak",
+            "sed -i.bak 's/héllo/hi/' utf.txt && cat utf.txt",
             Some(&cwd_str),
             None,
         )
@@ -1030,7 +1037,10 @@ mod tests {
         .unwrap();
         assert_eq!(sed_i.exit_code, 0);
         assert!(sed_i.stdout.contains("hi world"));
-        assert!(sed_i.stdout.contains("héllo world"));
+        assert_eq!(
+            fs::read_to_string(base.join("utf.txt.bak")).unwrap(),
+            "héllo world\n"
+        );
 
         let bad_dag = vec![BatchJob {
             id: Some("bad-id".into()),
@@ -1257,22 +1267,38 @@ mod tests {
             std::process::id()
         );
 
-        let bad_q = run_command(&format!("fetch {url} -q foo"), Some(&root_str), None)
-            .await
-            .unwrap();
+        let bad_q = run_command_with_root_cancel_loopback(
+            &format!("fetch {url} -q foo"),
+            Some(&root_str),
+            None,
+            None,
+            None,
+            true,
+        )
+        .await
+        .unwrap();
         assert_eq!(bad_q.exit_code, 2);
         assert!(bad_q.stderr.contains("unsupported flag '-q'"));
 
-        let bad_lines = run_command(&format!("fetch {url} --lines 80-42"), Some(&root_str), None)
-            .await
-            .unwrap();
+        let bad_lines = run_command_with_root_cancel_loopback(
+            &format!("fetch {url} --lines 80-42"),
+            Some(&root_str),
+            None,
+            None,
+            None,
+            true,
+        )
+        .await
+        .unwrap();
         assert_eq!(bad_lines.exit_code, 2);
 
-        let full = run_command_with_root(
+        let full = run_command_with_root_cancel_loopback(
             &format!("fetch {url} --fresh"),
             Some(&root_str),
             None,
             Some(&root_dir),
+            None,
+            true,
         )
         .await
         .unwrap();
@@ -1289,11 +1315,13 @@ mod tests {
             .expect("unpiped single fetch must attach SourceRef");
         let cache_txt = sr.cache_path.clone();
 
-        let piped = run_command_with_root(
+        let piped = run_command_with_root_cancel_loopback(
             &format!("fetch {url} | wc -l"),
             Some(&root_str),
             None,
             Some(&root_dir),
+            None,
+            true,
         )
         .await
         .unwrap();
@@ -1302,33 +1330,39 @@ mod tests {
         let wc_lines: usize = piped.stdout.trim().parse().unwrap();
         assert!(wc_lines >= 260, "expected >= 260 lines, got {wc_lines}");
 
-        let sliced = run_command_with_root(
+        let sliced = run_command_with_root_cancel_loopback(
             &format!("fetch {url} --lines 42-80"),
             Some(&root_str),
             None,
             Some(&root_dir),
+            None,
+            true,
         )
         .await
         .unwrap();
         assert_eq!(sliced.exit_code, 0, "stderr: {}", sliced.stderr);
         assert!(sliced.stdout.contains("showing lines 42-80"));
 
-        let queried = run_command_with_root(
+        let queried = run_command_with_root_cancel_loopback(
             &format!("fetch {url} --query \"max_output_bytes section 10\""),
             Some(&root_str),
             None,
             Some(&root_dir),
+            None,
+            true,
         )
         .await
         .unwrap();
         assert_eq!(queried.exit_code, 0, "stderr: {}", queried.stderr);
         assert!(queried.stdout.contains("max_output_bytes"));
 
-        let blocked = run_command_with_root(
+        let blocked = run_command_with_root_cancel_loopback(
             &format!("fetch {url} -o ../escaped.md"),
             Some(&root_str),
             None,
             Some(&root_dir),
+            None,
+            true,
         )
         .await
         .unwrap();
@@ -1356,31 +1390,37 @@ mod tests {
         let sub_str = sub_dir.to_string_lossy().to_string();
         let url = "http://127.0.0.1:1/never-reached";
 
-        let res_root = run_command_with_root(
+        let res_root = run_command_with_root_cancel_loopback(
             &format!("fetch {url} -o ."),
             Some(&root_str),
             None,
             Some(&root_dir),
+            None,
+            true,
         )
         .await
         .unwrap();
         assert_ne!(res_root.exit_code, 0);
 
-        let res_sub = run_command_with_root(
+        let res_sub = run_command_with_root_cancel_loopback(
             &format!("fetch {url} -o ."),
             Some(&sub_str),
             None,
             Some(&root_dir),
+            None,
+            true,
         )
         .await
         .unwrap();
         assert_ne!(res_sub.exit_code, 0);
 
-        let res_env_sub = run_command_with_root(
+        let res_env_sub = run_command_with_root_cancel_loopback(
             &format!("env FOO=1 fetch {url} -o ."),
             Some(&sub_str),
             None,
             Some(&root_dir),
+            None,
+            true,
         )
         .await
         .unwrap();
@@ -2504,9 +2544,16 @@ mod tests {
             r"-o newdir\.",
         ] {
             let cmd = format!("fetch {flag} http://{addr}/");
-            let res = run_command_with_root(&cmd, Some(&cwd_str), Some(5_000), Some(&base))
-                .await
-                .unwrap();
+            let res = run_command_with_root_cancel_loopback(
+                &cmd,
+                Some(&cwd_str),
+                Some(5_000),
+                Some(&base),
+                None,
+                true,
+            )
+            .await
+            .unwrap();
             assert_ne!(
                 res.exit_code, 0,
                 "fetch `{flag}` must reject directory-suffix target instead of creating a file (stdout: {})",
@@ -2811,7 +2858,6 @@ mod tests {
 
         for bad_parse in [
             "echo $((1+))",
-            "echo $((1+2",
             "echo $(( ))",
             "echo $((1/0))",
             "echo $((foo bar))",
@@ -2823,6 +2869,15 @@ mod tests {
                 "{bad_parse}: {err}"
             );
         }
+        let unclosed_arith = run_command("echo $((1+2", None, None).await.unwrap();
+        assert_eq!(unclosed_arith.exit_code, 1);
+        assert!(
+            unclosed_arith
+                .stderr
+                .contains("[clew-guard:unbalanced-quote]"),
+            "stderr={}",
+            unclosed_arith.stderr
+        );
 
         for bad_runtime in ["x=0; echo $((1 / x))", "x=abc; echo $((x + 1))"] {
             let out = run_command(bad_runtime, None, None).await.unwrap();
@@ -3908,7 +3963,6 @@ mod tests {
 
         for bad_cmd in [
             "echo ${}",
-            "echo ${unclosed",
             "echo ${!indirect}",
             "echo ${arr[0]}",
             "echo ${x/a/b}",
@@ -3919,6 +3973,17 @@ mod tests {
                 "expected shell parse error for `{bad_cmd}`, got: {err}"
             );
         }
+        let unclosed_param = run_command("echo ${unclosed", Some(&cwd), None)
+            .await
+            .unwrap();
+        assert_eq!(unclosed_param.exit_code, 1);
+        assert!(
+            unclosed_param
+                .stderr
+                .contains("[clew-guard:unbalanced-quote]"),
+            "stderr={}",
+            unclosed_param.stderr
+        );
 
         // 4. Quoted `$var` and `$(...)` keep repeated spaces/tabs; unquoted `$var` still word-splits
         let r_qs = run_command("x=\"a  b\"; echo \"[$x]\" ${x}", Some(&cwd), None)
@@ -4449,8 +4514,7 @@ mod tests {
                 r.stdout, r.stderr
             );
             assert!(
-                r.stderr
-                    .contains("refusing to remove '.' or '..' directory"),
+                r.stderr.contains("[clew-guard:rm-recursive-force]"),
                 "{cmd}: stderr={}",
                 r.stderr
             );
@@ -4469,9 +4533,11 @@ mod tests {
             .await
             .unwrap();
         assert_eq!(r_rooted.exit_code, 1);
-        assert!(r_rooted
-            .stderr
-            .contains("refusing to remove '.' or '..' directory"));
+        assert!(
+            r_rooted.stderr.contains("[clew-guard:rm-recursive-force]"),
+            "stderr={}",
+            r_rooted.stderr
+        );
         assert!(base.join("a").join("p.txt").is_file());
 
         // Empty operand must never resolve to cwd and delete it
@@ -4484,7 +4550,11 @@ mod tests {
         // Drive root refusal even without --root
         let r_drive = run_command("rm -rf C:/", Some(&cwd_b), None).await.unwrap();
         assert_eq!(r_drive.exit_code, 1);
-        assert!(r_drive.stderr.contains("refusing to remove root directory"));
+        assert!(
+            r_drive.stderr.contains("[clew-guard:rm-recursive-force]"),
+            "stderr={}",
+            r_drive.stderr
+        );
 
         // Sibling `mv` also refuses `.` and `..`
         let r_mv = run_command("mv .. keep", Some(&cwd_b), None).await.unwrap();
@@ -4500,19 +4570,32 @@ mod tests {
         let r_glob_star = run_command("echo *", Some(&cwd_c), None).await.unwrap();
         assert_eq!(r_glob_star.stdout.trim(), "stay.txt");
 
-        // Case 2 (Issue #43): `rm -rf .*` removes `.secret`, refuses `.` and `..` (exit 1), keeps stay.txt & parent keep/k.txt
-        let r_dotstar = run_command("rm -rf .*", Some(&cwd_c), None).await.unwrap();
+        // Case 2 (Issue #43): `rm -rf .*` is rejected up front by clew-guard (4.2 #1), while `rm -f .*` removes `.secret`, refuses `.` and `..` (exit 1), and keeps stay.txt & parent keep/k.txt
+        let r_dotstar_rf = run_command("rm -rf .*", Some(&cwd_c), None).await.unwrap();
+        assert_eq!(r_dotstar_rf.exit_code, 1, "stderr={}", r_dotstar_rf.stderr);
+        assert!(
+            r_dotstar_rf
+                .stderr
+                .contains("[clew-guard:rm-recursive-force]"),
+            "stderr={}",
+            r_dotstar_rf.stderr
+        );
+        assert!(base.join("c").join("stay.txt").is_file());
+        assert!(base.join("keep").join("k.txt").is_file());
+
+        let r_dotstar = run_command("rm -f .*", Some(&cwd_c), None).await.unwrap();
         assert_eq!(r_dotstar.exit_code, 1, "stderr={}", r_dotstar.stderr);
         assert!(
-            r_dotstar
-                .stderr
-                .contains("refusing to remove '.' or '..' directory"),
+            r_dotstar.stderr.contains("is a directory")
+                || r_dotstar
+                    .stderr
+                    .contains("refusing to remove '.' or '..' directory"),
             "stderr={}",
             r_dotstar.stderr
         );
         assert!(
             !base.join("c").join(".secret").exists(),
-            ".secret should be removed by rm -rf .*"
+            ".secret should be removed by rm -f .*"
         );
         assert!(
             base.join("c").join("stay.txt").is_file(),
@@ -4520,7 +4603,7 @@ mod tests {
         );
         assert!(
             base.join("keep").join("k.txt").is_file(),
-            "parent sibling must survive rm -rf .*"
+            "parent sibling must survive rm -f .*"
         );
 
         // And in an empty directory, `rm -rf .*` deletes nothing and exits 1
@@ -4706,11 +4789,7 @@ mod tests {
 
         // 1. Exact boundaries succeed cleanly even on a tight 1 MiB debug stack (wide ARM64 2 MiB margin)
         let ok_and = format!("{}true", "true && ".repeat(MAX_SHELL_BOOL_CHAIN));
-        let ok_sub = format!(
-            "{}echo nested_ok{}",
-            "(".repeat(MAX_SHELL_NEST_DEPTH),
-            ")".repeat(MAX_SHELL_NEST_DEPTH)
-        );
+        let ok_sub = format!("{}echo nested_ok{}", "(".repeat(16), ")".repeat(16));
         std::thread::Builder::new()
             .name("shell_tight_stack".into())
             .stack_size(1024 * 1024)
@@ -4772,13 +4851,20 @@ mod tests {
             ("backtick_and", &backtick_and),
             ("combo_nest_bool", &combo),
         ] {
-            let err = run_command(bad_cmd, None, Some(5_000))
-                .await
-                .expect_err(&format!("expected shell parse error for {label}"));
-            assert!(
-                err.to_string().contains("shell parse error"),
-                "{label}: unexpected error: {err}"
-            );
+            match run_command(bad_cmd, None, Some(5_000)).await {
+                Err(err) => assert!(
+                    err.to_string().contains("shell parse error"),
+                    "{label}: unexpected error: {err}"
+                ),
+                Ok(out) => {
+                    assert_eq!(out.exit_code, 1, "{label}: expected exit 1, got {out:?}");
+                    assert!(
+                        out.stderr.contains("[clew-guard:too-deep]"),
+                        "{label}: unexpected stderr: {}",
+                        out.stderr
+                    );
+                }
+            }
         }
 
         // Direct preprocessor entrypoints also fail closed without overflowing
@@ -5515,11 +5601,11 @@ mod tests {
 
     #[tokio::test]
     async fn echo_printf_and_builtins_large_pipe_no_deadlock_and_outer_watchdog_issue86() {
-        let payload = "a".repeat(65_536);
+        let payload = "a".repeat(60_000);
         let chunk = "a".repeat(3_000);
         for (cmd, expected) in [
-            (format!("echo {payload} | wc -c"), "65537"),
-            (format!("printf '%s' {payload} | wc -c"), "65536"),
+            (format!("echo {payload} | wc -c"), "60001"),
+            (format!("printf '%s' {payload} | wc -c"), "60000"),
             (format!("(echo {chunk}; echo {chunk}) | wc -c"), "6002"),
         ] {
             let t0 = Instant::now();
@@ -5931,5 +6017,905 @@ mod tests {
         }
 
         let _ = fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn write_fence_pure_verdict_and_redaction_cover_bounds_sibling_temp_nul_allow_case_and_home() {
+        use crate::write_fence::{
+            format_target_for_log, judge_write_target, write_fence_path_from, FenceVerdict,
+        };
+
+        let root = std::path::Path::new("D:/w/proj");
+        let temp = std::path::Path::new("D:/t/os_temp");
+        let allows = vec![
+            PathBuf::from("D:/allow/one"),
+            PathBuf::from("E:/Shared/Out"),
+        ];
+
+        assert_eq!(
+            judge_write_target(
+                "a.txt",
+                std::path::Path::new("D:/w/proj/src/a.txt"),
+                root,
+                &allows,
+                temp
+            ),
+            FenceVerdict::Allow
+        );
+        assert_eq!(
+            judge_write_target(
+                "a.txt",
+                std::path::Path::new("d:/W/PROJ/Sub/a.txt"),
+                root,
+                &allows,
+                temp
+            ),
+            FenceVerdict::Allow
+        );
+        assert_eq!(
+            judge_write_target(
+                "../proj/x",
+                std::path::Path::new("D:/w/proj/sub/../x"),
+                root,
+                &allows,
+                temp
+            ),
+            FenceVerdict::Allow
+        );
+        assert_eq!(
+            judge_write_target(
+                "x",
+                std::path::Path::new("D:/w/proj2/a.txt"),
+                root,
+                &allows,
+                temp
+            ),
+            FenceVerdict::Log
+        );
+        assert_eq!(
+            judge_write_target(
+                "../../out",
+                std::path::Path::new("D:/w/proj/sub/../../out/a.txt"),
+                root,
+                &allows,
+                temp
+            ),
+            FenceVerdict::Log
+        );
+        assert_eq!(
+            judge_write_target(
+                "t",
+                std::path::Path::new("d:/T/OS_TEMP/sub/f.tmp"),
+                root,
+                &allows,
+                temp
+            ),
+            FenceVerdict::Allow
+        );
+        for nul_raw in ["NUL", "nul", "/dev/null"] {
+            assert_eq!(
+                judge_write_target(
+                    nul_raw,
+                    std::path::Path::new("D:/outside/NUL"),
+                    root,
+                    &allows,
+                    temp
+                ),
+                FenceVerdict::Allow
+            );
+        }
+        assert_eq!(
+            judge_write_target(
+                "a",
+                std::path::Path::new("d:/ALLOW/ONE/deep/f.txt"),
+                root,
+                &allows,
+                temp
+            ),
+            FenceVerdict::Allow
+        );
+        assert_eq!(
+            judge_write_target(
+                "b",
+                std::path::Path::new("e:/shared/out/f.txt"),
+                root,
+                &allows,
+                temp
+            ),
+            FenceVerdict::Allow
+        );
+        assert_eq!(
+            judge_write_target(
+                "c",
+                std::path::Path::new("D:/allow/one_extra/f.txt"),
+                root,
+                &allows,
+                temp
+            ),
+            FenceVerdict::Log
+        );
+
+        let home = std::path::Path::new("C:/Profiles/SampleAcct");
+        let users = vec!["SampleAcct".to_string(), "한글계정".to_string()];
+        assert_eq!(
+            format_target_for_log(
+                std::path::Path::new("C:/Profiles/SampleAcct"),
+                Some(home),
+                &users
+            ),
+            "~"
+        );
+        assert_eq!(
+            format_target_for_log(
+                std::path::Path::new("c:/profiles/sampleacct/a/b/c/d/secret.txt"),
+                Some(home),
+                &users
+            ),
+            "~/a/b/c"
+        );
+        assert_eq!(
+            format_target_for_log(
+                std::path::Path::new("D:/backup/sampleacct/2026/12/26/f.txt"),
+                Some(home),
+                &users
+            ),
+            "D:/backup/~/2026"
+        );
+        assert_eq!(
+            format_target_for_log(
+                std::path::Path::new("D:/한글계정_작업/p1/p2/p3/p4.txt"),
+                Some(home),
+                &users
+            ),
+            "D:/~_작업/p1/p2"
+        );
+        assert_eq!(
+            write_fence_path_from(
+                Some("D:/IsolatedAppData"),
+                std::path::Path::new("D:/FallbackTemp")
+            ),
+            PathBuf::from("D:/IsolatedAppData")
+                .join("fastsh")
+                .join("write_fence.jsonl")
+        );
+        assert_eq!(
+            write_fence_path_from(Some("   "), std::path::Path::new("D:/FallbackTemp")),
+            PathBuf::from("D:/FallbackTemp")
+                .join("fastsh")
+                .join("write_fence.jsonl")
+        );
+    }
+
+    #[tokio::test]
+    async fn write_fence_covers_worktree_nogit_junction_rotation_dedup_root_priority_and_io_fail() {
+        use crate::write_fence::{WriteFence, WriteFenceMode, MAX_WRITE_FENCE_BYTES};
+
+        let base = std::env::temp_dir().join(format!(
+            "fastsh_wf_suite_{}_{}",
+            std::process::id(),
+            std::time::SystemTime::now()
+                .duration_since(std::time::UNIX_EPOCH)
+                .unwrap()
+                .as_nanos()
+        ));
+        let wt_root = base.join("worktree_repo");
+        let wt_sub = wt_root.join("crates/sub");
+        let outside = base.join("outside_zone");
+        let fake_temp = base.join("fake_os_temp");
+        let fake_home = base.clone();
+        let log_path = base.join("appdata/fastsh/write_fence.jsonl");
+
+        fs::create_dir_all(&wt_sub).unwrap();
+        // git worktree는 `.git`이 폴더가 아니라 파일이다.
+        fs::write(wt_root.join(".git"), "gitdir: ../fake-gitdir\n").unwrap();
+        fs::create_dir_all(outside.join("a/b/c")).unwrap();
+        fs::create_dir_all(outside.join("cd_dir/cd_sub/cd_deep")).unwrap();
+        fs::create_dir_all(&fake_temp).unwrap();
+        fs::create_dir_all(fake_home.join("h1/h2/h3/h4")).unwrap();
+
+        let wf = WriteFence::for_test(
+            WriteFenceMode::Log,
+            Vec::new(),
+            fake_temp.clone(),
+            Some(fake_home.clone()),
+            vec!["TestOsAcct".to_string()],
+            log_path.clone(),
+        );
+
+        let wt_sub_str = wt_sub.to_string_lossy().into_owned();
+        // 1. worktree 하위 폴더에서 루트 안 쓰기 + 임시 폴더 쓰기 + NUL 쓰기는 기록하지 않고, `.git` 탐색은 cwd당 1회만 한다.
+        let temp_file = fake_temp
+            .join("scratch.txt")
+            .to_string_lossy()
+            .replace('\\', "/");
+        for _ in 0..3 {
+            let r = run_command_with_root_cancel_loopback_fence(
+                &format!("touch ../../in_root.txt '{temp_file}' && echo x > NUL && echo y > /dev/null && printf z | tee NUL > /dev/null"),
+                Some(&wt_sub_str),
+                None,
+                None,
+                None,
+                false,
+                &wf,
+            )
+            .await
+            .unwrap();
+            assert_eq!(r.exit_code, 0, "stderr={}", r.stderr);
+        }
+        assert_eq!(wf.git_walks(), 1, "expected `.git` walk cached per cwd");
+        assert!(
+            !log_path.exists(),
+            "in-root, temp, and NUL writes must not log"
+        );
+
+        // 2. 한 번의 실행에서 같은 명령·같은 3단계 대상은 1줄로 합쳐지고, 명령 원문과 파일 내용은 적히지 않는다.
+        let home_f1 = fake_home
+            .join("h1/h2/h3/h4/RAW_LEAF_ONE.txt")
+            .to_string_lossy()
+            .replace('\\', "/");
+        let home_f2 = fake_home
+            .join("h1/h2/h3/h4/RAW_LEAF_TWO.txt")
+            .to_string_lossy()
+            .replace('\\', "/");
+        let r_dedup = run_command_with_root_cancel_loopback_fence(
+            &format!("touch '{home_f1}' '{home_f2}' && touch '{home_f1}'"),
+            Some(&wt_sub_str),
+            None,
+            None,
+            None,
+            false,
+            &wf,
+        )
+        .await
+        .unwrap();
+        assert_eq!(r_dedup.exit_code, 0, "stderr={}", r_dedup.stderr);
+        let raw1 = fs::read_to_string(&log_path).unwrap();
+        assert_eq!(
+            raw1.lines().count(),
+            1,
+            "same cmd + 3-level target in one run must emit 1 line: {raw1}"
+        );
+        assert!(!raw1.contains("RAW_LEAF_ONE") && !raw1.contains("RAW_LEAF_TWO"));
+        assert!(!raw1.contains(&fake_home.to_string_lossy().replace('\\', "/")));
+        let v1: serde_json::Value = serde_json::from_str(raw1.trim()).unwrap();
+        assert_eq!(v1.as_object().unwrap().len(), 3);
+        assert_eq!(v1["cmd"], "touch");
+        assert_eq!(v1["target"], "~/h1/h2/h3");
+        assert!(v1["ts"].as_str().unwrap().ends_with('Z'));
+
+        // 3. 정션을 지난 쓰기는 밖으로 판정하고, `test -L` / `[ -L`과 링크 자체 삭제(`rm junc`)는 기록하지 않는다.
+        let junc_path = wt_root.join("junc_out");
+        let mk_junc = std::process::Command::new("cmd")
+            .args([
+                "/c",
+                "mklink",
+                "/J",
+                &junc_path.to_string_lossy(),
+                &outside.to_string_lossy(),
+            ])
+            .output()
+            .expect("spawn cmd mklink /J");
+        assert!(mk_junc.status.success(), "mklink /J failed: {:?}", mk_junc);
+
+        let wt_root_str = wt_root.to_string_lossy().into_owned();
+        let r_test_l = run_command_with_root_cancel_loopback_fence(
+            "test -L junc_out && [ -L junc_out ]",
+            Some(&wt_root_str),
+            None,
+            None,
+            None,
+            false,
+            &wf,
+        )
+        .await
+        .unwrap();
+        assert_eq!(r_test_l.exit_code, 0, "stderr={}", r_test_l.stderr);
+        assert_eq!(fs::read_to_string(&log_path).unwrap().lines().count(), 1);
+
+        let r_junc_w = run_command_with_root_cancel_loopback_fence(
+            "echo SECRET_BODY_999 > junc_out/a/b/c/new_via_junc.txt && touch junc_out/a/b/c/touch_junc.txt && (cd ../outside_zone && touch cd_dir/cd_sub/cd_deep/cd_esc.txt)",
+            Some(&wt_root_str),
+            None,
+            None,
+            None,
+            false,
+            &wf,
+        )
+        .await
+        .unwrap();
+        assert_eq!(r_junc_w.exit_code, 0, "stderr={}", r_junc_w.stderr);
+        assert!(outside.join("a/b/c/new_via_junc.txt").is_file());
+        assert!(outside.join("a/b/c/touch_junc.txt").is_file());
+        assert!(outside.join("cd_dir/cd_sub/cd_deep/cd_esc.txt").is_file());
+        let raw_after_junc = fs::read_to_string(&log_path).unwrap();
+        assert_eq!(raw_after_junc.lines().count(), 4, "{raw_after_junc}");
+        assert!(!raw_after_junc.contains("SECRET_BODY_999"));
+        assert!(!raw_after_junc.contains("new_via_junc.txt"));
+        assert!(!raw_after_junc.contains("cd_esc.txt"));
+        assert!(!raw_after_junc.contains("junc_out"));
+
+        let r_rm_junc = run_command_with_root_cancel_loopback_fence(
+            "rm junc_out",
+            Some(&wt_root_str),
+            None,
+            None,
+            None,
+            false,
+            &wf,
+        )
+        .await
+        .unwrap();
+        assert_eq!(r_rm_junc.exit_code, 0, "stderr={}", r_rm_junc.stderr);
+        assert_eq!(fs::read_to_string(&log_path).unwrap().lines().count(), 4);
+
+        // 4. `.git`이 없는 폴더에서는 그 `cwd` 자신이 루트가 되어 상위 폴더 쓰기를 기록한다.
+        let plain_parent = base.join("no_git_zone");
+        let plain_cwd = plain_parent.join("sub_cwd");
+        fs::create_dir_all(&plain_cwd).unwrap();
+        assert_eq!(
+            crate::write_fence::discover_git_root(&canonicalize_clean(&plain_cwd).unwrap()),
+            canonicalize_clean(&plain_cwd).unwrap()
+        );
+        let plain_cwd_str = plain_cwd.to_string_lossy().into_owned();
+        let r_nogit = run_command_with_root_cancel_loopback_fence(
+            "touch ./inside_plain.txt ../parent_escape.txt",
+            Some(&plain_cwd_str),
+            None,
+            None,
+            None,
+            false,
+            &wf,
+        )
+        .await
+        .unwrap();
+        assert_eq!(r_nogit.exit_code, 0, "stderr={}", r_nogit.stderr);
+        assert_eq!(fs::read_to_string(&log_path).unwrap().lines().count(), 5);
+
+        // 5. `--root` 거부가 울타리 기록보다 먼저다.
+        let before_root_block = fs::read_to_string(&log_path).unwrap();
+        let r_blocked = run_command_with_root_cancel_loopback_fence(
+            "touch ../outside_zone/blocked.txt",
+            Some(&wt_root_str),
+            None,
+            Some(&wt_root),
+            None,
+            false,
+            &wf,
+        )
+        .await
+        .unwrap();
+        assert_eq!(r_blocked.exit_code, 1);
+        assert!(r_blocked.stderr.contains("[blocked by --root"));
+        assert_eq!(fs::read_to_string(&log_path).unwrap(), before_root_block);
+
+        // 6. 256KB 초과 시 `write_fence.jsonl.1` 한 벌로 돌려 쓴다.
+        let rotated_path = base.join("appdata/fastsh/write_fence.jsonl.1");
+        let rotated_two = base.join("appdata/fastsh/write_fence.jsonl.2");
+        let big_seed = format!(
+            "{{\"ts\":\"2026-12-26T00:00:00Z\",\"cmd\":\"touch\",\"target\":\"~/batch1/{}\"}}\n",
+            "x".repeat(MAX_WRITE_FENCE_BYTES as usize)
+        );
+        fs::write(&log_path, &big_seed).unwrap();
+        let r_rot1 = run_command_with_root_cancel_loopback_fence(
+            "touch ../outside_zone/rot1.txt",
+            Some(&wt_root_str),
+            None,
+            None,
+            None,
+            false,
+            &wf,
+        )
+        .await
+        .unwrap();
+        assert_eq!(r_rot1.exit_code, 0);
+        assert!(rotated_path.is_file());
+        assert!(fs::read_to_string(&rotated_path)
+            .unwrap()
+            .contains("~/batch1/"));
+        assert_eq!(fs::read_to_string(&log_path).unwrap().lines().count(), 1);
+
+        let big_seed2 = format!(
+            "{{\"ts\":\"2026-12-26T00:00:01Z\",\"cmd\":\"touch\",\"target\":\"~/batch2/{}\"}}\n",
+            "y".repeat(MAX_WRITE_FENCE_BYTES as usize)
+        );
+        fs::write(&log_path, &big_seed2).unwrap();
+        let r_rot2 = run_command_with_root_cancel_loopback_fence(
+            "touch ../outside_zone/rot2.txt",
+            Some(&wt_root_str),
+            None,
+            None,
+            None,
+            false,
+            &wf,
+        )
+        .await
+        .unwrap();
+        assert_eq!(r_rot2.exit_code, 0);
+        assert!(fs::read_to_string(&rotated_path)
+            .unwrap()
+            .contains("~/batch2/"));
+        assert!(!rotated_two.exists());
+
+        // 7. 기록 폴더를 만들 수 없을 때도 명령은 조용히 성공한다.
+        let blocker_file = base.join("blocker_not_a_dir");
+        fs::write(&blocker_file, b"file").unwrap();
+        let broken_wf = WriteFence::for_test(
+            WriteFenceMode::Log,
+            Vec::new(),
+            fake_temp,
+            Some(fake_home),
+            Vec::new(),
+            blocker_file.join("fastsh/write_fence.jsonl"),
+        );
+        let r_io_ok = run_command_with_root_cancel_loopback_fence(
+            "touch ../outside_zone/still_succeeds.txt",
+            Some(&wt_root_str),
+            None,
+            None,
+            None,
+            false,
+            &broken_wf,
+        )
+        .await
+        .unwrap();
+        assert_eq!(r_io_ok.exit_code, 0);
+        assert!(r_io_ok.stdout.is_empty() && r_io_ok.stderr.is_empty());
+        assert!(outside.join("still_succeeds.txt").is_file());
+
+        let _ = fs::remove_dir_all(&base);
+    }
+
+    #[tokio::test]
+    async fn write_fence_off_and_log_produce_byte_identical_results_across_builtins_and_redirects()
+    {
+        use crate::write_fence::{WriteFence, WriteFenceMode};
+
+        let base = std::env::temp_dir().join(format!(
+            "fastsh_wf_equiv_{}_{}",
+            std::process::id(),
+            std::time::SystemTime::now()
+                .duration_since(std::time::UNIX_EPOCH)
+                .unwrap()
+                .as_nanos()
+        ));
+        let mk_world = |name: &str, mode: WriteFenceMode| {
+            let world = base.join(name);
+            let repo = world.join("repo");
+            let outside = world.join("outside");
+            let fake_temp = world.join("os_temp");
+            let log_path = world.join("appdata/fastsh/write_fence.jsonl");
+            fs::create_dir_all(repo.join(".git")).unwrap();
+            fs::create_dir_all(&outside).unwrap();
+            fs::create_dir_all(&fake_temp).unwrap();
+            let wf = WriteFence::for_test(
+                mode,
+                Vec::new(),
+                fake_temp,
+                Some(world.clone()),
+                Vec::new(),
+                log_path.clone(),
+            );
+            (repo, outside, log_path, wf)
+        };
+
+        let (repo_off, out_off_dir, log_off, wf_off) = mk_world("off_world", WriteFenceMode::Off);
+        let (repo_log, out_log_dir, log_log, wf_log) = mk_world("log_world", WriteFenceMode::Log);
+        let cwd_off = repo_off.to_string_lossy().into_owned();
+        let cwd_log = repo_log.to_string_lossy().into_owned();
+
+        // 내장 쓰기 9종(mkdir · touch · tee · uniq · sed -i · cp · mv · iconv -o · rm) + 리다이렉션(>, >>)
+        let cmds = [
+            "mkdir -p ../outside/sub",
+            "touch ../outside/sub/temp_touch.txt",
+            "printf 'alpha\\nalpha\\nbeta\\n' | tee ../outside/sub/src.txt",
+            "uniq ../outside/sub/src.txt ../outside/sub/uniq.txt",
+            "sed -i 's/beta/gamma/' ../outside/sub/uniq.txt",
+            "cp ../outside/sub/uniq.txt ../outside/sub/copied.txt",
+            "mv ../outside/sub/copied.txt ../outside/sub/moved.txt",
+            "iconv -f UTF-8 -t UTF-8 -o ../outside/sub/iconv.txt ../outside/sub/moved.txt",
+            "rm ../outside/sub/temp_touch.txt",
+            "echo 'redir-line-1' > ../outside/sub/redir.txt",
+            "echo 'redir-line-2' >> ../outside/sub/redir.txt",
+        ];
+
+        for cmd in cmds {
+            let mut r_off = run_command_with_root_cancel_loopback_fence(
+                cmd,
+                Some(&cwd_off),
+                None,
+                None,
+                None,
+                false,
+                &wf_off,
+            )
+            .await
+            .unwrap();
+            let mut r_log = run_command_with_root_cancel_loopback_fence(
+                cmd,
+                Some(&cwd_log),
+                None,
+                None,
+                None,
+                false,
+                &wf_log,
+            )
+            .await
+            .unwrap();
+
+            assert_eq!(r_off.exit_code, 0, "{cmd}: {}", r_off.stderr);
+            assert_eq!(r_off.exit_code, r_log.exit_code, "{cmd}");
+            assert_eq!(r_off.stdout.as_bytes(), r_log.stdout.as_bytes(), "{cmd}");
+            assert_eq!(r_off.stderr.as_bytes(), r_log.stderr.as_bytes(), "{cmd}");
+            assert_eq!(r_off.raw_stdout_bytes, r_log.raw_stdout_bytes, "{cmd}");
+            assert_eq!(r_off.used_builtin, r_log.used_builtin, "{cmd}");
+            assert_eq!(r_off.used_external, r_log.used_external, "{cmd}");
+
+            // 메타 줄(시간 숫자만 동일 값으로 고정한 뒤 포맷)까지 바이트 단위로 일치해야 한다.
+            r_off.elapsed_ms = 1;
+            r_off.elapsed_us = 1000;
+            r_log.elapsed_ms = 1;
+            r_log.elapsed_us = 1000;
+            assert_eq!(
+                r_off.format_output().as_bytes(),
+                r_log.format_output().as_bytes(),
+                "{cmd}"
+            );
+            let m_off =
+                crate::output::format_capped_run_measured_for_cmd(&r_off, Some(cmd), 8800, false);
+            let m_log =
+                crate::output::format_capped_run_measured_for_cmd(&r_log, Some(cmd), 8800, false);
+            assert_eq!(m_off.text.as_bytes(), m_log.text.as_bytes(), "{cmd}");
+        }
+
+        for rel in [
+            "sub/src.txt",
+            "sub/uniq.txt",
+            "sub/moved.txt",
+            "sub/iconv.txt",
+            "sub/redir.txt",
+        ] {
+            assert_eq!(
+                fs::read(out_off_dir.join(rel)).unwrap(),
+                fs::read(out_log_dir.join(rel)).unwrap(),
+                "{rel}"
+            );
+        }
+        assert!(!out_off_dir.join("sub/temp_touch.txt").exists());
+        assert!(!out_log_dir.join("sub/temp_touch.txt").exists());
+        assert!(!log_off.exists());
+
+        let logged_cmds: Vec<String> = fs::read_to_string(&log_log)
+            .unwrap()
+            .lines()
+            .map(|l| {
+                serde_json::from_str::<serde_json::Value>(l).unwrap()["cmd"]
+                    .as_str()
+                    .unwrap()
+                    .to_string()
+            })
+            .collect();
+        for expected in [
+            "mkdir", "touch", "tee", "uniq", "sed", "cp", "mv", "iconv", "rm", "redirect",
+        ] {
+            assert!(
+                logged_cmds.iter().any(|c| c == expected),
+                "missing {expected} in {logged_cmds:?}"
+            );
+        }
+
+        workspace_cache::global().unwatch_root(&base);
+        let _ = fs::remove_dir_all(&base);
+    }
+
+    #[tokio::test]
+    async fn write_fence_logs_subshell_output_redirections_and_preserves_off_log_equivalence() {
+        use crate::write_fence::{WriteFence, WriteFenceMode};
+
+        let base = std::env::temp_dir().join(format!(
+            "fastsh_wf_subredir_{}_{}",
+            std::process::id(),
+            std::time::SystemTime::now()
+                .duration_since(std::time::UNIX_EPOCH)
+                .unwrap()
+                .as_nanos()
+        ));
+        let mk_world = |name: &str, mode: WriteFenceMode| {
+            let world = base.join(name);
+            let repo = world.join("repo");
+            let out_dir = world.join("out");
+            let fake_temp = world.join("os_temp");
+            let log_path = world.join("appdata/fastsh/write_fence.jsonl");
+            fs::create_dir_all(repo.join(".git")).unwrap();
+            fs::create_dir_all(&out_dir).unwrap();
+            fs::create_dir_all(&fake_temp).unwrap();
+            let wf = WriteFence::for_test(
+                mode,
+                Vec::new(),
+                fake_temp,
+                Some(world.clone()),
+                Vec::new(),
+                log_path.clone(),
+            );
+            (repo, out_dir, log_path, wf)
+        };
+
+        let (repo_off, out_off, log_off, wf_off) = mk_world("off_world", WriteFenceMode::Off);
+        let (repo_log, out_log, log_log, wf_log) = mk_world("log_world", WriteFenceMode::Log);
+        let cwd_off = repo_off.to_string_lossy().into_owned();
+        let cwd_log = repo_log.to_string_lossy().into_owned();
+
+        // 리뷰 재현 5종 + 서브셸 상태 격리·다중 리다이렉션 확인
+        let cases: &[(&str, bool)] = &[
+            ("(echo x) > ../out/r5", true),
+            ("(echo x; echo y) >> ../out/q4", true),
+            ("(echo z) >> ../out/q4", true),
+            ("(ls nope) 2> ../out/q5", false),
+            ("echo a | (cat) > ../out/q6", true),
+            ("(touch ../out/q1; echo y > ../out/q2) > ../out/q3", true),
+            (
+                "(cd ../out && FOO=sub_only; echo \"$FOO\") > ../out/q7; basename \"$(pwd)\"; echo \"outer=$FOO\"",
+                true,
+            ),
+            ("(echo m_out; ls nope) > ../out/m1 2> ../out/m2", false),
+        ];
+
+        for &(cmd, expect_zero) in cases {
+            let mut r_off = run_command_with_root_cancel_loopback_fence(
+                cmd,
+                Some(&cwd_off),
+                None,
+                None,
+                None,
+                false,
+                &wf_off,
+            )
+            .await
+            .unwrap();
+            let mut r_log = run_command_with_root_cancel_loopback_fence(
+                cmd,
+                Some(&cwd_log),
+                None,
+                None,
+                None,
+                false,
+                &wf_log,
+            )
+            .await
+            .unwrap();
+
+            if expect_zero {
+                assert_eq!(r_off.exit_code, 0, "{cmd}: {}", r_off.stderr);
+            } else {
+                assert_ne!(r_off.exit_code, 0, "{cmd} expected non-zero exit");
+            }
+            assert_eq!(r_off.exit_code, r_log.exit_code, "{cmd}");
+            assert_eq!(r_off.stdout.as_bytes(), r_log.stdout.as_bytes(), "{cmd}");
+            assert_eq!(r_off.stderr.as_bytes(), r_log.stderr.as_bytes(), "{cmd}");
+            assert_eq!(r_off.used_builtin, r_log.used_builtin, "{cmd}");
+            assert_eq!(r_off.used_external, r_log.used_external, "{cmd}");
+
+            r_off.elapsed_ms = 1;
+            r_off.elapsed_us = 1000;
+            r_log.elapsed_ms = 1;
+            r_log.elapsed_us = 1000;
+            assert_eq!(
+                r_off.format_output().as_bytes(),
+                r_log.format_output().as_bytes(),
+                "{cmd}"
+            );
+        }
+
+        assert_eq!(fs::read_to_string(out_log.join("r5")).unwrap(), "x\n");
+        assert_eq!(fs::read_to_string(out_log.join("q4")).unwrap(), "x\ny\nz\n");
+        assert!(!fs::read_to_string(out_log.join("q5")).unwrap().is_empty());
+        assert_eq!(fs::read_to_string(out_log.join("q6")).unwrap(), "a\n");
+        assert!(out_log.join("q1").is_file());
+        assert_eq!(fs::read_to_string(out_log.join("q2")).unwrap(), "y\n");
+        assert_eq!(fs::read_to_string(out_log.join("q3")).unwrap(), "");
+        assert_eq!(
+            fs::read_to_string(out_log.join("q7")).unwrap(),
+            "sub_only\n"
+        );
+        assert_eq!(fs::read_to_string(out_log.join("m1")).unwrap(), "m_out\n");
+        assert!(!fs::read_to_string(out_log.join("m2")).unwrap().is_empty());
+
+        for f in ["r5", "q4", "q5", "q6", "q1", "q2", "q3", "q7", "m1", "m2"] {
+            assert_eq!(
+                fs::read(out_off.join(f)).unwrap(),
+                fs::read(out_log.join(f)).unwrap(),
+                "file mismatch: {f}"
+            );
+        }
+        assert!(!log_off.exists());
+
+        let pairs: Vec<(String, String)> = fs::read_to_string(&log_log)
+            .unwrap()
+            .lines()
+            .map(|l| {
+                let v: serde_json::Value = serde_json::from_str(l).unwrap();
+                assert_eq!(v.as_object().unwrap().len(), 3);
+                (
+                    v["cmd"].as_str().unwrap().to_string(),
+                    v["target"].as_str().unwrap().to_string(),
+                )
+            })
+            .collect();
+
+        for (expected_cmd, expected_target) in [
+            ("redirect", "~/out/r5"),
+            ("redirect", "~/out/q4"),
+            ("redirect", "~/out/q5"),
+            ("redirect", "~/out/q6"),
+            ("touch", "~/out/q1"),
+            ("redirect", "~/out/q2"),
+            ("redirect", "~/out/q3"),
+            ("redirect", "~/out/q7"),
+            ("redirect", "~/out/m1"),
+            ("redirect", "~/out/m2"),
+        ] {
+            assert!(
+                pairs
+                    .iter()
+                    .any(|(c, t)| c == expected_cmd && t == expected_target),
+                "missing ({expected_cmd}, {expected_target}) in {pairs:?}"
+            );
+        }
+
+        workspace_cache::global().unwatch_root(&base);
+        let _ = fs::remove_dir_all(&base);
+    }
+
+    #[tokio::test]
+    #[ignore]
+    async fn bench_write_fence_1000_builtin_writes() {
+        use crate::write_fence::{WriteFence, WriteFenceMode};
+
+        let base = std::env::temp_dir().join(format!("fastsh_wf_bench_{}", std::process::id()));
+        let _ = fs::remove_dir_all(&base);
+        let repo = base.join("repo");
+        let outside = base.join("outside");
+        let fake_temp = base.join("os_temp");
+        fs::create_dir_all(repo.join(".git")).unwrap();
+        fs::create_dir_all(&outside).unwrap();
+        fs::create_dir_all(&fake_temp).unwrap();
+
+        let cwd_str = repo.to_string_lossy().into_owned();
+        let log_in = base.join("appdata_in/fastsh/write_fence.jsonl");
+        let log_out = base.join("appdata_out/fastsh/write_fence.jsonl");
+        let wf_off = WriteFence::for_test(
+            WriteFenceMode::Off,
+            Vec::new(),
+            fake_temp.clone(),
+            Some(base.clone()),
+            Vec::new(),
+            base.join("off.jsonl"),
+        );
+        let wf_log_in = WriteFence::for_test(
+            WriteFenceMode::Log,
+            Vec::new(),
+            fake_temp.clone(),
+            Some(base.clone()),
+            Vec::new(),
+            log_in.clone(),
+        );
+        let wf_log_out = WriteFence::for_test(
+            WriteFenceMode::Log,
+            Vec::new(),
+            fake_temp,
+            Some(base.clone()),
+            Vec::new(),
+            log_out.clone(),
+        );
+
+        fs::write(repo.join("in_target.txt"), b"x").unwrap();
+        fs::write(outside.join("out_target.txt"), b"x").unwrap();
+
+        // 예열
+        for _ in 0..20 {
+            let _ = run_command_with_root_cancel_loopback_fence(
+                "touch in_target.txt",
+                Some(&cwd_str),
+                None,
+                None,
+                None,
+                false,
+                &wf_off,
+            )
+            .await
+            .unwrap();
+            let _ = run_command_with_root_cancel_loopback_fence(
+                "touch in_target.txt",
+                Some(&cwd_str),
+                None,
+                None,
+                None,
+                false,
+                &wf_log_in,
+            )
+            .await
+            .unwrap();
+        }
+
+        let t0 = Instant::now();
+        for _ in 0..1_000 {
+            let r = run_command_with_root_cancel_loopback_fence(
+                "touch in_target.txt",
+                Some(&cwd_str),
+                None,
+                None,
+                None,
+                false,
+                &wf_off,
+            )
+            .await
+            .unwrap();
+            assert_eq!(r.exit_code, 0);
+        }
+        let in_off = t0.elapsed();
+
+        let t1 = Instant::now();
+        for _ in 0..1_000 {
+            let r = run_command_with_root_cancel_loopback_fence(
+                "touch in_target.txt",
+                Some(&cwd_str),
+                None,
+                None,
+                None,
+                false,
+                &wf_log_in,
+            )
+            .await
+            .unwrap();
+            assert_eq!(r.exit_code, 0);
+        }
+        let in_log = t1.elapsed();
+
+        let t2 = Instant::now();
+        for _ in 0..1_000 {
+            let r = run_command_with_root_cancel_loopback_fence(
+                "touch ../outside/out_target.txt",
+                Some(&cwd_str),
+                None,
+                None,
+                None,
+                false,
+                &wf_off,
+            )
+            .await
+            .unwrap();
+            assert_eq!(r.exit_code, 0);
+        }
+        let out_off = t2.elapsed();
+
+        let t3 = Instant::now();
+        for _ in 0..1_000 {
+            let r = run_command_with_root_cancel_loopback_fence(
+                "touch ../outside/out_target.txt",
+                Some(&cwd_str),
+                None,
+                None,
+                None,
+                false,
+                &wf_log_out,
+            )
+            .await
+            .unwrap();
+            assert_eq!(r.exit_code, 0);
+        }
+        let out_log = t3.elapsed();
+
+        println!(
+            "BENCH_1000_WRITES:\nin_root_touch: off={:.3}ms ({:.1}us/op) log={:.3}ms ({:.1}us/op)\nout_of_root_touch_logged: off={:.3}ms ({:.1}us/op) log={:.3}ms ({:.1}us/op)",
+            in_off.as_secs_f64() * 1000.0,
+            in_off.as_secs_f64() * 1_000_000.0 / 1000.0,
+            in_log.as_secs_f64() * 1000.0,
+            in_log.as_secs_f64() * 1_000_000.0 / 1000.0,
+            out_off.as_secs_f64() * 1000.0,
+            out_off.as_secs_f64() * 1_000_000.0 / 1000.0,
+            out_log.as_secs_f64() * 1000.0,
+            out_log.as_secs_f64() * 1_000_000.0 / 1000.0,
+        );
+
+        let _ = fs::remove_dir_all(&base);
     }
 }

@@ -1,0 +1,1 @@
+mode 실패: 알 수 없는 모드: nonexistent-mode (가능: core, ui, motion, brand, hwpx, office, ponytail, egm, qa, obsidian, research, security, backend, mobile, infra, hw, all)

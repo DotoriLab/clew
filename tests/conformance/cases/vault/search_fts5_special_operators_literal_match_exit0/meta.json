@@ -1,0 +1,8 @@
+{
+  "intended_change": null,
+  "decision": null,
+  "note": "V6-05 · V6-09(2C-2)에서 특수 연산자 포함 리터럴 검색이 FTS5 trigram 조각 잘림([-fla]) 없이 첫 매칭 구간 강조와 주변 문장 문맥을 출력한다 [VER2-20 (PLAN_v2.md 6장 V6-05 · V6-09)]",
+  "ignore_files": [
+    "_local_clew/vault_index.sqlite3*"
+  ]
+}

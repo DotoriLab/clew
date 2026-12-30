@@ -1,0 +1,19 @@
+{
+  "intended_change": null,
+  "decision": null,
+  "note": "V5-06 ①에서 lens use core는 .clew-disabled-skills/ 대신 공용 풀(~/.clew/skills/) 및 mode.json(core)로 통합 전환하고 비활성 스킬을 에이전트 폴더에서 회수한다 [VER2-19 (PLAN_v2.md 6장 V5-06)]",
+  "ignore_files": [
+    "*.clew-bak",
+    "*.clew-pack.json",
+    ".claude/CLAUDE.md",
+    ".codex/AGENTS.md",
+    ".gemini/config/GEMINI.md",
+    ".claude/skills/spec/**",
+    ".agents/skills/spec/**",
+    ".gemini/config/skills/spec/**",
+    ".clew/skills/**",
+    ".clew/profile/**",
+    ".clew/audit/**",
+    ".clew/clew.lock"
+  ]
+}

@@ -1,0 +1,2 @@
+usage: clew relay [-h] [--cwd CWD] [--out OUT] {claude,codex,antigravity}
+clew relay: error: argument agent: invalid choice: 'gpt' (choose from claude, codex, antigravity)

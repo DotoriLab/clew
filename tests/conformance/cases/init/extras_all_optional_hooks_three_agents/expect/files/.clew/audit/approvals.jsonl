@@ -1,0 +1,2 @@
+{"action":"init_first_install","commit":"<GIT_SHA>","kind":"commit","method":"assume_yes","summary":"clew init","tier":1,"ts":"2026-01-15T12:00:00Z","v":1}
+{"action":"init_first_install","commit":"<GIT_SHA>","kind":"commit","method":"assume_yes","summary":"clew init: extras codex-rules, token-gate-claude, token-gate-codex, token-gate-antigravity, session-length-claude, session-length-codex, project-rules, verify-gate, reply-guard, compact-handoff","tier":1,"ts":"2026-01-15T12:00:00Z","v":1}

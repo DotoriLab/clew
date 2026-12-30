@@ -1,19 +1,19 @@
-//! `clew` 자체 상태: 선택 기능과 수집(프라이버시).
+//! `clew` 자체 상태: 선택 기능(`clew-contracts::EXTRA_NAMES`)과 수집(`clew-kernel::state`).
 
 use super::ScanContext;
 use crate::mask;
 use crate::model::*;
-use serde_json::Value;
+use clew_contracts::{is_known_extra_name, ConsentValue, DEFAULT_EXTRAS};
+use clew_kernel::state::read_consent_and_pause_at;
 use std::path::Path;
 
 pub(super) fn scan_extras(context: &mut ScanContext) {
     let path = context.home.join(".clew/profile/profile.json");
     let profile = context.read_json(&path);
-    // `profile_repo.extras_of`와 같은 규칙: 프로필에 키가 없으면 codex-rules만 켜짐.
     let enabled: Vec<String> = match &profile {
         None => Vec::new(),
         Some(data) => match data.get("extras") {
-            None => vec!["codex-rules".into()],
+            None => DEFAULT_EXTRAS.iter().map(|s| (*s).to_string()).collect(),
             Some(value) => value
                 .as_array()
                 .into_iter()
@@ -25,9 +25,9 @@ pub(super) fn scan_extras(context: &mut ScanContext) {
     let unknown = enabled
         .iter()
         .map(String::as_str)
-        .filter(|name| !KNOWN_EXTRAS.contains(name));
-    for name in KNOWN_EXTRAS.into_iter().chain(unknown) {
-        let known = KNOWN_EXTRAS.contains(&name);
+        .filter(|name| !is_known_extra_name(name));
+    for name in KNOWN_EXTRAS.iter().copied().chain(unknown) {
+        let known = is_known_extra_name(name);
         let shown = mask::text(name);
         context.report.items.push(HarnessItem {
             id: format!("extra:{shown}"),
@@ -60,10 +60,20 @@ pub(super) fn scan_privacy(context: &mut ScanContext, path: &Path) {
     let Some(state) = context.read_json(path) else {
         return;
     };
-    let consented = state.pointer("/consent/value").and_then(Value::as_str) == Some("yes");
-    let paused = state
-        .get("pause")
-        .is_some_and(|pause| *pause != Value::Bool(false));
+    let (consent_rec, kernel_paused) = read_consent_and_pause_at(path);
+    let consented = match consent_rec {
+        Some(c) => c.value == ConsentValue::Yes,
+        None => {
+            state
+                .pointer("/consent/value")
+                .and_then(serde_json::Value::as_str)
+                == Some("yes")
+        }
+    };
+    let paused = kernel_paused
+        || state
+            .get("pause")
+            .is_some_and(|pause| *pause != serde_json::Value::Bool(false));
     let summary = match (consented, paused) {
         (false, _) => "동의 없음: 수집하지 않는다",
         (true, true) => "멈춤",

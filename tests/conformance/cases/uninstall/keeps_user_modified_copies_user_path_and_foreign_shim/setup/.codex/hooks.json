@@ -1,0 +1,1 @@
+{"hooks": {"Stop": [{"hooks": [{"type": "command", "command": "clew-hook.py codex turn_end"}]}, {"hooks": [{"command": "after-clew-user-hook"}]}]}}

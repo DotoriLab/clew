@@ -1,0 +1,2 @@
+{"type": "user", "message": {"content": "a"}}
+{"type": "assistant", "message": {"content": [{"type": "text", "text": "Now the robot is visible. Run the script again for the remaining robots."}]}}

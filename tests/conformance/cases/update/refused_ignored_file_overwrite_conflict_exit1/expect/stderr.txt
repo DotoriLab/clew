@@ -1,0 +1,4 @@
+update 실패: merge 실패 (git merge 실패:error: The following untracked working tree files would be overwritten by merge:
+	local.ignore
+Please move or remove them before you merge.
+Aborting)

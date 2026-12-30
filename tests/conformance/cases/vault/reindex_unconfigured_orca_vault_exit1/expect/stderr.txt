@@ -1,0 +1,1 @@
+vault reindex 실패: orca.vault가 설정되지 않았다. `clew init --vault <폴더>`로 볼트를 지정한다.

@@ -1,0 +1,1 @@
+{"agent":"claude","masked_command":"git reset --hard","mode":"deny","rule_id":"git-reset-hard","ts":"2026-01-05T00:00:00Z","v":1,"verdict":"ask"}

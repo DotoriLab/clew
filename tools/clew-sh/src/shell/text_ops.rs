@@ -1379,6 +1379,18 @@ pub(super) fn run_sed_sync(
                             }
                             None => bak_cand,
                         };
+                        if let Err(msg) = ctx.write_fence.inspect(
+                            cwd,
+                            &format!("{f}{backup_ext}"),
+                            &bak_path,
+                            PathAccess::Write,
+                            ctx.root.as_deref(),
+                            Some("sed"),
+                        ) {
+                            let _ = stderr.write_line(&msg);
+                            code = 1;
+                            continue;
+                        }
                         if let Err(e) =
                             write_atomic_safe(&bak_path, &raw_bytes, ctx.root.as_deref(), true)
                         {

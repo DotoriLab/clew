@@ -1,0 +1,11 @@
+{
+  "intended_change": null,
+  "decision": null,
+  "note": "V5-06 · V5-14(VER2-19) 역할 배정표 미세 조정 뒤 clew-consent 등급제 파이프 실행 거부; V7-02 · V7-07(VER2-21) 네이티브 미리보기로 골든 확정",
+  "ignore_files": [
+    ".clew/backup/**"
+  ],
+  "platforms": [
+    "windows"
+  ]
+}

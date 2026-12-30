@@ -1,0 +1,5 @@
+{
+  "intended_change": null,
+  "decision": null,
+  "note": "V4-13에서 clew doctor가 평문 MCP 인증 헤더가 있는 서버·키 이름만 경고하고 환경 변수 참조(${ENV})는 정상 통과시킨다 [PLAN_v2.md 6장 V4c (V4-11..14)]"
+}

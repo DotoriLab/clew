@@ -3340,6 +3340,8 @@ mod tests {
             root: None,
             abort_event: None,
             allowed_read_files: Arc::new(Vec::new()),
+            allow_loopback: false,
+            write_fence: crate::write_fence::WriteFenceExec::off(),
         };
         let (c, out, err) = run_outline_sync(
             &["--max-lines".into(), "0".into(), "m.rs".into()],
@@ -3389,6 +3391,8 @@ mod tests {
             root: None,
             abort_event: None,
             allowed_read_files: Arc::new(Vec::new()),
+            allow_loopback: false,
+            write_fence: crate::write_fence::WriteFenceExec::off(),
         };
         let run = |args: &[&str]| {
             let args: Vec<_> = args.iter().map(|&s| s.to_owned()).collect();
@@ -3448,6 +3452,8 @@ mod tests {
             root: None,
             abort_event: None,
             allowed_read_files: Arc::new(Vec::new()),
+            allow_loopback: false,
+            write_fence: crate::write_fence::WriteFenceExec::off(),
         };
         let (c, out, err) = run_outline_sync(&["bom.rs".into()], &base, &ctx);
         assert_eq!(c, 0, "err: {err}");

@@ -1,0 +1,5 @@
+{
+  "intended_change": null,
+  "decision": null,
+  "note": "V4-11에서 cost --detail이 스킬 루트 안의 정상 심볼릭 링크·정션 스킬과 SessionStart 훅 출력 행을 함께 집계한다 [PLAN_v2.md 6장 V4c (V4-11..14)]"
+}

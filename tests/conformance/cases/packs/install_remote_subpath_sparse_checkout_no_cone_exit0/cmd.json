@@ -1,0 +1,27 @@
+{
+  "argv": [
+    "packs",
+    "install",
+    "demo",
+    "--yes"
+  ],
+  "env": {},
+  "kind": "cli",
+  "now": "2026-01-15T12:00:00Z",
+  "git_init": [
+    {
+      "dir": ".clew/profile",
+      "commit_files": [
+        "profile.json"
+      ]
+    },
+    {
+      "dir": "remotes/inner",
+      "commit_files": [
+        "root-big.txt",
+        "inner/SKILL.md",
+        "outside/other.txt"
+      ]
+    }
+  ]
+}

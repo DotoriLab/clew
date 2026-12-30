@@ -1,0 +1,13 @@
+{
+  "argv": [
+    "probe",
+    "pack",
+    "mod.py",
+    "--out",
+    "snap.json"
+  ],
+  "env": {},
+  "kind": "cli",
+  "now": "2026-01-15T12:00:00Z",
+  "cwd": "work"
+}

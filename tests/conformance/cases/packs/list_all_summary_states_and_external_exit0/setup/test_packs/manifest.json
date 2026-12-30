@@ -1,0 +1,72 @@
+{
+  "v": 1,
+  "packs": [
+    {
+      "name": "p-ok",
+      "kind": "skill",
+      "description": "시험 스킬 팩",
+      "license": "MIT",
+      "commit": "1111111111111111111111111111111111111111",
+      "source": "https://example.invalid/demo.git",
+      "agents": [
+        "claude"
+      ]
+    },
+    {
+      "name": "p-diff",
+      "kind": "skill",
+      "description": "시험 스킬 팩",
+      "license": "MIT",
+      "commit": "2222222222222222222222222222222222222222",
+      "source": "https://example.invalid/demo.git",
+      "agents": [
+        "claude"
+      ]
+    },
+    {
+      "name": "p-foreign",
+      "kind": "skill",
+      "description": "시험 스킬 팩",
+      "license": "MIT",
+      "commit": "3333333333333333333333333333333333333333",
+      "source": "https://example.invalid/demo.git",
+      "agents": [
+        "claude"
+      ]
+    },
+    {
+      "name": "p-part",
+      "kind": "skill",
+      "description": "시험 스킬 팩",
+      "license": "MIT",
+      "commit": "4444444444444444444444444444444444444444",
+      "source": "https://example.invalid/demo.git",
+      "agents": [
+        "claude",
+        "codex"
+      ]
+    },
+    {
+      "name": "p-pool",
+      "kind": "skill",
+      "description": "시험 스킬 팩",
+      "license": "MIT",
+      "commit": "5555555555555555555555555555555555555555",
+      "source": "https://example.invalid/demo.git",
+      "agents": [
+        "claude"
+      ]
+    },
+    {
+      "name": "p-bundle",
+      "kind": "skill",
+      "description": "시험 스킬 팩",
+      "license": "MIT",
+      "commit": "6666666666666666666666666666666666666666",
+      "source": "https://example.invalid/demo.git",
+      "agents": [
+        "claude"
+      ]
+    }
+  ]
+}

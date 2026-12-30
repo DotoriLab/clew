@@ -1,0 +1,14 @@
+{
+  "argv": [
+    "mcp",
+    "remove",
+    "<HOME>/legacy.mcp.json",
+    "--dry-run"
+  ],
+  "env": {},
+  "kind": "cli",
+  "now": "2026-01-15T12:00:00Z",
+  "write_files_hex": {
+    "legacy.mcp.json": "7b226d637053657276657273223a207b22716d64223a207b22636f6d6d616e64223a2022716d64222c202261726773223a205b222d2d6170692d6b6579222c2022706c61696e76616c7565225d7d7d7d"
+  }
+}

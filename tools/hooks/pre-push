@@ -1,10 +1,24 @@
 #!/bin/sh
-# 병합 · cherry-pick · `commit --no-verify`로 들어온 값을 보내기 직전에 막는다.
-SCRIPT="$(dirname "$0")/../pre_commit.py"
-if command -v py >/dev/null 2>&1; then
-  exec py -3 "$SCRIPT" --push "$1"
-elif command -v python3 >/dev/null 2>&1; then
-  exec python3 "$SCRIPT" --push "$1"
-else
-  exec python "$SCRIPT" --push "$1"
+# 병합 · cherry-pick · `commit --no-verify`로 들어온 값을 보내기 직전에 막고 전체 검증 게이트를 실행한다.
+set -e
+CALLER_PWD="$(pwd -W 2>/dev/null || pwd)"
+REPO_ROOT="$(cd "$(dirname "$0")/../.." && (pwd -W 2>/dev/null || pwd))"
+if [ -z "${CARGO_HOME:-}" ] && [ ! -d "${HOME:-}/.cargo" ]; then
+  CARGO_BIN="$(command -v cargo 2>/dev/null || true)"
+  if [ -n "$CARGO_BIN" ]; then
+    CAND_CARGO="$(cd "$(dirname "$CARGO_BIN")/.." 2>/dev/null && (pwd -W 2>/dev/null || pwd) || true)"
+    if [ -d "$CAND_CARGO" ] && [ "$(basename "$CAND_CARGO")" = ".cargo" ]; then
+      export CARGO_HOME="$CAND_CARGO"
+      CAND_RUSTUP="$(dirname "$CAND_CARGO")/.rustup"
+      if [ -z "${RUSTUP_HOME:-}" ] && [ -d "$CAND_RUSTUP" ]; then
+        export RUSTUP_HOME="$CAND_RUSTUP"
+      fi
+    fi
+  fi
+fi
+cd "$REPO_ROOT"
+CLEW_HOOK_REPO="$CALLER_PWD" cargo --locked --offline xtask pre-commit --push "$1"
+unset GIT_DIR GIT_WORK_TREE GIT_INDEX_FILE GIT_COMMON_DIR GIT_PREFIX GIT_OBJECT_DIRECTORY GIT_ALTERNATE_OBJECT_DIRECTORIES
+if [ "$CALLER_PWD" = "$REPO_ROOT" ]; then
+  exec cargo --locked --offline xtask verify
 fi

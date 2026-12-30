@@ -1,0 +1,26 @@
+{
+  "argv": [
+    "packs",
+    "install",
+    "Alice/Ponytail"
+  ],
+  "env": {},
+  "kind": "cli",
+  "now": "2026-01-15T12:00:00Z",
+  "git_init": [
+    {
+      "dir": ".clew/profile",
+      "commit_files": [
+        "profile.json"
+      ]
+    },
+    {
+      "dir": "gh_remotes/Alice/Ponytail.git",
+      "commit_files": [
+        "README.md",
+        "skills/ponytail/SKILL.md",
+        "skills/ponytail-review/SKILL.md"
+      ]
+    }
+  ]
+}

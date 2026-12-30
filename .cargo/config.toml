@@ -1,0 +1,16 @@
+[alias]
+xtask = "run --locked --package xtask --"
+
+# V2-09: Windows 정적 CRT(+crt-static) 및 시스템 폴더(System32) 전용 정적 임포트 DLL 탐색 강제.
+# /DEPENDENTLOADFLAG:0x800 = LOAD_LIBRARY_SEARCH_SYSTEM32 (실행 파일 옆·현재 폴더·PATH DLL 하이재킹 차단).
+[target.x86_64-pc-windows-msvc]
+rustflags = [
+    "-C", "target-feature=+crt-static",
+    "-C", "link-arg=/DEPENDENTLOADFLAG:0x800",
+]
+
+[target.aarch64-pc-windows-msvc]
+rustflags = [
+    "-C", "target-feature=+crt-static",
+    "-C", "link-arg=/DEPENDENTLOADFLAG:0x800",
+]

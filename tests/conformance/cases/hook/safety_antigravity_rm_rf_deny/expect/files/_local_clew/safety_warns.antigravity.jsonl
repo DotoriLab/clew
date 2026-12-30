@@ -1,0 +1,1 @@
+{"v":1,"ts":"2026-01-05T00:00:00Z","agent":"antigravity","verdict":"ask","rule_id":"rm-recursive-force","mode":"deny","masked_command":"rm -rf D:/x"}

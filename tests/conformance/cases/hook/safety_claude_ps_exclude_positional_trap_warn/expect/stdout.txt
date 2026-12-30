@@ -1,0 +1,1 @@
+{"hookSpecificOutput":{"additionalContext":"경고 모드(실행 허용): [clew-guard:secret-read] 비밀 파일 읽기가 차단되었습니다. (a.bak)","hookEventName":"PreToolUse"}}

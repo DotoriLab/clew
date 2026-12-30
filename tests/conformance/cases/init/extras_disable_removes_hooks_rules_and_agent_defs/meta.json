@@ -1,0 +1,12 @@
+{
+  "intended_change": null,
+  "decision": null,
+  "note": "V5-06 · V5-14(VER2-19, SEC-03 ①)에서 clew init --without 선택 기능 해제는 등급 2 무인 --yes 거부; V7-02 · V7-07(VER2-21) 네이티브 미리보기 및 구 기대 파일 물리 제거로 골든 확정",
+  "ignore_files": [
+    "*.clew-bak",
+    ".clew/backup/**"
+  ],
+  "platforms": [
+    "windows"
+  ]
+}

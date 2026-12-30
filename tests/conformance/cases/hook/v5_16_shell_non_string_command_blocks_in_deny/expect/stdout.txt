@@ -1,0 +1,1 @@
+{"hookSpecificOutput":{"hookEventName":"PreToolUse","permissionDecision":"deny","permissionDecisionReason":"[clew-guard:input-error] 셸 도구 입력을 해석하지 못해 차단했습니다."}}

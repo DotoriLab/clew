@@ -1,0 +1,23 @@
+{
+  "argv": [
+    "claude",
+    "verify_gate"
+  ],
+  "env": {},
+  "now": "2026-01-05T00:00:00Z",
+  "kind": "hook",
+  "stdin": "{\"cwd\":\"<HOME>/work\"}",
+  "cwd": "work",
+  "git_init": [
+    {
+      "dir": "work",
+      "commit_files": [
+        "ok.py",
+        "gone.py"
+      ],
+      "delete_after_commit": [
+        "gone.py"
+      ]
+    }
+  ]
+}

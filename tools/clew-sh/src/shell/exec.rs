@@ -908,7 +908,7 @@ fn d_fetch(
     _n: &str,
     args: &[String],
     cwd: &Path,
-    env: &HashMap<OsString, OsString>,
+    _env: &HashMap<OsString, OsString>,
     ctx: &ExecCtx,
     _stdin: Option<ShellPipeReader>,
 ) -> (i32, String, String) {
@@ -928,7 +928,8 @@ fn d_fetch(
     let res = block_on_tokio_future(web::fetch_url_with_root_env(
         opts,
         ctx.root.as_deref(),
-        Some(env),
+        None,
+        ctx.allow_loopback,
     ));
     if let Some(p) = out_saved {
         if res.exit_code == 0 {
@@ -2828,7 +2829,7 @@ async fn open_output_redirect_async(
     cwd: PathBuf,
     raw_path: String,
     is_append: bool,
-    root: Option<PathBuf>,
+    ctx: ExecCtx,
 ) -> Result<(ShellPipeWriter, Option<PathBuf>), String> {
     if raw_path == "/dev/null" || raw_path.eq_ignore_ascii_case("NUL") {
         return Ok((ShellPipeWriter::null(), None));
@@ -2840,9 +2841,17 @@ async fn open_output_redirect_async(
         } else {
             resolve_arg_path(&cwd, &raw_path)
         };
-        if let Some(ref r) = root {
+        if let Some(ref r) = ctx.root {
             check_path_within_root_access(r, &resolved, PathAccess::Write)?;
         }
+        ctx.write_fence.inspect(
+            &cwd,
+            &raw_path,
+            &resolved,
+            PathAccess::Write,
+            ctx.root.as_deref(),
+            Some("redirect"),
+        )?;
         workspace_cache::global().invalidate_file_mutation(&resolved, true);
         let f = std::fs::OpenOptions::new()
             .write(true)
@@ -3049,7 +3058,7 @@ async fn apply_redirect_specs_async(
                             eval_state.cwd().clone(),
                             raw_path,
                             append,
-                            ctx.root.clone(),
+                            ctx.clone(),
                         )
                         .await?;
                         if let Some(p) = path_opt {
@@ -3216,8 +3225,205 @@ impl ShellCommand for WordExecCommand {
             .and_then(|a| a.to_str())
             .and_then(|s| s.parse::<usize>().ok())
             .and_then(|idx| self.table.get(idx));
-        let Some(RewriteEntry::ExecCmd { command, redirect }) = entry else {
-            return async move {
+        match entry {
+            Some(RewriteEntry::ExecCmd { command, redirect }) => {
+                let allow_multiredir = command.args.first().and_then(literal_word_text).as_deref()
+                    == Some(MULTI_REDIR_INTERNAL);
+                let ctx = self.ctx.clone();
+                let deadline = self.deadline;
+                let table = self.table.clone();
+                Box::pin(async move {
+                    let mut eval_state = context.state.clone();
+                    let mut changes = Vec::new();
+                    let mut evaluated_args = Vec::new();
+                    for w in command.args {
+                        match eval_word_parts_bash(
+                            w.into_parts(),
+                            false,
+                            false,
+                            &mut eval_state,
+                            &mut changes,
+                            context.stdin.clone(),
+                            context.stderr.clone(),
+                            &table,
+                            0,
+                        )
+                        .await
+                        {
+                            Ok(items) => evaluated_args.extend(items),
+                            Err(msg) => {
+                                return async_err_continue(
+                                    context.stdout,
+                                    context.stderr,
+                                    msg,
+                                    1,
+                                    changes,
+                                )
+                                .await;
+                            }
+                        }
+                    }
+
+                    let mut redirect_guard = RedirectCacheGuard(Vec::new());
+                    let mut run_stdin = context.stdin.clone();
+                    let mut run_stdout = context.stdout.clone();
+                    let mut run_stderr = context.stderr.clone();
+
+                    if let Some(redir) = redirect {
+                        let spec_opt = match single_redirect_to_spec(redir) {
+                            Ok(s) => s,
+                            Err(msg) => {
+                                return async_err_continue(
+                                    context.stdout,
+                                    context.stderr,
+                                    msg,
+                                    1,
+                                    changes,
+                                )
+                                .await;
+                            }
+                        };
+                        if let Some(spec) = spec_opt {
+                            if let Err(msg) = apply_redirect_specs_async(
+                                vec![spec],
+                                &mut eval_state,
+                                &mut changes,
+                                &context.stdin,
+                                &context.stderr,
+                                &mut run_stdin,
+                                &mut run_stdout,
+                                &mut run_stderr,
+                                &mut redirect_guard,
+                                &ctx,
+                                &table,
+                            )
+                            .await
+                            {
+                                return async_err_continue(
+                                    context.stdout,
+                                    context.stderr,
+                                    msg,
+                                    1,
+                                    changes,
+                                )
+                                .await;
+                            }
+                        }
+                    }
+
+                    let mut cmd_state = eval_state.clone();
+                    for ev in command.env_vars {
+                        match eval_word_parts_bash(
+                            ev.value.into_parts(),
+                            true,
+                            true,
+                            &mut eval_state,
+                            &mut changes,
+                            context.stdin.clone(),
+                            context.stderr.clone(),
+                            &table,
+                            0,
+                        )
+                        .await
+                        {
+                            Ok(vals) => {
+                                let v = vals.into_iter().next().unwrap_or_default();
+                                cmd_state.apply_env_var(OsStr::new(&ev.name), OsStr::new(&v));
+                            }
+                            Err(msg) => {
+                                return async_err_continue(
+                                    context.stdout,
+                                    context.stderr,
+                                    msg,
+                                    1,
+                                    changes,
+                                )
+                                .await;
+                            }
+                        }
+                    }
+
+                    dispatch_evaluated_command(
+                        ShellCommandContext {
+                            args: evaluated_args,
+                            state: cmd_state,
+                            stdin: run_stdin,
+                            stdout: run_stdout,
+                            stderr: run_stderr,
+                            execute_command_args: context.execute_command_args,
+                        },
+                        ctx,
+                        deadline,
+                        changes,
+                        allow_multiredir,
+                    )
+                    .await
+                })
+            }
+            Some(RewriteEntry::ExecSubshell { list, redirect }) => {
+                // 서브셸 자체에 붙은 출력 리다이렉션도 `open_output_redirect_async`(쓰기 울타리 포함)를 거치게 한다.
+                let ctx = self.ctx.clone();
+                let table = self.table.clone();
+                Box::pin(async move {
+                    let mut eval_state = context.state.clone();
+                    let mut changes = Vec::new();
+                    let mut redirect_guard = RedirectCacheGuard(Vec::new());
+                    let mut run_stdin = context.stdin.clone();
+                    let mut run_stdout = context.stdout.clone();
+                    let mut run_stderr = context.stderr.clone();
+
+                    let spec_opt = match single_redirect_to_spec(redirect) {
+                        Ok(s) => s,
+                        Err(msg) => {
+                            return async_err_continue(
+                                context.stdout,
+                                context.stderr,
+                                msg,
+                                1,
+                                changes,
+                            )
+                            .await;
+                        }
+                    };
+                    if let Some(spec) = spec_opt {
+                        if let Err(msg) = apply_redirect_specs_async(
+                            vec![spec],
+                            &mut eval_state,
+                            &mut changes,
+                            &context.stdin,
+                            &context.stderr,
+                            &mut run_stdin,
+                            &mut run_stdout,
+                            &mut run_stderr,
+                            &mut redirect_guard,
+                            &ctx,
+                            &table,
+                        )
+                        .await
+                        {
+                            return async_err_continue(
+                                context.stdout,
+                                context.stderr,
+                                msg,
+                                1,
+                                changes,
+                            )
+                            .await;
+                        }
+                    }
+
+                    let code = execute_with_pipes(
+                        *list,
+                        eval_state.with_child_signal(),
+                        run_stdin,
+                        run_stdout,
+                        run_stderr,
+                    )
+                    .await;
+                    ExecuteResult::Continue(code, changes, Vec::new())
+                })
+            }
+            _ => async move {
                 async_err_continue(
                     context.stdout,
                     context.stderr,
@@ -3227,116 +3433,8 @@ impl ShellCommand for WordExecCommand {
                 )
                 .await
             }
-            .boxed_local();
-        };
-        let allow_multiredir = command.args.first().and_then(literal_word_text).as_deref()
-            == Some(MULTI_REDIR_INTERNAL);
-        let ctx = self.ctx.clone();
-        let deadline = self.deadline;
-        let table = self.table.clone();
-        Box::pin(async move {
-            let mut eval_state = context.state.clone();
-            let mut changes = Vec::new();
-            let mut evaluated_args = Vec::new();
-            for w in command.args {
-                match eval_word_parts_bash(
-                    w.into_parts(),
-                    false,
-                    false,
-                    &mut eval_state,
-                    &mut changes,
-                    context.stdin.clone(),
-                    context.stderr.clone(),
-                    &table,
-                    0,
-                )
-                .await
-                {
-                    Ok(items) => evaluated_args.extend(items),
-                    Err(msg) => {
-                        return async_err_continue(context.stdout, context.stderr, msg, 1, changes)
-                            .await;
-                    }
-                }
-            }
-
-            let mut redirect_guard = RedirectCacheGuard(Vec::new());
-            let mut run_stdin = context.stdin.clone();
-            let mut run_stdout = context.stdout.clone();
-            let mut run_stderr = context.stderr.clone();
-
-            if let Some(redir) = redirect {
-                let spec_opt = match single_redirect_to_spec(redir) {
-                    Ok(s) => s,
-                    Err(msg) => {
-                        return async_err_continue(context.stdout, context.stderr, msg, 1, changes)
-                            .await;
-                    }
-                };
-                if let Some(spec) = spec_opt {
-                    if let Err(msg) = apply_redirect_specs_async(
-                        vec![spec],
-                        &mut eval_state,
-                        &mut changes,
-                        &context.stdin,
-                        &context.stderr,
-                        &mut run_stdin,
-                        &mut run_stdout,
-                        &mut run_stderr,
-                        &mut redirect_guard,
-                        &ctx,
-                        &table,
-                    )
-                    .await
-                    {
-                        return async_err_continue(context.stdout, context.stderr, msg, 1, changes)
-                            .await;
-                    }
-                }
-            }
-
-            let mut cmd_state = eval_state.clone();
-            for ev in command.env_vars {
-                match eval_word_parts_bash(
-                    ev.value.into_parts(),
-                    true,
-                    true,
-                    &mut eval_state,
-                    &mut changes,
-                    context.stdin.clone(),
-                    context.stderr.clone(),
-                    &table,
-                    0,
-                )
-                .await
-                {
-                    Ok(vals) => {
-                        let v = vals.into_iter().next().unwrap_or_default();
-                        cmd_state.apply_env_var(OsStr::new(&ev.name), OsStr::new(&v));
-                    }
-                    Err(msg) => {
-                        return async_err_continue(context.stdout, context.stderr, msg, 1, changes)
-                            .await;
-                    }
-                }
-            }
-
-            dispatch_evaluated_command(
-                ShellCommandContext {
-                    args: evaluated_args,
-                    state: cmd_state,
-                    stdin: run_stdin,
-                    stdout: run_stdout,
-                    stderr: run_stderr,
-                    execute_command_args: context.execute_command_args,
-                },
-                ctx,
-                deadline,
-                changes,
-                allow_multiredir,
-            )
-            .await
-        })
+            .boxed_local(),
+        }
     }
 }
 
@@ -3433,14 +3531,15 @@ fn build_custom_commands(
             continue;
         }
         if let Some(factory) = spec.deno_factory {
-            if let Some(cmd) = factory(ctx, info, deadline) {
+            let cmd_ctx = ctx.with_write_fence_cmd(spec.name);
+            if let Some(cmd) = factory(&cmd_ctx, info, deadline) {
                 let wrapped: Rc<dyn ShellCommand> = if spec.control_flow {
                     cmd
                 } else {
                     Rc::new(OptOutBuiltinCommand {
                         spec,
                         builtin: cmd,
-                        ctx: ctx.clone(),
+                        ctx: cmd_ctx,
                         deadline,
                     })
                 };
@@ -4228,7 +4327,9 @@ impl ShellCommand for FetchCommand {
                     return ExecuteResult::from_exit_code(0);
                 }
                 Err(msg) => {
-                    let code = if msg.starts_with("[blocked by --root") {
+                    let code = if msg.starts_with("[blocked by --root")
+                        || msg.starts_with("[blocked by write-fence")
+                    {
                         1
                     } else {
                         2
@@ -4238,8 +4339,9 @@ impl ShellCommand for FetchCommand {
             };
 
             let out_saved = opts.out_file.clone();
-            let env = context.state.env_vars().clone();
-            let res = web::fetch_url_with_root_env(opts, ctx.root.as_deref(), Some(&env)).await;
+            let res =
+                web::fetch_url_with_root_env(opts, ctx.root.as_deref(), None, ctx.allow_loopback)
+                    .await;
             if let Some(p) = out_saved {
                 if res.exit_code == 0 {
                     workspace_cache::global().invalidate_file_mutation(&p, true);
@@ -4870,6 +4972,7 @@ pub async fn run_cli_command_with_root(
     timeout_ms: Option<u64>,
     root: Option<&Path>,
 ) -> anyhow::Result<RunOutput> {
+    let wf = crate::write_fence::WriteFence::default_log();
     run_command_with_root_env_and_files_cancel_opts(
         cmd,
         cwd,
@@ -4879,6 +4982,8 @@ pub async fn run_cli_command_with_root(
         Vec::new(),
         None,
         true,
+        false,
+        &wf,
     )
     .await
 }
@@ -4891,8 +4996,53 @@ pub async fn run_command_with_root_cancel(
     root: Option<&Path>,
     cancel: Option<CancelHandle>,
 ) -> anyhow::Result<RunOutput> {
-    run_command_with_root_env_and_files_cancel(cmd, cwd, timeout_ms, root, None, Vec::new(), cancel)
-        .await
+    run_command_with_root_cancel_loopback(cmd, cwd, timeout_ms, root, cancel, false).await
+}
+
+/// Runs a single command string with optional `--root` fence, cancellation, and explicit loopback policy.
+pub async fn run_command_with_root_cancel_loopback(
+    cmd: &str,
+    cwd: Option<&str>,
+    timeout_ms: Option<u64>,
+    root: Option<&Path>,
+    cancel: Option<CancelHandle>,
+    allow_loopback: bool,
+) -> anyhow::Result<RunOutput> {
+    let wf = crate::write_fence::WriteFence::default_log();
+    run_command_with_root_cancel_loopback_fence(
+        cmd,
+        cwd,
+        timeout_ms,
+        root,
+        cancel,
+        allow_loopback,
+        &wf,
+    )
+    .await
+}
+
+/// Runs a single command string with optional `--root` fence, cancellation, loopback policy, and write-fence.
+pub async fn run_command_with_root_cancel_loopback_fence(
+    cmd: &str,
+    cwd: Option<&str>,
+    timeout_ms: Option<u64>,
+    root: Option<&Path>,
+    cancel: Option<CancelHandle>,
+    allow_loopback: bool,
+    write_fence: &Arc<crate::write_fence::WriteFence>,
+) -> anyhow::Result<RunOutput> {
+    run_command_with_root_env_and_files_cancel_loopback_fence(
+        cmd,
+        cwd,
+        timeout_ms,
+        root,
+        None,
+        Vec::new(),
+        cancel,
+        allow_loopback,
+        write_fence,
+    )
+    .await
 }
 
 fn quick_error_output(start: Instant, msg: &str, exit_code: i32) -> RunOutput {
@@ -5221,6 +5371,8 @@ async fn try_direct_builtin(
     root: Option<&Path>,
     allowed_read_files: &Arc<Vec<PathBuf>>,
     ephemeral: bool,
+    allow_loopback: bool,
+    write_fence: &Arc<crate::write_fence::WriteFence>,
     start: Instant,
     timeout_ms: Option<u64>,
     cancel: Option<&CancelHandle>,
@@ -5285,6 +5437,8 @@ async fn try_direct_builtin(
         root: root.map(|p| p.to_path_buf()),
         abort_event: abort_event.clone(),
         allowed_read_files: Arc::clone(allowed_read_files),
+        allow_loopback,
+        write_fence: write_fence.bind_session(root, cwd),
     };
     let live_fallback_pref = crate::encoding::fallback_preference_from_env_map(None);
     ctx.set_fallback_pref(live_fallback_pref);
@@ -5464,6 +5618,7 @@ async fn try_direct_builtin(
 /// `ms + 200` arithmetic.
 const MAX_TIMEOUT_MS: u64 = 365 * 24 * 60 * 60 * 1_000;
 
+#[cfg(test)]
 pub(super) async fn run_command_with_root_env_and_files_cancel(
     cmd: &str,
     cwd: Option<&str>,
@@ -5472,6 +5627,58 @@ pub(super) async fn run_command_with_root_env_and_files_cancel(
     extra_env: Option<&HashMap<OsString, OsString>>,
     allowed_read_files: Vec<PathBuf>,
     cancel: Option<CancelHandle>,
+) -> anyhow::Result<RunOutput> {
+    run_command_with_root_env_and_files_cancel_loopback(
+        cmd,
+        cwd,
+        timeout_ms,
+        root,
+        extra_env,
+        allowed_read_files,
+        cancel,
+        false,
+    )
+    .await
+}
+
+#[cfg(test)]
+#[allow(clippy::too_many_arguments)]
+pub(super) async fn run_command_with_root_env_and_files_cancel_loopback(
+    cmd: &str,
+    cwd: Option<&str>,
+    timeout_ms: Option<u64>,
+    root: Option<&Path>,
+    extra_env: Option<&HashMap<OsString, OsString>>,
+    allowed_read_files: Vec<PathBuf>,
+    cancel: Option<CancelHandle>,
+    allow_loopback: bool,
+) -> anyhow::Result<RunOutput> {
+    let wf = crate::write_fence::WriteFence::default_log();
+    run_command_with_root_env_and_files_cancel_loopback_fence(
+        cmd,
+        cwd,
+        timeout_ms,
+        root,
+        extra_env,
+        allowed_read_files,
+        cancel,
+        allow_loopback,
+        &wf,
+    )
+    .await
+}
+
+#[allow(clippy::too_many_arguments)]
+pub(super) async fn run_command_with_root_env_and_files_cancel_loopback_fence(
+    cmd: &str,
+    cwd: Option<&str>,
+    timeout_ms: Option<u64>,
+    root: Option<&Path>,
+    extra_env: Option<&HashMap<OsString, OsString>>,
+    allowed_read_files: Vec<PathBuf>,
+    cancel: Option<CancelHandle>,
+    allow_loopback: bool,
+    write_fence: &Arc<crate::write_fence::WriteFence>,
 ) -> anyhow::Result<RunOutput> {
     run_command_with_root_env_and_files_cancel_opts(
         cmd,
@@ -5482,6 +5689,8 @@ pub(super) async fn run_command_with_root_env_and_files_cancel(
         allowed_read_files,
         cancel,
         false,
+        allow_loopback,
+        write_fence,
     )
     .await
 }
@@ -5496,6 +5705,8 @@ async fn run_command_with_root_env_and_files_cancel_opts(
     allowed_read_files: Vec<PathBuf>,
     cancel: Option<CancelHandle>,
     ephemeral_direct: bool,
+    allow_loopback: bool,
+    write_fence: &Arc<crate::write_fence::WriteFence>,
 ) -> anyhow::Result<RunOutput> {
     let timeout_ms = timeout_ms.map(|ms| ms.min(MAX_TIMEOUT_MS));
     let start = Instant::now();
@@ -5572,6 +5783,8 @@ async fn run_command_with_root_env_and_files_cancel_opts(
             root_owned.as_deref(),
             &allowed_read_files,
             ephemeral_direct,
+            allow_loopback,
+            write_fence,
             start,
             timeout_ms,
             cancel.as_ref(),
@@ -5653,11 +5866,14 @@ async fn run_command_with_root_env_and_files_cancel_opts(
         workspace_cache::global().invalidate_tree(&cache_tree_root);
     }
 
+    let write_fence_exec = write_fence.bind_session(root_owned.as_deref(), &resolved_cwd);
     let ctx = ExecCtx {
         stats: stats_for_thread.clone(),
         root: root_owned,
         abort_event: abort_event.clone(),
         allowed_read_files,
+        allow_loopback,
+        write_fence: write_fence_exec,
     };
     ctx.record_fallback_from_env(&env_vars);
     let ctx_for_decode = ctx.clone();
@@ -6172,7 +6388,8 @@ pub(crate) fn dispatch_subcommand(
                 .filter(|_| resolve_safe_external_fallback(&lower, cwd, env, ctx).is_some());
             if fallback_ext.is_none() {
                 if let Some(dispatch) = spec.direct_dispatch {
-                    let (c, o, e) = dispatch(&lower, args, cwd, env, ctx, stdin_opt);
+                    let cmd_ctx = ctx.with_write_fence_cmd(spec.name);
+                    let (c, o, e) = dispatch(&lower, args, cwd, env, &cmd_ctx, stdin_opt);
                     return (c, o, e, false);
                 }
             }

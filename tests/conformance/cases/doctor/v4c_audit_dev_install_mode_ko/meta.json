@@ -1,0 +1,5 @@
+{
+  "intended_change": null,
+  "decision": null,
+  "note": "V4-13 · V5-08 · V5-13에서 clew doctor가 runtime.json의 개발 직결 설치 모드(install_mode=dev)를 감사 경고로 보고하고 cargo xtask install 전환을 안내한다 [PLAN_v2.md 6장 V4c (V4-11..14) / V5-08 · V5-13]"
+}

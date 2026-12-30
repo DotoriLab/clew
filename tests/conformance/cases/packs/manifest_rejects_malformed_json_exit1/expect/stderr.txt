@@ -1,0 +1,1 @@
+packs 실패: <HOME>/test_packs/manifest.json을 읽지 못했다: Expecting property name enclosed in double quotes: line 2 column 1 (char 2)

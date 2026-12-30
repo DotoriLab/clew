@@ -1,0 +1,10 @@
+{
+  "argv": [
+    "claude",
+    "turn_end"
+  ],
+  "env": {},
+  "now": "2026-01-05T00:00:00Z",
+  "kind": "hook",
+  "stdin": "{\"session_id\": \"00000000-0000-0000-0000-000000000003\", \"transcript_path\": \"D:/fake/transcript-2.jsonl\", \"cwd\": \"D:/fake/proj\", \"hook_event_name\": \"Stop\", \"permission_mode\": \"acceptEdits\", \"prompt\": \"rawprompt-2\", \"last_assistant_message\": \"rawanswer-2\", \"terminationReason\": \"model_stop\", \"executionNum\": 2}"
+}

@@ -1,0 +1,17 @@
+{
+  "argv": [
+    "status"
+  ],
+  "env": {},
+  "now": "2026-01-05T12:00:00Z",
+  "kind": "cli",
+  "git_init": [
+    {
+      "dir": ".clew/profile",
+      "commit_files": [
+        "profile.json",
+        "rules/20260103T100000Z-112233.md"
+      ]
+    }
+  ]
+}

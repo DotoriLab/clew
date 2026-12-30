@@ -1,0 +1,8 @@
+{
+  "intended_change": null,
+  "decision": null,
+  "note": "V5-06 · V5-14에서 터미널 단순 y/N 동의 프롬프트가 폐지되고 clew-consent가 비대화형(NUL stdin) 환경에서 확인 창 시도 안내 후 동의를 거부한다 [VER2-19 (PLAN_v2.md 4.8절 · 6장 V5-06 · V5-14)]",
+  "platforms": [
+    "windows"
+  ]
+}

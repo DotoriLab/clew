@@ -1,0 +1,3 @@
+실행할 공식 CLI 명령:
+  - claude mcp remove --scope user qmd
+  - codex mcp remove qmd

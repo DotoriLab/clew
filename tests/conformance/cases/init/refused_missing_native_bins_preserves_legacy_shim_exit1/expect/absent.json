@@ -1,0 +1,9 @@
+[
+  ".clew/profile/profile.json",
+  ".clew/runtime.json",
+  ".clew/clew.lock",
+  ".clew/_sandbox_user_path.txt",
+  ".claude/CLAUDE.md",
+  ".claude/settings.json",
+  ".claude/skills/evolve/SKILL.md"
+]

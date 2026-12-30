@@ -1,0 +1,12 @@
+{
+  "language": "ko",
+  "agents": [
+    "claude",
+    "codex",
+    "antigravity"
+  ],
+  "extras": [
+    "codex-rules",
+    "agents"
+  ]
+}

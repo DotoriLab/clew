@@ -1,0 +1,2 @@
+{"v":1,"ts":"2026-01-05T00:00:00Z","agent":"antigravity","kind":"turn_end","proj":"0092cdce","terminationReason":"model_stop","executionNum":7}
+{"v":1,"ts":"2026-01-05T00:00:00Z","agent":"antigravity","kind":"error","proj":"0092cdce","error_class":"other"}

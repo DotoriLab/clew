@@ -1,0 +1,1 @@
+privacy pause 실패: [Errno 13] Permission denied: '<HOME>//AppData//Local//clew//state.json'

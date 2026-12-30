@@ -1,0 +1,2 @@
+usage: clew weekly [-h] [--stale-days STALE_DAYS] [--deep] [--schedule-cmd]
+clew weekly: error: unrecognized arguments: --unknown

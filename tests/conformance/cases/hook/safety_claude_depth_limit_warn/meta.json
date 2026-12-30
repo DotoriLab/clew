@@ -1,0 +1,5 @@
+{
+  "intended_change": null,
+  "decision": null,
+  "note": "V1 clew-security 표준 깊이 상한 문구([clew-guard:too-deep]) 적용 및 V3-11 safety_warns.claude.jsonl 기록 추가 [V1_spec.md 3.6 · 3.8절 · PLAN_v2.md 5.5절 · V3-11]"
+}

@@ -1,0 +1,28 @@
+{
+  "argv": [
+    "packs",
+    "install",
+    "demo",
+    "--yes"
+  ],
+  "env": {
+    "CLAUDE_CONFIG_DIR": "<HOME>/custom_orca_dir"
+  },
+  "kind": "cli",
+  "now": "2026-01-15T12:00:00Z",
+  "git_init": [
+    {
+      "dir": ".clew/profile",
+      "commit_files": [
+        "profile.json"
+      ]
+    },
+    {
+      "dir": "remotes/demo",
+      "commit_files": [
+        "SKILL.md",
+        "sub/a.txt"
+      ]
+    }
+  ]
+}

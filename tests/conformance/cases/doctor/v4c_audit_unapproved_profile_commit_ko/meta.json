@@ -1,0 +1,5 @@
+{
+  "intended_change": null,
+  "decision": null,
+  "note": "V4-13에서 clew doctor가 감사 기록(approvals.jsonl)에 없는 직접 profile/ 커밋을 경고한다 [PLAN_v2.md 6장 V4c (V4-11..14)]"
+}

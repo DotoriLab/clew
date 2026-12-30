@@ -1,0 +1,5 @@
+{
+  "intended_change": null,
+  "decision": null,
+  "note": "V6-07(PLAN_v2 5.3절 SEC-12 · 6장 V6-07): 로컬 CLI 부재 시 등급 2 확인 창 호출 전 사전 확인으로 즉시 안내 후 종료"
+}

@@ -1,0 +1,1 @@
+{ "hooks": {"Stop": [{"hooks": [{"type": "command", "command": "\"<PYTHON>\" -I -X utf8 \"<REPO_ROOT>/clew-hook.py\" claude turn_end", "timeout": 10}]}]} }

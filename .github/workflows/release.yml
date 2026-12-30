@@ -1,4 +1,4 @@
-name: Release clew GUI
+name: Release clew
 
 on:
   push:
@@ -7,73 +7,147 @@ on:
   workflow_dispatch:
     inputs:
       tag:
-        description: "Release tag to attach clew GUI binaries (e.g. v1.2.0)"
-        required: true
+        description: "Release tag (e.g. v2.0.0). Optional when dry_run is true."
+        required: false
+        default: ""
         type: string
+      dry_run:
+        description: "Build and verify slot bundles + SHA-256 + D8 GUI assets without publishing a GitHub Release"
+        required: false
+        default: true
+        type: boolean
 
 permissions:
   contents: write
 
 jobs:
   build-and-release:
-    name: Build ${{ matrix.asset }} (${{ matrix.os }})
+    name: Build ${{ matrix.bundle }} (${{ matrix.os }})
     runs-on: ${{ matrix.os }}
     strategy:
       fail-fast: false
       matrix:
         include:
           - os: windows-latest
-            bin: tools/clew-ui/target/release/clew-ui.exe
-            asset: clew.exe
+            bundle: clew-windows-x86_64.zip
+            gui_asset: clew-ui.exe
           - os: macos-latest
-            bin: tools/clew-ui/target/release/clew-ui
-            asset: clew-macos-arm64
+            bundle: clew-macos-aarch64.tar.gz
+            gui_asset: clew-ui-macos-arm64
           - os: ubuntu-latest
-            bin: tools/clew-ui/target/release/clew-ui
-            asset: clew-linux-x64
+            bundle: clew-linux-x86_64.tar.gz
+            gui_asset: clew-ui-linux-x64
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+
       - name: Install Linux WebKitGTK dependencies
         if: runner.os == 'Linux'
         run: |
           sudo apt-get update
           sudo apt-get install -y libwebkit2gtk-4.1-dev libgtk-3-dev libayatana-appindicator3-dev librsvg2-dev
+
       - name: Set up Rust toolchain
-        uses: dtolnay/rust-toolchain@stable
-      - name: Run Rust tests
-        run: cargo test --manifest-path tools/clew-ui/Cargo.toml
-      - name: Build release binary
-        run: cargo build --manifest-path tools/clew-ui/Cargo.toml --release
-      - name: Package asset and SHA-256 checksum (Windows)
-        if: runner.os == 'Windows'
-        shell: pwsh
-        run: |
-          Copy-Item "${{ matrix.bin }}" "${{ matrix.asset }}" -Force
-          $hash = (Get-FileHash "${{ matrix.asset }}" -Algorithm SHA256).Hash.ToLower()
-          "$hash  ${{ matrix.asset }}" | Set-Content -Path "${{ matrix.asset }}.sha256" -Encoding ascii
-      - name: Package asset and SHA-256 checksum (POSIX)
-        if: runner.os != 'Windows'
+        uses: dtolnay/rust-toolchain@master
+        with:
+          toolchain: "1.100.1"
+
+      - name: Resolve release version and dry_run mode
+        id: meta
         shell: bash
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          REF_NAME: ${{ github.ref_name }}
+          INPUT_TAG: ${{ inputs.tag }}
+          INPUT_DRY_RUN: ${{ inputs.dry_run }}
         run: |
-          cp "${{ matrix.bin }}" "${{ matrix.asset }}"
-          chmod +x "${{ matrix.asset }}"
-          if command -v sha256sum >/dev/null 2>&1; then
-            sha256sum "${{ matrix.asset }}" > "${{ matrix.asset }}.sha256"
+          set -euo pipefail
+          if [ "$EVENT_NAME" = "push" ]; then
+            RAW_TAG="$REF_NAME"
+            IS_DRY="false"
           else
-            shasum -a 256 "${{ matrix.asset }}" > "${{ matrix.asset }}.sha256"
+            RAW_TAG="$INPUT_TAG"
+            if [ "$INPUT_DRY_RUN" = "false" ]; then
+              if [ -z "$RAW_TAG" ]; then
+                echo "Error: inputs.tag is required when dry_run is false." >&2
+                exit 1
+              fi
+              IS_DRY="false"
+            else
+              IS_DRY="true"
+            fi
           fi
+          VER="${RAW_TAG#v}"
+          if [ -z "$VER" ]; then
+            VER="0.0.0-dryrun"
+          fi
+          echo "tag=$RAW_TAG" >> "$GITHUB_OUTPUT"
+          echo "version=$VER" >> "$GITHUB_OUTPUT"
+          echo "dry_run=$IS_DRY" >> "$GITHUB_OUTPUT"
+
+      - name: Run Rust tests (Windows)
+        if: runner.os == 'Windows'
+        env:
+          LOCALAPPDATA: ${{ runner.temp }}\clew-sh-appdata
+        run: cargo test --workspace --locked
+
+      - name: Run Rust tests (POSIX)
+        if: runner.os != 'Windows'
+        run: cargo test --workspace --exclude clew-sh --locked
+
+      - name: Build release binaries (Windows)
+        if: runner.os == 'Windows'
+        run: cargo build --workspace --locked --release
+
+      - name: Build release binaries (POSIX)
+        if: runner.os != 'Windows'
+        run: cargo build --workspace --exclude clew-sh --locked --release
+
+      - name: Build slot bundle, SHA-256 checksums, and D8 GUI asset via xtask dist
+        shell: bash
+        env:
+          DIST_VER: ${{ steps.meta.outputs.version }}
+          BUNDLE_ACTUAL: ${{ matrix.bundle }}
+          GUI_ASSET: ${{ matrix.gui_asset }}
+        run: |
+          set -euo pipefail
+          cargo --locked xtask dist --version "$DIST_VER" --out target/dist --bin-dir target/release
+          test -f "target/dist/$BUNDLE_ACTUAL"
+          test -f "target/dist/$BUNDLE_ACTUAL.sha256"
+          test -f "target/dist/$GUI_ASSET"
+          test -f "target/dist/$GUI_ASSET.sha256"
+          if command -v sha256sum >/dev/null 2>&1; then
+            (cd target/dist && sha256sum -c "$BUNDLE_ACTUAL.sha256" && sha256sum -c "$GUI_ASSET.sha256")
+          elif command -v shasum >/dev/null 2>&1; then
+            (cd target/dist && shasum -a 256 -c "$BUNDLE_ACTUAL.sha256" && shasum -a 256 -c "$GUI_ASSET.sha256")
+          fi
+
+      - name: Upload release bundle and SHA-256 workflow artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: dist-${{ matrix.os }}
+          if-no-files-found: error
+          path: |
+            target/dist/${{ matrix.bundle }}
+            target/dist/${{ matrix.bundle }}.sha256
+            target/dist/${{ matrix.gui_asset }}
+            target/dist/${{ matrix.gui_asset }}.sha256
+
       - name: Upload to GitHub Release
+        if: steps.meta.outputs.dry_run != 'true'
         shell: bash
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          INPUT_TAG: ${{ inputs.tag }}
-          REF_NAME: ${{ github.ref_name }}
-          ASSET: ${{ matrix.asset }}
+          TAG: ${{ steps.meta.outputs.tag }}
+          BUNDLE_FILE: target/dist/${{ matrix.bundle }}
+          BUNDLE_SHA: target/dist/${{ matrix.bundle }}.sha256
+          GUI_FILE: target/dist/${{ matrix.gui_asset }}
+          GUI_SHA: target/dist/${{ matrix.gui_asset }}.sha256
         run: |
-          TAG="${INPUT_TAG:-$REF_NAME}"
+          set -euo pipefail
           if gh release view "$TAG" >/dev/null 2>&1; then
-            gh release upload "$TAG" "$ASSET" "$ASSET.sha256" --clobber
+            gh release upload "$TAG" "$BUNDLE_FILE" "$BUNDLE_SHA" "$GUI_FILE" "$GUI_SHA" --clobber
           else
-            gh release create "$TAG" "$ASSET" "$ASSET.sha256" --generate-notes || gh release upload "$TAG" "$ASSET" "$ASSET.sha256" --clobber
+            gh release create "$TAG" "$BUNDLE_FILE" "$BUNDLE_SHA" "$GUI_FILE" "$GUI_SHA" --generate-notes \
+              || gh release upload "$TAG" "$BUNDLE_FILE" "$BUNDLE_SHA" "$GUI_FILE" "$GUI_SHA" --clobber
           fi

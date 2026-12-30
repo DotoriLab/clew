@@ -1,0 +1,11 @@
+{
+  "argv": [
+    "claude",
+    "compact_handoff"
+  ],
+  "env": {},
+  "now": "2026-01-05T00:00:00Z",
+  "kind": "hook",
+  "stdin": "{\"hook_event_name\":\"SessionStart\",\"source\":\"compact\",\"cwd\":\"<HOME>/work\"}",
+  "cwd": "work"
+}

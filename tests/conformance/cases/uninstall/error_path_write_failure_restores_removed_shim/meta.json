@@ -1,0 +1,8 @@
+{
+  "intended_change": null,
+  "decision": null,
+  "note": "V5-06 · V5-14(SEC-03 ⑧ · PLAN_v2.md 4.8절)에서 clew uninstall은 등급 2(OS 인증) 작업으로 전환되어 파일·PATH 변경 전에 무인 --yes 승인을 즉시 거부한다 [VER2-19 (PLAN_v2.md 4.8절 · 5.3절 SEC-03 ⑧ · 6장 V5-06 · V5-14)]",
+  "platforms": [
+    "windows"
+  ]
+}

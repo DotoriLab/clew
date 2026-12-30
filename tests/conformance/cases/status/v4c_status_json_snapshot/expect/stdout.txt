@@ -1,0 +1,68 @@
+{
+  "v": 1,
+  "pending_count": 1,
+  "rule_count": 1,
+  "last_signal": "2026-01-15T11:30:00Z",
+  "collection": {
+    "enabled": true,
+    "consent": "yes",
+    "paused": false,
+    "text": "켜짐"
+  },
+  "signals": [
+    {
+      "agent": "claude",
+      "count": 2,
+      "first_ts": "2026-01-14T10:00:00Z",
+      "last_ts": "2026-01-15T11:30:00Z"
+    },
+    {
+      "agent": "codex",
+      "count": 0,
+      "first_ts": null,
+      "last_ts": null
+    },
+    {
+      "agent": "antigravity",
+      "count": 0,
+      "first_ts": null,
+      "last_ts": null
+    }
+  ],
+  "active_modes": [
+    "core",
+    "qa"
+  ],
+  "available_modes": [
+    "core",
+    "ui",
+    "motion",
+    "brand",
+    "hwpx",
+    "office",
+    "ponytail",
+    "egm",
+    "qa",
+    "obsidian",
+    "research",
+    "security",
+    "backend",
+    "mobile",
+    "infra",
+    "hw"
+  ],
+  "pool_skill_count": 1,
+  "token_costs": [
+    {
+      "agent": "claude",
+      "region_bytes": 7,
+      "region_tokens": 3,
+      "file_bytes": 45,
+      "file_tokens": 12,
+      "skill_tokens": 2,
+      "agent_tokens": 0,
+      "total_tokens": 14,
+      "synced": true
+    }
+  ]
+}

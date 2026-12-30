@@ -1,0 +1,19 @@
+{
+  "v": 1,
+  "profile": {
+    "agents": [
+      "claude"
+    ],
+    "language": "ko",
+    "extras": [
+      "git-safety"
+    ]
+  },
+  "rules": {
+    "10-coding.md": "# 코딩 원칙\n- 최소 변경만 적용한다.\n"
+  },
+  "packs": [
+    "spec",
+    "anvil"
+  ]
+}

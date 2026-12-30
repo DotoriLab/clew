@@ -1,0 +1,1 @@
+{"hookSpecificOutput":{"additionalContext":"# 프로젝트 규칙 (clew project)\n\n## coding-style\n\n모든 함수에 타입 힌트를 적는다.\n","hookEventName":"SessionStart"}}

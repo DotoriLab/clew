@@ -1,0 +1,10 @@
+{
+  "dev_repo_root": "<REPO_ROOT>",
+  "vault_files": [
+    "<HOME>/vault/AGENTS.md"
+  ],
+  "made_dirs": [
+    "<HOME>/.codex/rules"
+  ],
+  "path_added": true
+}

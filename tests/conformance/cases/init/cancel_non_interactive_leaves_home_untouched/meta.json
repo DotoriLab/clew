@@ -1,0 +1,8 @@
+{
+  "intended_change": null,
+  "decision": null,
+  "note": "V5-14 확인 함수 통합 및 V7-02 · V7-07(VER2-21) 네이티브 고정 진입점 미리보기로 골든 확정",
+  "platforms": [
+    "windows"
+  ]
+}

@@ -1,0 +1,7 @@
+p-ok  MIT  1111111  claude  설치됨
+p-diff  MIT  2222222  claude  다른 커밋
+p-foreign  MIT  3333333  claude  비-clew 폴더
+p-part  MIT  4444444  claude,codex  일부
+p-pool  MIT  5555555  claude  설치됨 (풀)
+p-bundle  MIT  6666666  claude  설치됨
+ext-custom  external  <GIT_SHA>  -  설치됨 (외부)

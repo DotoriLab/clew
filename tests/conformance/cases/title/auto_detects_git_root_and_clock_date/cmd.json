@@ -1,0 +1,15 @@
+{
+  "argv": [
+    "title",
+    "시계",
+    "주입",
+    "점검"
+  ],
+  "env": {},
+  "now": "2026-01-02T03:04:05Z",
+  "kind": "cli",
+  "cwd": "my-repo/packages/sub",
+  "git_init": [
+    "my-repo"
+  ]
+}

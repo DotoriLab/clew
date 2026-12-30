@@ -1,0 +1,4 @@
+실행할 공식 CLI 명령:
+  - claude mcp remove --scope user qmd
+대화형 터미널이 아니라 진행하지 않는다. 사람이 PowerShell · cmd에서 직접 실행한다.
+취소했다. 실행한 명령이 없다.

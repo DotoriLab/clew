@@ -1979,6 +1979,7 @@ pub(super) fn run_rm_sync(args: &[String], cwd: &Path, ctx: &ExecCtx) -> (i32, S
     }
     let mut code = 0;
     let mut err = String::new();
+    let mut validated = Vec::with_capacity(paths.len());
     for raw in paths {
         if raw.is_empty() {
             if !force {
@@ -2022,6 +2023,15 @@ pub(super) fn run_rm_sync(args: &[String], cwd: &Path, ctx: &ExecCtx) -> (i32, S
                 continue;
             }
         }
+        validated.push((raw, clean));
+    }
+    if !validated.is_empty() {
+        let os_args: Vec<std::ffi::OsString> = args.iter().map(std::ffi::OsString::from).collect();
+        if let Err(msg) = crate::clew_guard::check_argv(Path::new("rm"), &os_args, cwd) {
+            return (1, String::new(), format!("{err}{msg}\n"));
+        }
+    }
+    for (raw, clean) in validated {
         let meta = match fs::symlink_metadata(&clean) {
             Ok(m) => m,
             Err(e) if e.kind() == io::ErrorKind::NotFound => {

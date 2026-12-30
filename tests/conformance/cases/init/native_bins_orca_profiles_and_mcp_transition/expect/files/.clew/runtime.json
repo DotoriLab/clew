@@ -1,0 +1,20 @@
+{
+  "future_unknown_key": {
+    "keep": true
+  },
+  "dev_repo_root": "<REPO_ROOT>",
+  "bin_hashes": {
+    "clew-hook": "d7d12fae5d5240d8523d3ab432d0ff5d9b3ba726f972218714943be0902df4f2",
+    "clew-sh": "859816b899f4414f5c5b943f180e5e8b007af67c39edc19bebbd811760657d67",
+    "clew": "33b476cacf38c68c413782cd0875e5bf90f07efef1a2284ed72e3f16a5e38cce"
+  },
+  "mcp_prev_commands": {
+    "<HOME>/.gemini/config/mcp_config.json": "D:/gone/clew-sh.exe",
+    "<HOME>/.claude.json": "<HOME>/prev_bin/clew-sh.exe",
+    "<HOME>/.codex/config.toml": "D:/gone/clew-sh.exe"
+  },
+  "made_dirs": [
+    "<HOME>/.codex/rules"
+  ],
+  "path_added": true
+}

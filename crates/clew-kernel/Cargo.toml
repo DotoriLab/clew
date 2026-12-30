@@ -1,0 +1,11 @@
+[package]
+name = "clew-kernel"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+
+[dependencies]
+clew-contracts = { workspace = true }
+clew-platform = { workspace = true }
+toml_edit = { workspace = true }

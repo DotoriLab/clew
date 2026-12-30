@@ -1,0 +1,16 @@
+{
+  "v": 1,
+  "packs": [
+    {
+      "name": "Demo",
+      "kind": "skill",
+      "description": "시험 스킬 팩",
+      "license": "MIT",
+      "commit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "source": "https://example.invalid/demo.git",
+      "agents": [
+        "claude"
+      ]
+    }
+  ]
+}

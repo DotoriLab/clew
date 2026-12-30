@@ -1,0 +1,11 @@
+id: 20260110T010000Z-aaaaaa
+kind: replace
+agent: claude
+created: <TIMESTAMP>
+summary: 규칙 다듬기
+
+--- rules/20260101T000000Z-abcdef.md (지금)
++++ rules/20260101T000000Z-abcdef.md (제안)
+@@ -1 +1 @@
+-옛 규칙 본문이다.
++새 규칙 본문이다.

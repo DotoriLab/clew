@@ -1,0 +1,5 @@
+{
+  "intended_change": null,
+  "decision": null,
+  "note": "V5-16(PLAN_v2.md 5.5절 · P4)에서 최상위 비객체(JSON 배열) 도구 입력을 해석 실패로 분류해 warn 모드에서는 통과(0B)하며 hook_errors에 ValueError를 기록한다 [VER2-19 (PLAN_v2.md 5.5절 · 6장 V5-16 / P4)]"
+}

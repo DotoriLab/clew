@@ -1,0 +1,1 @@
+{"hookSpecificOutput":{"hookEventName":"PreToolUse","permissionDecision":"deny","permissionDecisionReason":"[clew-guard:internal-error] 안전 가드 내부 오류가 발생했습니다."}}

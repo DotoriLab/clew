@@ -1,0 +1,10 @@
+{
+  "<PROOF_KEY_16HEX>": {
+    "at": "2026-01-15T12:00:00Z",
+    "changed_during_run": true,
+    "cmd": "git checkout -q a.txt",
+    "files": 1,
+    "hash": "869caca93afa5466e31add37",
+    "returncode": 0
+  }
+}

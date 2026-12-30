@@ -1,0 +1,1 @@
+update 실패: git 저장소가 아니다: <HOME>/work/repo

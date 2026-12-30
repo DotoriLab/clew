@@ -1,0 +1,5 @@
+{
+  "intended_change": null,
+  "decision": null,
+  "note": "V4-14에서 clew status --json이 schemas/snapshot.json 스키마 10개 필수 필드와 일치하는 읽기 전용 상태 스냅샷을 출력한다 [PLAN_v2.md 6장 V4c (V4-11..14)]"
+}

@@ -1,0 +1,18 @@
+core         [기본]  spec, anvil, handoff, ship, maestro, evolve, senior-workflow
+ui           [기본]  frontend-design, clash, nothing-design, impeccable, apple-design, emil-design-eng, design-taste-frontend, design, design-system, ui-styling, pick-ui-library, break-ui, unslop
+motion       [기본]  animate, animation-performance, animation-vocabulary, choreograph, find-animation-opportunities, gestures, improve-animations, remove-animations, review-animations
+brand        [기본]  stageshow, anatomy, brand, banner-design, hallmark, learn-taste, prototype, artifact-emulator
+hwpx         [기본]  gongmun-style, hwpx-core, hwpx-edit, hwpx-from-image, hwpx-gongmun, hwpx-objects, hwpx-page, hwpx-readability, hwpx-security, hwpx-table, hwpx-text
+office       [기본]  folio, tone, humanizer, humanize-korean, docx, pdf, pptx, xlsx, slides
+ponytail     [기본]  ponytail, ponytail-audit, ponytail-debt, ponytail-gain, ponytail-help, ponytail-review, ponytail-task-to-pr
+egm          [기본]  blueprint, egm, egm-bootstrap, egm-brainstorm, egm-draft, egm-drift-report, egm-lite, egm-resolve, egm-review, egm-review-loop
+qa           [기본]  improve, comb, stack-craft, qa-guard
+obsidian     [기본]  recall, defuddle, json-canvas, knap, obsidian-bases, obsidian-cli, obsidian-headless, obsidian-markdown
+research     [기본]  assay, stem, graphify, refresh, ai-ml
+security     [기본]  sec-audit
+backend      [기본]  backend-db, stack-craft
+mobile       [기본]  mobile-app, stack-craft
+infra        [기본]  infra-ops, sec-audit
+hw           [기본]  wire, anatomy
+all          [기본]  *
+mywork       [사용자]  anvil, clash, evolve, spec

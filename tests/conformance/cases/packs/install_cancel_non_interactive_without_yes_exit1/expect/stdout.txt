@@ -1,0 +1,8 @@
+name: demo
+description: 시험 스킬 팩
+source: file:///<HOME>/remotes/demo
+commit: <GIT_SHA>
+license: MIT
+  <HOME>/.claude/skills/demo (없음)
+대화형 터미널이 아니라 진행하지 않는다. 사람이 PowerShell · cmd에서 직접 실행한다.
+취소했다. 바꾼 것이 없다.

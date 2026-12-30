@@ -1,0 +1,1 @@
+{"language": "ko", "agents": ["claude"], "orca": {"vault": "{{NATIVE_HOME_JSON:new_vault}}"}}

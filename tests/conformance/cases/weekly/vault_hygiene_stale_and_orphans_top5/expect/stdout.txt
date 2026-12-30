@@ -1,0 +1,6 @@
+=== clew 주간 위생 점검 (읽기 전용 · 자동 수정 없음) ===
+- 전역 규칙 평균: 약 1997 tok/턴 (에이전트 1개)
+- 진화 대기열: 0건 (`clew pending` 또는 clew-ui 대시보드에서 확인)
+- 볼트 위생: 전체 10개 · 60일+ 노후 6개 · 고아(인링크 0) 6개
+  노후 상위 5개: orphan_01.md, orphan_02.md, orphan_03.md, orphan_04.md, orphan_05.md
+  고아 상위 5개: orphan_01.md, orphan_02.md, orphan_03.md, orphan_04.md, orphan_05.md

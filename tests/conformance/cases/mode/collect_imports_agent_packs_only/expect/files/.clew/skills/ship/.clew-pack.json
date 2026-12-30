@@ -1,0 +1,10 @@
+{
+  "v": 1,
+  "name": "ship",
+  "source": "local",
+  "commit": null,
+  "license": "MIT",
+  "files": {
+    "SKILL.md": "323bdff9b361abc6593262967ea0f75e46bf6c5a134b2f1184f00ec68008287c"
+  }
+}

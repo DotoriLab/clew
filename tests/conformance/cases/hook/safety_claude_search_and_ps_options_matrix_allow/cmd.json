@@ -1,0 +1,10 @@
+{
+  "argv": [
+    "claude",
+    "token_gate"
+  ],
+  "env": {},
+  "now": "2026-01-05T00:00:00Z",
+  "kind": "hook",
+  "stdin": "{\"tool_name\": \"Bash\", \"tool_input\": {\"command\": \"rg -m 5 -m5 -- KEY README.md && rg --glob && grep --reg=KEY --exclude-dir .bak_cache -rn README.md && grep --exclude && findstr /i KEY README.md && Select-String -- KEY README.md && Select-String -Pattern KEY -Path README.md -Encoding utf8 -Include *.md -Exclude a.bak,b.bak && Get-Content -- README.md && Get-Content -Path:README.md -Exclude:a.bak,b.bak && cat -n -Path:README.md\"}}"
+}

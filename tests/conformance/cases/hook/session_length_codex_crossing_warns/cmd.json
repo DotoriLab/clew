@@ -1,0 +1,13 @@
+{
+  "argv": [
+    "codex",
+    "session_length"
+  ],
+  "env": {},
+  "now": "2026-01-05T00:00:00Z",
+  "kind": "hook",
+  "stdin": "{\"transcript_path\":\"<HOME>/work/t.jsonl\",\"session_id\":7}",
+  "truncate_files": {
+    "work/t.jsonl": 2600000
+  }
+}

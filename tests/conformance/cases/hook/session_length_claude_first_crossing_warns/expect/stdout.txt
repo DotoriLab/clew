@@ -1,0 +1,1 @@
+세션 기록이 1.8MB다. 매 턴 전체를 다시 읽어 토큰이 크게 든다. 사용자에게 /compact를 부탁하지 말고, 지금 일 단위를 끝낸 뒤 HANDOFF.compact.md(또는 HANDOFF.md)를 쓰고 직접 /compact(Orca 채팅은 orca agent send orca_session_id:<자기 ID> "/compact")를 실행한다. 직전에 이미 압축했으면 건너뛴다.

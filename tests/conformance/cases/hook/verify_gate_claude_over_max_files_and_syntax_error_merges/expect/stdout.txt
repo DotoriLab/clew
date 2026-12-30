@@ -1,0 +1,1 @@
+{"decision":"block","reason":"수정한 Python 파일에 구문 오류가 있다: f00.py:1. 수정하고 다시 확인한다.","systemMessage":"clew verify-gate: 변경 .py 파일 21개 중 앞 20개만 구문 검사했다"}

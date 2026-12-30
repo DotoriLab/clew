@@ -1,0 +1,8 @@
+{
+  "intended_change": null,
+  "decision": null,
+  "note": "레거시 wisp approve 커밋 식별 및 등급 2 비대화형 승인 거부 검증",
+  "ignore_files": [
+    ".clew/clew.lock"
+  ]
+}

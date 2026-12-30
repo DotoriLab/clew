@@ -1,0 +1,34 @@
+{
+  "argv": [
+    "update",
+    "--yes"
+  ],
+  "env": {
+    "CLEW_TEST_UPDATE_REPO": "<HOME>/work/repo"
+  },
+  "kind": "cli",
+  "now": "2026-01-15T12:00:00Z",
+  "git_init": [
+    {
+      "dir": "work/repo",
+      "commit_files": [
+        "README.md"
+      ],
+      "upstream_name": "up_ignore_conflict.git",
+      "upstream_commits": [
+        {
+          "message": "새 파일",
+          "files": {
+            "local.ignore": "from upstream\n"
+          }
+        }
+      ],
+      "git_exclude": [
+        "local.ignore"
+      ],
+      "write_after_commit": {
+        "local.ignore": "keep my local file\n"
+      }
+    }
+  ]
+}

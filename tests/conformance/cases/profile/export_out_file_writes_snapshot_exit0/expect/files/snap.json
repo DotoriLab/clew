@@ -1,0 +1,25 @@
+{
+  "packs": [
+    "spec"
+  ],
+  "profile": {
+    "agents": [
+      "claude",
+      "codex"
+    ],
+    "extras": [
+      "git-safety"
+    ],
+    "language": "ko",
+    "orca": {
+      "roles": {
+        "구현": "Codex",
+        "설계 · 조사": "Claude"
+      }
+    }
+  },
+  "rules": {
+    "00-safety.md": "# 핵심 안전\n- 파괴적 명령 전 확인한다.\n"
+  },
+  "v": 1
+}

@@ -1,0 +1,16 @@
+{
+  "v": 1,
+  "id": "20261227T030000Z-a1b2c3",
+  "created": "2026-12-27T03:00:00Z",
+  "agent": "claude",
+  "kind": "append",
+  "summary": "명령 실행 전 작업 폴더를 먼저 확인한다",
+  "preview": "+ 새 규칙 20261227T030000Z-a1b2c3\n+ - 명령 실행 전 작업 폴더를 확인한다.",
+  "payload": {
+    "target": "rules/20261227T030000Z-a1b2c3.md",
+    "op": "append",
+    "text": "- 명령 실행 전 작업 폴더를 확인한다."
+  },
+  "snoozed_until": "2026-12-30T03:00:00Z",
+  "future_queue_meta": "keep"
+}

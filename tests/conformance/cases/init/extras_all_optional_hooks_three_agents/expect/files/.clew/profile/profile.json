@@ -1,0 +1,20 @@
+{
+  "language": "ko",
+  "agents": [
+    "claude",
+    "codex",
+    "antigravity"
+  ],
+  "extras": [
+    "codex-rules",
+    "token-gate-claude",
+    "token-gate-codex",
+    "token-gate-antigravity",
+    "session-length-claude",
+    "session-length-codex",
+    "project-rules",
+    "verify-gate",
+    "reply-guard",
+    "compact-handoff"
+  ]
+}

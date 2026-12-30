@@ -1,0 +1,10 @@
+{
+  "v": 1,
+  "name": "frontend-design",
+  "source": "local",
+  "commit": null,
+  "license": "MIT",
+  "files": {
+    "SKILL.md": "122deb58e20078d221e120a4a394c7111b16543e960079adf5c4683eddef3fdd"
+  }
+}

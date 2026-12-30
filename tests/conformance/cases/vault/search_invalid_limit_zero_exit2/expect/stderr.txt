@@ -1,0 +1,2 @@
+usage: clew vault search [-h] [--limit LIMIT] [--no-sync] query [query ...]
+clew vault search: error: argument --limit: 1 이상의 정수여야 한다.

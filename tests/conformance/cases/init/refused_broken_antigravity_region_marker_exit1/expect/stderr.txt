@@ -1,0 +1,2 @@
+설치 실패: <HOME>/.gemini/config/GEMINI.md: 관리 구간 마커가 깨졌다 (BEGIN 1개, END 0개). 파일을 직접 고친다.
+원인을 고친 뒤 `clew init`을 다시 실행한다 (다시 실행해도 결과는 같다).

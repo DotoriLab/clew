@@ -496,39 +496,18 @@ pub fn resolve_executable(
         .map(|(_, v)| v.as_os_str());
     let path_hash = path_var.map(hash_os_str).unwrap_or(0);
     let pathext_key = exts.join(";");
-    let path_has_relative = path_var
-        .map(|pv| {
-            std::env::split_paths(pv).any(|seg| !seg.as_os_str().is_empty() && seg.is_relative())
-        })
-        .unwrap_or(false);
-    let cwd_key = cwd.to_string_lossy().to_ascii_lowercase();
     let cmd_key = raw.to_ascii_lowercase();
     let cache = PATH_CACHE.get_or_init(|| parking_lot::RwLock::new(HashMap::new()));
 
     // Phase 1: short read-lock RAM lookup (zero disk syscalls while locked).
-    let candidate_hit: Option<(bool, CachedPathEntry)> = {
+    let candidate_hit: Option<CachedPathEntry> = {
         let guard = cache.read();
-        let cwd_lookup = BorrowedPathKey(path_hash, &pathext_key, &cwd_key, &cmd_key);
-        if let Some(entry) = guard.get(&cwd_lookup as &dyn PathCacheLookup) {
-            Some((true, entry.clone()))
-        } else if !path_has_relative {
-            let global_lookup = BorrowedPathKey(path_hash, &pathext_key, "", &cmd_key);
-            guard
-                .get(&global_lookup as &dyn PathCacheLookup)
-                .map(|entry| (false, entry.clone()))
-        } else {
-            None
-        }
+        let global_lookup = BorrowedPathKey(path_hash, &pathext_key, "", &cmd_key);
+        guard.get(&global_lookup as &dyn PathCacheLookup).cloned()
     };
 
     // Phase 2: lock-free disk stat validation.
-    if let Some((is_cwd_specific, entry)) = candidate_hit {
-        // For global PATH entries, always check whether the current `cwd` shadows PATH locally.
-        if !is_cwd_specific {
-            if let Some(local_hit) = resolve_candidate_in_dir(&cwd.join(cmd_name), &exts) {
-                return Ok(local_hit);
-            }
-        }
+    if let Some(entry) = candidate_hit {
         let dirs_fresh = entry
             .prefix_dirs
             .iter()
@@ -540,30 +519,20 @@ pub fn resolve_executable(
         let stale_key = PathCacheKey {
             path_hash,
             pathext_key: pathext_key.clone(),
-            cwd_key: if is_cwd_specific {
-                cwd_key.clone()
-            } else {
-                String::new()
-            },
+            cwd_key: String::new(),
             cmd_key: cmd_key.clone(),
         };
         guard.remove(&stale_key);
     }
 
     let mut search_dirs: Vec<PathBuf> = Vec::new();
-    search_dirs.push(cwd.to_path_buf());
     if let Some(pv) = path_var {
         for seg in std::env::split_paths(pv) {
-            if seg.as_os_str().is_empty() {
+            if seg.as_os_str().is_empty() || !seg.is_absolute() {
                 continue;
             }
-            let dir = if seg.is_absolute() {
-                seg
-            } else {
-                cwd.join(seg)
-            };
-            if !search_dirs.iter().any(|d| d == &dir) {
-                search_dirs.push(dir);
+            if !search_dirs.iter().any(|d| d == &seg) {
+                search_dirs.push(seg);
             }
         }
     }
@@ -586,18 +555,11 @@ pub fn resolve_executable(
         if guard.len() >= 256 {
             guard.clear();
         }
-        let is_global = resolved.parent() != Some(cwd) && !path_has_relative;
-        let store_cwd = if is_global { String::new() } else { cwd_key };
-        // Drop caller's `cwd` (index 0) from global `prefix_dirs` so deleting caller1's
-        // directory does not spuriously invalidate global PATH hits for other cwds.
-        if is_global && !prefix_dirs.is_empty() && prefix_dirs[0].0 == cwd {
-            prefix_dirs.remove(0);
-        }
         guard.insert(
             PathCacheKey {
                 path_hash,
                 pathext_key,
-                cwd_key: store_cwd,
+                cwd_key: String::new(),
                 cmd_key,
             },
             CachedPathEntry {
@@ -609,7 +571,7 @@ pub fn resolve_executable(
     Ok(resolved)
 }
 
-/// Resolves ALL matching external executables across `cwd` and `PATH` (for `which -a`).
+/// Resolves ALL matching external executables across `PATH` (for `which -a`).
 pub fn resolve_all_executables(
     cmd_name: &OsStr,
     cwd: &Path,
@@ -634,19 +596,13 @@ pub fn resolve_all_executables(
         .find(|(k, _)| k.to_string_lossy().eq_ignore_ascii_case("PATH"))
         .map(|(_, v)| v.as_os_str());
     let mut search_dirs: Vec<PathBuf> = Vec::new();
-    search_dirs.push(cwd.to_path_buf());
     if let Some(pv) = path_var {
         for seg in std::env::split_paths(pv) {
-            if seg.as_os_str().is_empty() {
+            if seg.as_os_str().is_empty() || !seg.is_absolute() {
                 continue;
             }
-            let dir = if seg.is_absolute() {
-                seg
-            } else {
-                cwd.join(seg)
-            };
-            if !search_dirs.iter().any(|d| d == &dir) {
-                search_dirs.push(dir);
+            if !search_dirs.iter().any(|d| d == &seg) {
+                search_dirs.push(seg);
             }
         }
     }
@@ -902,6 +858,15 @@ fn build_env_block(env: &HashMap<OsString, OsString>) -> Vec<u16> {
         let upper = ks.to_ascii_uppercase();
         dedup.insert(upper, (k.clone(), v.clone()));
     }
+    // cmd.exe 등이 현재 폴더의 실행 파일을 먼저 집지 못하게 한다.
+    dedup
+        .entry("NODEFAULTCURRENTDIRECTORYINEXEPATH".to_string())
+        .or_insert_with(|| {
+            (
+                OsString::from("NoDefaultCurrentDirectoryInExePath"),
+                OsString::from("1"),
+            )
+        });
     let mut pairs: Vec<(String, OsString, OsString)> = dedup
         .into_iter()
         .map(|(upper, (k, v))| (upper, k, v))
@@ -1585,6 +1550,7 @@ impl ManagedChild {
         cwd: &Path,
         env: &HashMap<OsString, OsString>,
     ) -> Result<Self, String> {
+        crate::clew_guard::check_argv(program, args, cwd)?;
         let (actual_prog, cmdline_w) = resolve_direct_launch(program, args, env)?;
         Self::spawn_inner(&actual_prog, cmdline_w, cwd, env)
     }
@@ -1594,6 +1560,7 @@ impl ManagedChild {
         cwd: &Path,
         env: &HashMap<OsString, OsString>,
     ) -> Result<Self, String> {
+        crate::clew_guard::check_cmd_raw(command, cwd)?;
         let (comspec, cmdline_w) = build_cmd_raw_launch(command, env)?;
         Self::spawn_inner(&comspec, cmdline_w, cwd, env)
     }
@@ -2786,13 +2753,156 @@ mod tests {
             global_cmd.to_string_lossy().to_ascii_lowercase()
         );
 
-        // Second lookup from cwd2 (which contains a local shadowing binary) must return cwd2's tool!
+        // Second lookup from cwd2 (which contains a local shadowing binary) must ignore cwd2 and return PATH's global_cmd!
         let r2 = resolve_executable(OsStr::new(tool_name), &dir_cwd2, &env).unwrap();
         assert_eq!(
             r2.to_string_lossy().to_ascii_lowercase(),
-            local_cmd.to_string_lossy().to_ascii_lowercase()
+            global_cmd.to_string_lossy().to_ascii_lowercase()
         );
 
         let _ = std::fs::remove_dir_all(&base);
+    }
+
+    #[test]
+    fn v0_05_bypass_06_cwd_and_relative_path_ignored() {
+        struct Cleanup(PathBuf);
+        impl Drop for Cleanup {
+            fn drop(&mut self) {
+                let _ = std::fs::remove_dir_all(&self.0);
+            }
+        }
+        let base = std::env::temp_dir().join(format!("fastsh_v005_path_{}", std::process::id()));
+        let _cleanup = Cleanup(base.clone());
+        let _ = std::fs::remove_dir_all(&base);
+        let cwd_dir = base.join("cwd");
+        let rel_dir = cwd_dir.join("rel_bin");
+        let abs_dir = base.join("abs_bin");
+        std::fs::create_dir_all(&rel_dir).unwrap();
+        std::fs::create_dir_all(&abs_dir).unwrap();
+
+        let cwd_git = cwd_dir.join("git.exe");
+        let rel_git = rel_dir.join("git.exe");
+        let abs_git = abs_dir.join("git.exe");
+        let local_only = cwd_dir.join("only_in_cwd.exe");
+        for p in [&cwd_git, &rel_git, &abs_git, &local_only] {
+            std::fs::write(p, b"MZ").unwrap();
+        }
+
+        let path_val = format!("rel_bin;.;{}", abs_dir.display());
+        let mut env = HashMap::new();
+        env.insert(OsString::from("PATH"), OsString::from(path_val));
+        env.insert(OsString::from("PATHEXT"), OsString::from(".EXE;.CMD"));
+
+        // 경로 구분자가 있는 이름은 지금처럼 현재 폴더 기준으로 찾는다.
+        assert!(resolve_executable(OsStr::new("./only_in_cwd.exe"), &cwd_dir, &env).is_ok());
+
+        let resolved = resolve_executable(OsStr::new("git"), &cwd_dir, &env).unwrap();
+        assert_eq!(
+            resolved.to_string_lossy().to_ascii_lowercase(),
+            abs_git.to_string_lossy().to_ascii_lowercase(),
+            "V0-05: 경로 구분자가 없는 이름은 현재 폴더와 상대 PATH를 건너뛰고 절대 PATH만 찾아야 함"
+        );
+
+        let all = resolve_all_executables(OsStr::new("git"), &cwd_dir, &env);
+        assert_eq!(
+            all,
+            vec![abs_git],
+            "V0-05: resolve_all_executables도 현재 폴더와 상대 PATH를 건너뛰어야 함"
+        );
+        assert!(
+            resolve_executable(OsStr::new("only_in_cwd"), &cwd_dir, &env).is_err(),
+            "V0-05: 현재 폴더에만 있는 실행 파일은 이름만으로 찾지 못해야 함"
+        );
+    }
+
+    #[tokio::test]
+    async fn sec_9_cmd_cwd() {
+        struct Cleanup(PathBuf);
+        impl Drop for Cleanup {
+            fn drop(&mut self) {
+                let _ = std::fs::remove_dir_all(&self.0);
+            }
+        }
+        let dir = std::env::temp_dir().join(format!("clew_sec9_{}", std::process::id()));
+        let _cleanup = Cleanup(dir.clone());
+        let _ = std::fs::remove_dir_all(&dir);
+        std::fs::create_dir_all(&dir).unwrap();
+        std::fs::write(dir.join("clewprobe.bat"), "@echo off\r\necho HIJACK\r\n").unwrap();
+
+        let comspec = resolve_comspec(&cached_process_env());
+        let mut clean_env = cached_process_env();
+        clean_env.retain(|k, _| {
+            !k.to_string_lossy()
+                .eq_ignore_ascii_case("NoDefaultCurrentDirectoryInExePath")
+        });
+        let abort = AtomicBool::new(false);
+
+        let bare = run_external::<std::io::Empty>(
+            &comspec,
+            &[
+                OsString::from("/d"),
+                OsString::from("/c"),
+                OsString::from("clewprobe"),
+            ],
+            &dir,
+            &clean_env,
+            None,
+            Some(Instant::now() + Duration::from_secs(5)),
+            &abort,
+            None,
+        )
+        .unwrap();
+        let bare_out = String::from_utf8_lossy(&bare.stdout);
+        assert!(
+            !bare_out.contains("HIJACK"),
+            "sec_9: cmd /c clewprobe 에서 현재 폴더의 clewprobe.bat이 실행되면 안 됨 (stdout={bare_out:?})"
+        );
+
+        let dot_slash = run_external::<std::io::Empty>(
+            &comspec,
+            &[
+                OsString::from("/d"),
+                OsString::from("/c"),
+                OsString::from(".\\clewprobe"),
+            ],
+            &dir,
+            &clean_env,
+            None,
+            Some(Instant::now() + Duration::from_secs(5)),
+            &abort,
+            None,
+        )
+        .unwrap();
+        let dot_out = String::from_utf8_lossy(&dot_slash.stdout);
+        assert!(
+            dot_out.contains("HIJACK"),
+            "sec_9: cmd /c .\\clewprobe 는 실행되어야 함 (stdout={dot_out:?})"
+        );
+
+        let dir_str = dir.to_string_lossy().to_string();
+        let shell_bare = crate::shell::run_command_with_root(
+            "cmd /c \"clewprobe\"",
+            Some(&dir_str),
+            None,
+            Some(&dir),
+        )
+        .await
+        .unwrap();
+        assert!(
+            !shell_bare.stdout.contains("HIJACK"),
+            "sec_9: run_command_with_root cmd /c \"clewprobe\" 에서 HIJACK이 나오면 안 됨"
+        );
+        let shell_dot = crate::shell::run_command_with_root(
+            "cmd /c \".\\clewprobe\"",
+            Some(&dir_str),
+            None,
+            Some(&dir),
+        )
+        .await
+        .unwrap();
+        assert!(
+            shell_dot.stdout.contains("HIJACK"),
+            "sec_9: run_command_with_root cmd /c \".\\clewprobe\" 는 HIJACK이 나와야 함"
+        );
     }
 }

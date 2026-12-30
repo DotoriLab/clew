@@ -1,0 +1,36 @@
+{
+  "v": 1,
+  "files": {
+    "broken.py": [
+      {
+        "kind": "func",
+        "name": "ok_before",
+        "line": 1
+      }
+    ],
+    "gone.py": [
+      {
+        "kind": "func",
+        "name": "vanished",
+        "line": 1
+      }
+    ],
+    "mod.py": [
+      {
+        "kind": "class",
+        "name": "A",
+        "line": 1
+      },
+      {
+        "kind": "method",
+        "name": "A.keep",
+        "line": 2
+      },
+      {
+        "kind": "method",
+        "name": "A.drop",
+        "line": 4
+      }
+    ]
+  }
+}

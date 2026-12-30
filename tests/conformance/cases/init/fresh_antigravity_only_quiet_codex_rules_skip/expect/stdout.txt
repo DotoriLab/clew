@@ -1,0 +1,16 @@
+clew가 아래를 만들거나 바꾼다.
+  - <HOME>/.clew/profile (로컬 git)
+  - <HOME>/.clew/runtime.json
+  - <HOME>/AppData/Local/clew/state.json (신호의 프로젝트 해시용 salt)
+  - <HOME>/.clew/bin/clew
+  - <HOME>/.clew/bin/clew-hook
+  - 사용자 PATH에 <HOME>/.clew/bin 추가
+  - <HOME>/.gemini/config/GEMINI.md (CLEW 관리 구간만)
+  - <HOME>/.gemini/config/hooks.json (clew 훅 항목만)
+  - <HOME>/.gemini/config/skills/evolve (evolve 스킬)
+Orca Claude 채팅은 새로 시작하는 세션부터 훅이 돈다 (Orca가 `~/.claude` 설정을 복사한다)
+썼다: <HOME>/.gemini/config/GEMINI.md
+썼다: <HOME>/.gemini/config/hooks.json
+썼다: <HOME>/.gemini/config/skills/evolve/SKILL.md
+설치 끝. 새 터미널에서 `clew doctor`를 실행한다.
+수집은 꺼져 있다. 켜기: clew privacy consent

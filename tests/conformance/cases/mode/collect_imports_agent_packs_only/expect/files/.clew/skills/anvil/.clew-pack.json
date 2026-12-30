@@ -1,0 +1,10 @@
+{
+  "v": 1,
+  "name": "anvil",
+  "source": "local",
+  "commit": null,
+  "license": "MIT",
+  "files": {
+    "SKILL.md": "f37c15f6d529868e7848a52cab402f79b57308bcde3a20a13b8097ea1e8b5f47"
+  }
+}

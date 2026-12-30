@@ -1,0 +1,21 @@
+활성 모드: all
+공용 스킬 풀 (~/.clew/skills/): 2개
+에이전트별 활성 스킬: claude 2개 · codex 1개 · antigravity 0개
+사용 가능 모드:
+  * core       (7개 정의)
+  * ui         (13개 정의)
+  * motion     (9개 정의)
+  * brand      (8개 정의)
+  * hwpx       (11개 정의)
+  * office     (9개 정의)
+  * ponytail   (7개 정의)
+  * egm        (10개 정의)
+  * qa         (4개 정의)
+  * obsidian   (8개 정의)
+  * research   (5개 정의)
+  * security   (1개 정의)
+  * backend    (2개 정의)
+  * mobile     (2개 정의)
+  * infra      (2개 정의)
+  * hw         (2개 정의)
+예시: clew mode core | clew mode core +design | clew mode +docs | clew mode -docs | clew mode all

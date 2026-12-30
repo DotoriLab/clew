@@ -1,0 +1,1 @@
+{"language": "ko", "agents": ["claude", "codex", "antigravity"], "extras": ["token-gate-claude"], "safety_gate_mode": "off"}

@@ -1,0 +1,11 @@
+{
+  "theme": "dark",
+  "mcpServers": {
+    "clew-sh": {
+      "command": "<HOME>/.clew/bin/clew-sh.exe",
+      "args": [
+        "mcp"
+      ]
+    }
+  }
+}

@@ -1,0 +1,2 @@
+#!/bin/sh
+echo '{"v": 1, "agent_proposals": []}'

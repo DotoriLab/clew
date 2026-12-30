@@ -1,0 +1,8 @@
+{
+  "intended_change": null,
+  "decision": null,
+  "note": "V6-09 · V6-05에서 볼트 검색이 SQLite FTS5 파생 캐시 없이 순수 Rust 직접 훑기로 전환되어 vault reindex가 직접 훑기 모드와 유효 문서 수를 안내한다 [VER2-20 (PLAN_v2.md 6장 V6-05 · V6-09)]",
+  "ignore_files": [
+    "_local_clew/vault_index.sqlite3*"
+  ]
+}

@@ -1,0 +1,1 @@
+{"mcpServers": {"other": {"command": "npx"}, "clew-sh": {"command": "{{NATIVE_HOME_JSON:.clew/bin/__EXE_clew-sh__}}", "args": ["mcp"]}}}

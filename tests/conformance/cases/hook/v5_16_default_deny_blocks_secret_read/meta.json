@@ -1,0 +1,5 @@
+{
+  "intended_change": null,
+  "decision": null,
+  "note": "V5-16(결정 D15)에서 safety.json 기본 모드가 deny로 전환되어 profile.json 및 CLEW_SAFETY_MODE 미설정 시 Block 판정(cat .env)을 즉시 차단(1회 허용 안내 없음)한다 [VER2-19 (PLAN_v2.md 6장 V5-16 / D15)]"
+}

@@ -1,47 +1,53 @@
 //! 비밀값 마스킹 경계: 설정에서 읽은 문자열은 여기를 거쳐야 화면 문자열이 된다.
-//! 가능한 곳은 "보여도 되는 것만 고른다"(허용 목록). 자유 글(설명)만 패턴으로 가린다.
+//! 비밀 · 개인정보 패턴 판정은 자체 접두어 표를 두지 않고 `clew-security` 정본 엔진을 호출한다 (R2-N-07).
 
+use clew_contracts::ValueKind;
 use serde_json::Value;
 
 const MASK: &str = "***";
-const SECRET_PREFIXES: [&str; 11] = [
-    "sk-",
-    "sk_",
-    "ghp_",
-    "gho_",
-    "ghs_",
-    "github_pat_",
-    "xoxb-",
-    "xoxp-",
-    "AKIA",
-    "AIza",
-    "eyJ",
-];
 const SCRIPT_EXTENSIONS: [&str; 9] = [
     ".py", ".js", ".mjs", ".cjs", ".ps1", ".sh", ".cmd", ".bat", ".exe",
 ];
 
-fn looks_secret(part: &str) -> bool {
-    SECRET_PREFIXES.iter().any(|p| part.starts_with(p))
-        || (part.len() >= 32
-            && part
-                .chars()
-                .all(|c| c.is_ascii_alphanumeric() || "_-+".contains(c))
-            && part.chars().any(|c| c.is_ascii_digit()))
+fn is_secret_hit(s: &str) -> bool {
+    !s.is_empty()
+        && clew_security::scan_secrets(s, &[]).iter().any(|hit| {
+            matches!(
+                hit.kind,
+                ValueKind::Token
+                    | ValueKind::PrivateKey
+                    | ValueKind::SecretAssign
+                    | ValueKind::Email
+                    | ValueKind::HomePath
+                    | ValueKind::UncPath
+            )
+        })
 }
 
-pub fn text(input: &str) -> String {
-    let mut after_bearer = false;
-    let words: Vec<&str> = input
+fn looks_long_opaque_token(part: &str) -> bool {
+    part.len() >= 32
+        && part
+            .chars()
+            .all(|c| c.is_ascii_alphanumeric() || "_-+".contains(c))
+        && part.chars().any(|c| c.is_ascii_digit())
+}
+
+fn word_has_secret(word: &str) -> bool {
+    is_secret_hit(word)
+        || looks_long_opaque_token(word)
+        || word
+            .split(|c: char| "=:\"'`(),;<>[]{}/?&@".contains(c))
+            .any(|part| is_secret_hit(part) || looks_long_opaque_token(part))
+}
+
+fn mask_line(line: &str) -> String {
+    let mut after_auth = false;
+    let mut words: Vec<&str> = line
         .split_whitespace()
         .map(|word| {
-            let hide = after_bearer
-                || word
-                    .split(|c: char| "=:\"'`(),;<>[]{}/?&@".contains(c))
-                    .any(looks_secret);
-            after_bearer = word
-                .trim_matches(|c: char| !c.is_ascii_alphanumeric())
-                .eq_ignore_ascii_case("bearer");
+            let hide = after_auth || word_has_secret(word);
+            let bare = word.trim_matches(|c: char| !c.is_ascii_alphanumeric());
+            after_auth = bare.eq_ignore_ascii_case("bearer") || bare.eq_ignore_ascii_case("basic");
             if hide {
                 MASK
             } else {
@@ -49,7 +55,48 @@ pub fn text(input: &str) -> String {
             }
         })
         .collect();
-    words.join(" ")
+
+    let mut joined = words.join(" ");
+    if !is_secret_hit(&joined) {
+        return joined;
+    }
+
+    // 공백을 사이에 둔 대입(`api_key = "..."`) · 다중 단어 개인키 헤더(`-----BEGIN ... KEY-----`) 처리.
+    for win in [2usize, 3, 4, 5, 6] {
+        if words.len() < win {
+            continue;
+        }
+        for start in 0..=(words.len() - win) {
+            let slice = words[start..start + win].join(" ");
+            if is_secret_hit(&slice) {
+                if win <= 3 {
+                    words[start + win - 1] = MASK;
+                } else {
+                    for slot in &mut words[start..start + win] {
+                        *slot = MASK;
+                    }
+                }
+            }
+        }
+        joined = words.join(" ");
+        if !is_secret_hit(&joined) {
+            return joined;
+        }
+    }
+
+    MASK.to_string()
+}
+
+pub fn text(input: &str) -> String {
+    if input.contains('\n') {
+        input
+            .split('\n')
+            .map(|l| mask_line(l.trim_end_matches('\r')))
+            .collect::<Vec<_>>()
+            .join("\n")
+    } else {
+        mask_line(input)
+    }
 }
 
 fn base_name(path: &str) -> &str {

@@ -1,0 +1,2 @@
+usage: clew probe pack [-h] [--out JSON] [--verify JSON] [paths ...]
+clew probe pack: error: 대상 경로 또는 --verify <json>이 필요하다.

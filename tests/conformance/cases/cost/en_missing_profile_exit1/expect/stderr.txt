@@ -1,0 +1,1 @@
+cost failed: file not found (<HOME>/.clew/profile/profile.json). Run `clew init` first.

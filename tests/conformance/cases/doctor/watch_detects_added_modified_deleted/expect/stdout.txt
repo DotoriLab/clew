@@ -1,0 +1,5 @@
+외부 설정 변경 3건 감지 (비밀값은 출력하지 않음):
+  - [사라짐] <HOME>/.claude/CLAUDE.md
+  - [바뀜] <HOME>/.claude/settings.json
+  - [추가됨] <HOME>/.codex/AGENTS.md
+기준 갱신: clew doctor --snapshot

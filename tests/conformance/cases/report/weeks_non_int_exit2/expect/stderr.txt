@@ -1,0 +1,2 @@
+usage: clew report [-h] [--weeks N]
+clew report: error: argument --weeks: invalid int value: 'x'

@@ -1,0 +1,1 @@
+AI 심화 분석 불가: 로컬 claude/codex CLI 없음 (채팅에서 `/evolve`를 실행하세요)

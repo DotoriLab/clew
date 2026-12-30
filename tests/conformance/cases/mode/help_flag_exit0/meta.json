@@ -1,0 +1,5 @@
+{
+  "intended_change": null,
+  "decision": null,
+  "note": "V5-17에서 clew mode의 하위 경로로 safety [warn|deny|off]가 추가되어 도움말 사용법 줄이 갱신된다 [VER2-19 (PLAN_v2.md 6장 V5-17)]"
+}

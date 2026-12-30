@@ -1,0 +1,14 @@
+{
+  "v": 1,
+  "id": "20260110T010000Z-aaaaaa",
+  "created": "2026-01-10T00:00:00Z",
+  "agent": "claude",
+  "kind": "append",
+  "summary": "경고\u001b확인",
+  "preview": "+ 저장된 미리보기",
+  "payload": {
+    "target": "rules/20260110T010000Z-aaaaaa.md",
+    "op": "append",
+    "text": "# 새 섹션\n위 핵심 규칙을 보완한다."
+  }
+}

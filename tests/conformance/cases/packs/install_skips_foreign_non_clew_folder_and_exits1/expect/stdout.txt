@@ -1,0 +1,7 @@
+name: demo
+description: 시험 스킬 팩
+source: local
+commit: (저장소 커밋)
+license: MIT
+  <HOME>/.claude/skills/demo (비-clew 폴더)
+경고: <HOME>/.claude/skills/demo: clew 것이 아닌 같은 이름의 폴더가 있어 건너뛰었다

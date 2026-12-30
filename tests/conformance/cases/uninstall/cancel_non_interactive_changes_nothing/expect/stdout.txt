@@ -1,0 +1,5 @@
+clew 훅 항목, evolve 스킬, CLEW 관리 구간, clew.exe, clew.cmd, run.py, 사용자 PATH의 clew 폴더, .clew-bak 백업을 지운다. 수집을 멈춤으로 둔다.
+  - <HOME>/.claude/CLAUDE.md (CLEW 관리 구간만 지움)
+남긴다: <HOME>/.clew/profile · <HOME>/.clew/backup (팩 · 사용자가 고친 설치 파일의 사본)
+대화형 터미널이 아니라 진행하지 않는다. 사람이 PowerShell · cmd에서 직접 실행한다.
+취소했다. 바꾼 것이 없다.

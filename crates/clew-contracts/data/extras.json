@@ -1,0 +1,148 @@
+{
+  "version": 1,
+  "extra_names": [
+    "reply-guard",
+    "compact-handoff",
+    "token-gate-claude",
+    "token-gate-codex",
+    "token-gate-antigravity",
+    "session-length-claude",
+    "session-length-codex",
+    "verify-gate",
+    "project-rules",
+    "agents",
+    "codex-rules",
+    "clew-sh"
+  ],
+  "file_extras": [
+    "agents",
+    "codex-rules"
+  ],
+  "default_extras": [
+    "codex-rules"
+  ],
+  "unverified_extras": [
+    "token-gate-antigravity"
+  ],
+  "features": {
+    "token-gate": {
+      "kind": "token_gate",
+      "per_agent": true,
+      "agents": {
+        "claude": "token-gate-claude",
+        "codex": "token-gate-codex",
+        "antigravity": "token-gate-antigravity"
+      }
+    },
+    "session-length": {
+      "kind": "session_length",
+      "per_agent": true,
+      "agents": {
+        "claude": "session-length-claude",
+        "codex": "session-length-codex"
+      }
+    },
+    "verify-gate": {
+      "kind": "verify_gate",
+      "per_agent": false,
+      "agents": {
+        "claude": "verify-gate"
+      }
+    },
+    "project-rules": {
+      "kind": "project_rules",
+      "per_agent": false,
+      "agents": {
+        "claude": "project-rules"
+      }
+    },
+    "reply-guard": {
+      "kind": "reply_guard",
+      "per_agent": false,
+      "agents": {
+        "claude": "reply-guard"
+      }
+    },
+    "compact-handoff": {
+      "kind": "compact_handoff",
+      "per_agent": false,
+      "agents": {
+        "claude": "compact-handoff"
+      }
+    }
+  },
+  "hook_entries": {
+    "reply-guard": {
+      "agent": "claude",
+      "event": "Stop",
+      "matcher": null,
+      "kind": "reply_guard",
+      "timeout": 10,
+      "marker": "korean-reply-guard"
+    },
+    "compact-handoff": {
+      "agent": "claude",
+      "event": "SessionStart",
+      "matcher": "compact",
+      "kind": "compact_handoff",
+      "timeout": 15,
+      "marker": "read-handoff-after-compact"
+    },
+    "token-gate-claude": {
+      "agent": "claude",
+      "event": "PreToolUse",
+      "matcher": "Agent|Task|Bash|PowerShell",
+      "kind": "token_gate",
+      "timeout": 10,
+      "marker": "token-gate"
+    },
+    "token-gate-codex": {
+      "agent": "codex",
+      "event": "PreToolUse",
+      "matcher": "Agent|spawn_agent|Bash",
+      "kind": "token_gate",
+      "timeout": 10,
+      "marker": "token-gate"
+    },
+    "token-gate-antigravity": {
+      "agent": "antigravity",
+      "event": "PreToolUse",
+      "matcher": "run_command",
+      "kind": "token_gate",
+      "timeout": 10,
+      "marker": "token-gate"
+    },
+    "session-length-claude": {
+      "agent": "claude",
+      "event": "UserPromptSubmit",
+      "matcher": null,
+      "kind": "session_length",
+      "timeout": 10,
+      "marker": "session-length"
+    },
+    "session-length-codex": {
+      "agent": "codex",
+      "event": "UserPromptSubmit",
+      "matcher": null,
+      "kind": "session_length",
+      "timeout": 10,
+      "marker": "session-length"
+    },
+    "verify-gate": {
+      "agent": "claude",
+      "event": "Stop",
+      "matcher": null,
+      "kind": "verify_gate",
+      "timeout": 15,
+      "marker": "clew-verify-gate"
+    },
+    "project-rules": {
+      "agent": "claude",
+      "event": "SessionStart",
+      "matcher": null,
+      "kind": "project_rules",
+      "timeout": 10,
+      "marker": "clew-project-rules"
+    }
+  }
+}

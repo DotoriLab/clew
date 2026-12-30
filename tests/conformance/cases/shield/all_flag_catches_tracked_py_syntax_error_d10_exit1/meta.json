@@ -1,0 +1,8 @@
+{
+  "intended_change": null,
+  "decision": null,
+  "note": "D10(V6_spec.md 2.4절): .py 구문 검사는 Python 서브프로세스(py_compile) 또는 동등 검사기를 호출하며 괄호 안 세부 파서 문구는 구현기별 차분 확인 대상",
+  "ignore_files": [
+    "work/__pycache__/**"
+  ]
+}

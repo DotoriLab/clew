@@ -1,0 +1,19 @@
+{
+  "permissions": {
+    "allow": [
+      "Read"
+    ]
+  },
+  "hooks": {
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "my-custom-stop-hook"
+          }
+        ]
+      }
+    ]
+  }
+}

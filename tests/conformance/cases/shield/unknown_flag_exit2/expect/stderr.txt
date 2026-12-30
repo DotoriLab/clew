@@ -1,0 +1,2 @@
+usage: clew shield [-h] [--all] [--cwd CWD]
+clew shield: error: unrecognized arguments: --bad-flag

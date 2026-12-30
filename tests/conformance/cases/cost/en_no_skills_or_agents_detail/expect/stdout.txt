@@ -1,0 +1,3 @@
+claude: managed block 5 bytes ≈ 2 tokens · full file 43 bytes ≈ 11 tokens
+Total (managed block): ~2 tokens/turn (approx: 4 ASCII chars = 1 token, other 1 char = 1 token; Korean text may read ~20% lower than a real BPE tokenizer; measured against tiktoken cl100k_base)
+Skill/agent descriptions: none (0 skills · 0 agents)

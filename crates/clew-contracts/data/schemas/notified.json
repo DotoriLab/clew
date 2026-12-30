@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "contract_id": "notified",
+  "path_pattern": "<local_dir>/notified.<agent>.json",
+  "format": "json",
+  "preserve_unknown_fields": true,
+  "max_bytes": 4096,
+  "fields": {
+    "v": {
+      "type": "integer",
+      "required": true,
+      "description": "스키마 버전 (고정값 1)"
+    },
+    "last": {
+      "type": "string",
+      "required": true,
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$",
+      "description": "마지막 알림 UTC 시각"
+    },
+    "ids": {
+      "type": "array",
+      "required": false,
+      "description": "마지막 알림 시점에 알린 제안 ID 정렬 배열 (옛 파일은 생략 가능)"
+    }
+  },
+  "rules": [
+    "링크 파일이거나 4096바이트를 초과하면 손상된 것으로 간주하고 무시한다.",
+    "훅 경로 쓰기는 재시도 대기 없이 임시 파일(<name>.<pid>.tmp) 1회 원자 교체로 기록한다."
+  ]
+}

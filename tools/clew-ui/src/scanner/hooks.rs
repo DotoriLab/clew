@@ -1,8 +1,9 @@
-//! 세 에이전트의 훅과 보관(비활성) 훅.
+//! 세 에이전트의 훅과 보관(비활성) 훅 (`clew-agents::is_clew_hook_command` · `clew-kernel::settings_edit`).
 
 use super::{origin, ScanContext, SUMMARY_CHARS};
 use crate::mask;
 use crate::model::*;
+use clew_kernel::settings_edit::collect_commands_in_value;
 use serde_json::Value;
 use std::collections::HashMap;
 
@@ -93,28 +94,47 @@ fn scan_stashed(context: &mut ScanContext, seen: &mut Seen) {
     }
 }
 
-fn commands_in<'a>(value: &'a Value, found: &mut Vec<&'a str>) {
-    match value {
-        Value::Object(map) => {
-            for (key, child) in map {
-                match child.as_str() {
-                    Some(command) if key == "command" => found.push(command),
-                    _ => commands_in(child, found),
-                }
-            }
+fn bare_clew_hook_in_exec_position(command: &str) -> bool {
+    let mut from = 0usize;
+    while let Some(rel) = command[from..].find("clew-hook") {
+        let start = from + rel;
+        let end = start + "clew-hook".len();
+        let prev = command[..start].chars().next_back();
+        let next = command[end..].chars().next();
+        let after_ok = next
+            .map(|c| !(c.is_ascii_alphanumeric() || matches!(c, '_' | '.' | '-')))
+            .unwrap_or(true);
+        let before_ok = matches!(prev, Some('\\' | '/'))
+            || command[..start]
+                .trim_start()
+                .trim_start_matches(['"', '\''])
+                .is_empty();
+        if before_ok && after_ok {
+            return true;
         }
-        Value::Array(items) => items.iter().for_each(|item| commands_in(item, found)),
-        _ => {}
+        from = start + 1;
     }
+    false
+}
+
+pub(crate) fn is_clew_hook_command(command: &str) -> bool {
+    if !clew_agents::is_clew_hook_command(command) {
+        return false;
+    }
+    if command.contains("clew-hook.py")
+        || command.contains("clew-hook.exe")
+        || command.contains("clew.hook")
+    {
+        return true;
+    }
+    bare_clew_hook_in_exec_position(command)
 }
 
 fn hook_item(place: &Place, entry: &Value, enabled: bool, seen: &mut Seen) -> HarnessItem {
     let &Place { file, group, event } = place;
     let mut commands = Vec::new();
-    commands_in(entry, &mut commands);
-    let managed = commands
-        .iter()
-        .any(|c| c.contains("clew-hook.py") || c.contains("-m clew.hook"));
+    collect_commands_in_value(entry, &mut commands);
+    let managed = commands.iter().any(|c| is_clew_hook_command(c));
     let labels: Vec<String> = commands.iter().map(|c| mask::command_label(c)).collect();
     let summary = if labels.is_empty() {
         "command 없는 훅".into()
@@ -136,7 +156,6 @@ fn hook_item(place: &Place, entry: &Value, enabled: bool, seen: &mut Seen) -> Ha
         group.unwrap_or("")
     );
     let copies = seen.entry(base.clone()).or_default();
-    // 켜진 훅을 모두 읽은 뒤에 보관 훅을 읽으므로, 켜진 쪽의 순번은 total과 같다.
     let occurrence = if enabled {
         copies.total
     } else {
@@ -164,5 +183,40 @@ fn hook_item(place: &Place, entry: &Value, enabled: bool, seen: &mut Seen) -> Ha
             fingerprint,
             occurrence,
         },
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::is_clew_hook_command;
+
+    #[test]
+    fn recognizes_legacy_and_native_clew_hooks_only() {
+        let managed = [
+            r#""C:\Python312\python.exe" -I -X utf8 "D:\repo\clew-hook.py" claude turn_start"#,
+            r#""/usr/bin/python3" -X utf8 -P -m clew.hook codex turn_end"#,
+            r#""C:\clew-home\.clew\bin\clew-hook.exe" claude pre_tool"#,
+            r#""/opt/clew-home/.clew/bin/clew-hook" antigravity turn_start"#,
+            r#"C:\Windows\System32\cmd.exe /d /c ""C:\clew-home\.clew\bin\clew-hook.exe" codex pre_tool""#,
+            "clew-hook claude turn_end",
+        ];
+        for cmd in managed {
+            assert!(is_clew_hook_command(cmd), "clew 훅으로 인식해야 함: {cmd}");
+        }
+
+        let user_hooks = [
+            "pwsh C:/tools/my-clew-hooks/log.ps1",
+            "grep -v clew-hook log",
+            "python -m clew.hook2 claude turn_start",
+            "/opt/clew-hook-custom claude pre_tool",
+            "type clew-hook.py.bak",
+            "node my-hook.js",
+        ];
+        for cmd in user_hooks {
+            assert!(
+                !is_clew_hook_command(cmd),
+                "사용자 훅으로 유지해야 함: {cmd}"
+            );
+        }
     }
 }

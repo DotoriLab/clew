@@ -1,0 +1,1 @@
+reject 실패: 제안 id 형식이 틀렸다: '../outside'

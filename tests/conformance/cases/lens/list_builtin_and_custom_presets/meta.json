@@ -1,0 +1,5 @@
+{
+  "intended_change": null,
+  "decision": null,
+  "note": "V5-06 ①에서 lens가 mode의 사용자 프리셋으로 통합되어 기본 목록이 modes.json 정본(17종)과 사용자 프리셋을 함께 출력한다 [VER2-19 (PLAN_v2.md 6장 V5-06)]; DotoriLab/clew PR #1/#2 반영"
+}

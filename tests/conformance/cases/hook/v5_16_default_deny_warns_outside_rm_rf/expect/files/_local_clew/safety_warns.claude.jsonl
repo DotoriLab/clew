@@ -1,0 +1,1 @@
+{"agent":"claude","masked_command":"rm -rf /opt/other/deep/sub/folder","mode":"deny","rule_id":"rm-recursive-force","ts":"2026-01-05T00:00:00Z","v":1,"verdict":"warn"}

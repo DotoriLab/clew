@@ -1,0 +1,15 @@
+{
+  "v": 1,
+  "id": "20260110T030000Z-cccccc",
+  "created": "2026-01-10T00:00:00Z",
+  "agent": "claude",
+  "kind": "append",
+  "summary": "제어\u001b[2J문자\u0007포함",
+  "preview": "+ 저장된 미리보기",
+  "payload": {
+    "target": "rules/20260110T030000Z-cccccc.md",
+    "op": "append",
+    "text": "커밋 전에 테스트를 실행한다."
+  },
+  "snoozed_until": "2026-01-01T00:00:00Z"
+}

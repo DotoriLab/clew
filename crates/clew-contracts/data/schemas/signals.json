@@ -1,0 +1,71 @@
+{
+  "version": 1,
+  "contract_id": "signals",
+  "path_pattern": "<local_dir>/signals/signals.<agent>.jsonl",
+  "lock_path_pattern": "<local_dir>/signals.<agent>.lock",
+  "format": "jsonl",
+  "preserve_unknown_fields": false,
+  "retention_days": 60,
+  "fields": {
+    "v": {
+      "type": "integer",
+      "required": true,
+      "description": "스키마 버전 (고정값 1)"
+    },
+    "ts": {
+      "type": "string",
+      "required": true,
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$",
+      "description": "UTC 시각 (YYYY-MM-DDTHH:MM:SSZ)"
+    },
+    "agent": {
+      "type": "string",
+      "required": true,
+      "enum_values": ["claude", "codex", "antigravity"],
+      "description": "에이전트 식별자"
+    },
+    "kind": {
+      "type": "string",
+      "required": true,
+      "enum_values": ["turn_start", "turn_end", "error"],
+      "description": "신호 이벤트 종류"
+    },
+    "proj": {
+      "type": "string",
+      "required": true,
+      "pattern": "^[0-9a-f]{8}$",
+      "description": "sha256(salt + normcase(normpath(cwd))) 앞 8자"
+    },
+    "permission_mode": {
+      "type": "string",
+      "required": false,
+      "enum_values": ["default", "plan", "acceptEdits", "auto", "dontAsk", "bypassPermissions"],
+      "description": "Claude·Codex 권한 모드"
+    },
+    "terminationReason": {
+      "type": "string",
+      "required": false,
+      "pattern": "^[A-Za-z_]{1,32}$",
+      "description": "Antigravity turn_end 종료 사유"
+    },
+    "executionNum": {
+      "type": "integer",
+      "required": false,
+      "description": "Antigravity turn_end 실행 순번 (0..=1000000)"
+    },
+    "error_class": {
+      "type": "string",
+      "required": false,
+      "enum_values": [
+        "timeout", "rate_limit", "permission", "network", "cancelled",
+        "file_lock", "shell_syntax", "missing_path", "encoding", "git_conflict", "other"
+      ],
+      "description": "kind=error일 때 분류된 오류 범주"
+    }
+  },
+  "rules": [
+    "신호 잠금 파일은 paths.signal_lock_file(agent) = <local_dir>/signals.<agent>.lock 이다.",
+    "append는 신호 잠금을 최대 3회(Busy 시 5ms 대기) 시도한 뒤 ASCII JSON 한 줄씩 추가한다.",
+    "prune은 신호 잠금 아래 60일 이전 줄을 걸러 임시 파일 원자 교체로 갱신한다."
+  ]
+}

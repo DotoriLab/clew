@@ -1,0 +1,27 @@
+{
+  "argv": [
+    "proof",
+    "record",
+    "--cwd",
+    "<HOME>/work",
+    "--",
+    "git",
+    "diff",
+    "--no-index",
+    "--quiet",
+    "a.txt",
+    "a.txt"
+  ],
+  "env": {},
+  "kind": "cli",
+  "now": "2026-01-15T12:00:00Z",
+  "git_init": [
+    {
+      "dir": "work",
+      "commit_files": [
+        "a.txt",
+        "b.txt"
+      ]
+    }
+  ]
+}

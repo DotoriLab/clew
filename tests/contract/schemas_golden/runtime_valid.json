@@ -1,0 +1,15 @@
+{
+  "path_added": true,
+  "vault_files": [
+    "/srv/clew-vault/AGENTS.md"
+  ],
+  "made_dirs": [
+    "/tmp/clew-home/.codex/rules"
+  ],
+  "bin_hashes": {
+    "clew-hook": "eced8fd7cb7d30f8e86528f0086be3ce90f5154a16554a935541cfc852057c15"
+  },
+  "dev_repo_root": "/srv/clew-repo",
+  "install_mode": "local",
+  "future_runtime_key": 42
+}

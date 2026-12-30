@@ -1,0 +1,18 @@
+{
+  "language": "ko",
+  "agents": [
+    "claude",
+    "codex",
+    "antigravity"
+  ],
+  "orca": {
+    "vault": "<HOME>/vault",
+    "roles": {
+      "총괄": "Antigravity",
+      "설계 · 조사": "Antigravity → Claude",
+      "구현": "Codex",
+      "리뷰 · 통합 검증": "Claude 또는 Codex (구현자 외)",
+      "화면 검증": "Antigravity → Codex"
+    }
+  }
+}

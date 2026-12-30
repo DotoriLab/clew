@@ -1,0 +1,1 @@
+{"v": 1, "name": "demo", "source": "file:///<HOME>/remotes/demo", "commit": "<GIT_SHA>", "license": "MIT", "files": {"SKILL.md": "2d27fbdf4e8ca207afbfa388ca9172fbcc6c70e534af2476b3b704f87debadcf", "sub/a.txt": "87428fc522803d31065e7bce3cf03fe475096631e5e07bbd7a0fde60c4cf25c7"}}

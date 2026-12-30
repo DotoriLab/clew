@@ -1,0 +1,7 @@
+{
+  "v": 1,
+  "files": {
+    "{{NATIVE_HOME_JSON:.claude/CLAUDE.md}}": "a451c1bf74374787",
+    "{{NATIVE_HOME_JSON:.claude/settings.json}}": "2caa02c09946ea19"
+  }
+}

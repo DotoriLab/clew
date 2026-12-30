@@ -1,0 +1,4 @@
+20260110T010000Z-aaaaaa  append  claude  <TIMESTAMP>  일반 제안
+20260110T020000Z-bbbbbb  append  claude  <TIMESTAMP>  미룬 제안  나중에 <TIMESTAMP>
+20260110T030000Z-cccccc  append  claude  <TIMESTAMP>  제어?[2J문자?포함
+대기 3건

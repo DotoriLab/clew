@@ -1,8 +1,12 @@
-//! MCP 서버: JSON 설정 3개와 Codex TOML.
+//! MCP 서버: JSON 설정 3개와 Codex TOML (`clew-mcp` 정본 경로 사용).
 
 use super::{origin, ScanContext};
 use crate::mask;
 use crate::model::*;
+use clew_mcp::{
+    antigravity_mcp_config_file_at, antigravity_settings_file_at, claude_mcp_config_file_at,
+    codex_mcp_config_file_at, CLEW_SH_SERVER_NAME,
+};
 use serde_json::{Map, Value};
 use std::path::Path;
 
@@ -19,7 +23,7 @@ fn mcp_item(
     enabled: bool,
     action: ToggleAction,
 ) -> HarnessItem {
-    let managed = name.contains("clew-sh");
+    let managed = name.contains(CLEW_SH_SERVER_NAME);
     let (summary, mut detail) = mask::mcp(server);
     if managed {
         detail.push_str(
@@ -47,12 +51,17 @@ fn mcp_item(
 
 fn scan_json(context: &mut ScanContext) {
     let files = [
-        (Agent::Claude, ".claude.json"),
-        (Agent::Antigravity, ".gemini/config/mcp_config.json"),
-        (Agent::Antigravity, ".gemini/settings.json"),
+        (Agent::Claude, claude_mcp_config_file_at(context.home)),
+        (
+            Agent::Antigravity,
+            antigravity_mcp_config_file_at(context.home),
+        ),
+        (
+            Agent::Antigravity,
+            antigravity_settings_file_at(context.home),
+        ),
     ];
-    for (agent, relative) in files {
-        let path = context.home.join(relative);
+    for (agent, path) in files {
         let Some(root) = context.read_json(&path) else {
             continue;
         };
@@ -68,7 +77,7 @@ fn scan_json(context: &mut ScanContext) {
 }
 
 fn scan_toml(context: &mut ScanContext) {
-    let path = context.home.join(".codex/config.toml");
+    let path = codex_mcp_config_file_at(context.home);
     let Some(text) = context.read_text(&path) else {
         return;
     };

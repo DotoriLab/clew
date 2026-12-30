@@ -1,0 +1,1 @@
+스냅샷 저장함: 2개 파일 (<HOME>/.clew/snapshots.json)

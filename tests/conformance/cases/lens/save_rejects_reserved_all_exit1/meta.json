@@ -1,0 +1,5 @@
+{
+  "intended_change": null,
+  "decision": null,
+  "note": "V5-06에서 lens는 mode의 사용자 프리셋으로 통합 예정 (기존 lenses.json · .clew-disabled-skills/ 백업 후 새 형식 이관)"
+}

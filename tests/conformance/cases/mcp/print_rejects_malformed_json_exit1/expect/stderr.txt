@@ -1,0 +1,1 @@
+mcp print 실패: JSON 구문 오류 (<HOME>/bad.mcp.json, 1줄 2열): Expecting property name enclosed in double quotes

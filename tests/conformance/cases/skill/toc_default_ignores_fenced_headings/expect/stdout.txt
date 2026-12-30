@@ -1,0 +1,5 @@
+demo/SKILL.md (전체 약 35 tok · 섹션 4개)
+- L1-L15 (~35 tok) Title
+  - L4-L13 (~23 tok) First Section
+    - L11-L13 (~6 tok) Nested Sub
+  - L14-L15 (~8 tok) Second Section

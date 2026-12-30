@@ -1,0 +1,2 @@
+usage: clew update [-h] [--yes] [--with-gui]
+clew update: error: unrecognized arguments: --unknown-flag

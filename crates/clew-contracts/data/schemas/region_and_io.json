@@ -1,0 +1,41 @@
+{
+  "version": 1,
+  "contract_id": "region_and_io",
+  "path_pattern": "~/.claude/CLAUDE.md | ~/.codex/AGENTS.md | ~/.gemini/config/GEMINI.md",
+  "format": "spec",
+  "preserve_unknown_fields": false,
+  "region_markers": {
+    "begin": "<!-- BEGIN CLEW -->",
+    "end": "<!-- END CLEW -->",
+    "standalone_line_only": true,
+    "preserve_crlf_and_bom": true,
+    "preserve_outside_bytes": true
+  },
+  "settings_edit": {
+    "json_scopes": ["hooks", "clew-hook"],
+    "created_sentinel": "{}\n",
+    "entry_tokens": ["clew-hook.py", "-m clew.hook", "clew-hook", "clew-hook.exe"],
+    "preserve_untouched_bytes": true
+  },
+  "lock_spec": {
+    "global_lock_path": "~/.clew/clew.lock",
+    "signal_lock_path": "<local_dir>/signals.<agent>.lock",
+    "windows_primitive": "LockFileEx(LOCKFILE_EXCLUSIVE_LOCK | LOCKFILE_FAIL_IMMEDIATELY, offset=0, len=1) <-> msvcrt.locking(LK_NBLCK, 1)",
+    "posix_primitive": "flock(LOCK_EX | LOCK_NB) whole-file <-> fcntl.flock(LOCK_EX | LOCK_NB)",
+    "refuse_symlink_junction_hardlink": true,
+    "keep_file_on_unlock": true
+  },
+  "atomic_write_spec": {
+    "refuse_symlink_junction_hardlink": true,
+    "refuse_readonly": true,
+    "create_new_sibling_temp": true,
+    "fsync_before_replace": true,
+    "preserve_permissions": true
+  },
+  "fields": {},
+  "rules": [
+    "관리 구간 마커는 줄 전체가 마커(선행 UTF-8 BOM 및 후행 공백·탭만 허용)일 때만 경계로 인정한다.",
+    "설정 편집은 건드리지 않은 키·주석·숫자 표기·들여쓰기·BOM·CRLF를 바이트 단위로 보존한다.",
+    "잠금과 원자 쓰기는 심볼릭 링크·정션·하드링크(nlink > 1)를 모두 거부하며 잠금 해제 시 파일을 삭제하지 않는다."
+  ]
+}

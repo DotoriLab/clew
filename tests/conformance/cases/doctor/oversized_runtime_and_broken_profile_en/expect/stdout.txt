@@ -1,0 +1,12 @@
+Issue: failed to read runtime.json
+  Fix: cargo xtask install
+Issue: profile.json is corrupted: Expecting property name enclosed in double quotes: line 1 column 2 (char 1)
+  Fix: 먼저 `git -C "<HOME>/.clew/profile" diff HEAD -- profile.json`으로 확인한 뒤 `git -C "<HOME>/.clew/profile" checkout HEAD -- profile.json`
+claude: hooks missing · verified
+codex: hooks missing · unverified
+  Fallback: check pending proposals with `clew pending`. Codex requires approving hook trust via `/hooks`.
+antigravity: hooks missing · verified
+claude: notice hook · hook not fired
+codex: notice fallback · hook unverified
+antigravity: notice fallback · hook not fired
+Pending proposals: 0

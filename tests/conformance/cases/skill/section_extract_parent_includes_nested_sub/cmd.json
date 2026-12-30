@@ -1,0 +1,11 @@
+{
+  "argv": [
+    "skill",
+    "demo",
+    "--section",
+    "First"
+  ],
+  "env": {},
+  "now": "2026-01-05T12:00:00Z",
+  "kind": "cli"
+}

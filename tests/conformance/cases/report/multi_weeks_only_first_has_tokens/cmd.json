@@ -1,0 +1,18 @@
+{
+  "argv": [
+    "report",
+    "--weeks",
+    "3"
+  ],
+  "env": {},
+  "now": "2026-12-04T12:00:00Z",
+  "kind": "cli",
+  "git_init": [
+    {
+      "dir": ".clew/profile",
+      "commit_files": [
+        "profile.json"
+      ]
+    }
+  ]
+}

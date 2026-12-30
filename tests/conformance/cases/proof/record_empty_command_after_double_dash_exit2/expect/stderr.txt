@@ -1,0 +1,1 @@
+실행할 명령을 적어야 한다. 예: clew proof record -- python -m unittest

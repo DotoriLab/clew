@@ -1,0 +1,25 @@
+{
+  "argv": [
+    "relay",
+    "codex",
+    "--cwd",
+    "<HOME>/work",
+    "--out",
+    "<HOME>/handoff_out.md"
+  ],
+  "env": {},
+  "kind": "cli",
+  "now": "2026-01-15T12:00:00Z",
+  "git_init": [
+    {
+      "dir": "work",
+      "commit_files": [
+        "HANDOFF.md",
+        "src/app.py"
+      ],
+      "write_after_commit": {
+        "src/app.py": "def run():\n    return 2\n"
+      }
+    }
+  ]
+}

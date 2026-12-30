@@ -1,0 +1,1 @@
+변경됨: 마지막 통과(<TIMESTAMP>, 869caca93afa5466e31add37) 이후 소스가 바뀌었다 (현재 43e988f0be53ac52bf1fbefe)

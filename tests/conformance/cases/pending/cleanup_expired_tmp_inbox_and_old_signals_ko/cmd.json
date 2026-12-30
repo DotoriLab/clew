@@ -1,0 +1,22 @@
+{
+  "argv": [
+    "pending"
+  ],
+  "env": {},
+  "kind": "cli",
+  "now": "2026-01-15T12:00:00Z",
+  "file_mtimes": {
+    ".clew/pending/stale.json.100.tmp": "2026-01-15T11:50:00Z",
+    ".clew/pending/fresh.json.101.tmp": "2026-01-15T11:59:50Z",
+    ".clew/pending/inbox/old.json": "2026-01-13T00:00:00Z",
+    ".clew/pending/inbox/new.json": "2026-01-15T11:59:50Z"
+  },
+  "git_init": [
+    {
+      "dir": ".clew/profile",
+      "commit_files": [
+        "profile.json"
+      ]
+    }
+  ]
+}

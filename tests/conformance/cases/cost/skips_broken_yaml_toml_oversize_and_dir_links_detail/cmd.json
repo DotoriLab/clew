@@ -1,0 +1,23 @@
+{
+  "argv": [
+    "cost",
+    "--detail"
+  ],
+  "env": {},
+  "now": "2026-01-05T12:00:00Z",
+  "kind": "cli",
+  "truncate_files": {
+    ".claude/skills/oversize/SKILL.md": 1048577
+  },
+  "dir_links": {
+    ".claude/skills/linked": "ext_skill"
+  },
+  "git_init": [
+    {
+      "dir": ".clew/profile",
+      "commit_files": [
+        "profile.json"
+      ]
+    }
+  ]
+}

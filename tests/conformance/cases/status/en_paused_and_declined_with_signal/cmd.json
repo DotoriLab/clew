@@ -1,0 +1,10 @@
+{
+  "argv": [
+    "status"
+  ],
+  "env": {
+    "CLEW_LANG": "en"
+  },
+  "now": "2026-01-05T12:00:00Z",
+  "kind": "cli"
+}

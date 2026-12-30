@@ -1,0 +1,60 @@
+{
+  "version": 1,
+  "contract_id": "warn_log",
+  "path_pattern": "<local_dir>/safety_warns.<agent>.jsonl",
+  "rotated_path_pattern": "<local_dir>/safety_warns.<agent>.jsonl.1",
+  "format": "jsonl",
+  "preserve_unknown_fields": false,
+  "rotation_max_bytes": 262144,
+  "fields": {
+    "v": {
+      "type": "integer",
+      "required": true,
+      "description": "스키마 버전 (고정값 1)"
+    },
+    "ts": {
+      "type": "string",
+      "required": true,
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$",
+      "description": "판정 UTC 시각"
+    },
+    "agent": {
+      "type": "string",
+      "required": true,
+      "enum_values": ["claude", "codex", "antigravity"],
+      "description": "훅을 호출한 에이전트"
+    },
+    "session": {
+      "type": "string",
+      "required": false,
+      "description": "세션 식별자 또는 해시 (없으면 생략 또는 null, 개행 금지)"
+    },
+    "verdict": {
+      "type": "string",
+      "required": true,
+      "enum_values": ["warn", "ask", "block"],
+      "description": "clew-security 판정 등급 (allow는 기록하지 않음)"
+    },
+    "rule_id": {
+      "type": "string",
+      "required": true,
+      "description": "적중된 정책 규칙 ID 또는 내장 규칙 ID"
+    },
+    "mode": {
+      "type": "string",
+      "required": true,
+      "enum_values": ["warn", "deny"],
+      "description": "판정 시점 safety_gate_mode (off는 판정·기록하지 않음)"
+    },
+    "masked_command": {
+      "type": "string",
+      "required": true,
+      "description": "비밀 값 패턴을 마스킹한 명령 문자열 (단일 줄 정규화 또는 이스케이프 JSON)"
+    }
+  },
+  "rules": [
+    "에이전트별 파일명은 safety_warns.<claude|codex|antigravity>.jsonl 이다.",
+    "기존 크기 + 새 줄 크기가 256KB(262144바이트)를 넘으면 safety_warns.<agent>.jsonl.1로 원자 교체 로테이션한다.",
+    "링크·정션 대상에는 기록하지 않으며 privacy wipe 삭제 대상에 포함한다."
+  ]
+}

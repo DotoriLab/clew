@@ -1,0 +1,1 @@
+def ok_before(:

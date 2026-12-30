@@ -1,0 +1,7 @@
+{
+  "intended_change": null,
+  "decision": null,
+  "ignore_files": [
+    "_local_clew/vault_index.sqlite3*"
+  ]
+}

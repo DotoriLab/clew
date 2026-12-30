@@ -1,0 +1,5 @@
+{
+  "intended_change": null,
+  "decision": null,
+  "note": "V0-27 · V6-02(SEC-03 ⑥)에 따라 evolve --rewrite는 등급 2(OS 인증) 필수이므로 비대화형 실행을 거부하고 제안 본문을 보존한다"
+}

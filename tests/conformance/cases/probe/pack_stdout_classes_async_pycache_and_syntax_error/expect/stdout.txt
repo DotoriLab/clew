@@ -1,0 +1,1 @@
+{"files":{"src/alpha.py":[{"kind":"class","line":1,"name":"Service"},{"kind":"method","line":2,"name":"Service.run"},{"kind":"method","line":5,"name":"Service.arun"},{"kind":"func","line":8,"name":"helper"},{"kind":"func","line":12,"name":"fetch_data"}],"src/bad_syntax.py":[{"kind":"syntax_error","line":1,"name":"<SyntaxError: invalid syntax>"}]},"v":1}

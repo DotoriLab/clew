@@ -1,0 +1,1 @@
+packs 실패: <HOME>/test_packs/manifest.json: 1번째 팩의 kind이 틀렸다

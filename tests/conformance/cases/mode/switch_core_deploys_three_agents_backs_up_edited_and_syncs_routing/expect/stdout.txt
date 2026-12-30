@@ -1,0 +1,3 @@
+활성 모드: core (공용 풀 3개 기준)
+켜짐 반영: 1개 · 꺼짐 해제: 2개
+경고: <HOME>/.claude/skills/hwpx-core: 사용자가 추가 · 수정했거나 판정할 수 없는 파일이 있어 백업으로 옮겼다: <HOME>/.clew/backup/packs/hwpx-core-20260115T120000Z

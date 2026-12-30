@@ -1,74 +1,124 @@
-//! 가역 변경. 읽기 · 파싱 · 링크 검사 중 하나라도 실패하면 원본을 건드리지 않는다.
-//! 사용자 자산은 지우지 않고 옮기거나 불리언만 바꾼다.
+//! 가역 변경. 읽기 · 파싱 · 링크 검사 · 승인 등급 검사 중 하나라도 실패하면 원본을 건드리지 않는다.
+//! 공개 변이 진입점은 `clew_consent::Approval`을 필수로 받는 `apply_toggle_approved` 하나뿐이다 (V7-04 · V7-05).
 
+mod domain_ops;
 mod fs_toggle;
 mod hook_toggle;
 mod json_toggle;
+#[cfg(test)]
+mod tests_local;
 mod toml_toggle;
 
 use crate::model::*;
-use std::path::{Path, PathBuf};
-use std::process::Command;
+use clew_consent::{classify_tier, Approval};
+use clew_contracts::is_known_extra_name;
+use std::path::Path;
+
+pub use domain_ops::toggle_consent_spec;
+use domain_ops::{apply_clew_extra_in_process, apply_privacy_in_process};
 
 pub type Result<T = ()> = std::result::Result<T, String>;
 
-pub trait CliRunner {
+#[cfg(test)]
+pub(crate) trait CliRunner {
     fn run(&self, args: &[&str]) -> Result;
 }
 
-/// 설치된 `clew` shim을 절대 경로로 부른다 (PATH · 현재 폴더의 다른 `clew`를 피한다).
-pub struct SystemCliRunner {
-    shim: PathBuf,
+/// 단위 시험 전용 인프로세스 도메인 실행기 (`#[cfg(test)]` 격리).
+#[cfg(test)]
+pub(crate) struct DomainCliRunner {
+    home: std::path::PathBuf,
+    local_app_data: Option<std::path::PathBuf>,
+    force_no_window: bool,
+    test_now: Option<String>,
 }
 
-impl SystemCliRunner {
-    pub fn new(home: &Path) -> Self {
-        let name = if cfg!(windows) { "clew.cmd" } else { "clew" };
+#[cfg(test)]
+impl DomainCliRunner {
+    pub fn new_headless_for_test(
+        home: &Path,
+        local_app_data: Option<std::path::PathBuf>,
+        test_now: Option<String>,
+    ) -> Self {
         Self {
-            shim: home.join(".clew/bin").join(name),
-        }
-    }
-
-    pub fn run_capture(&self, args: &[&str]) -> Result<String> {
-        let mut command = Command::new(&self.shim);
-        // Windows에서 Stdio::null()(NUL)은 isatty()==True라 확인 창이 건너뛰어지므로 닫힌 파이프를 넘긴다.
-        command
-            .args(args)
-            .env("PYTHONUTF8", "1")
-            .stdin(std::process::Stdio::piped())
-            .stdout(std::process::Stdio::piped())
-            .stderr(std::process::Stdio::piped());
-        #[cfg(windows)]
-        std::os::windows::process::CommandExt::creation_flags(&mut command, 0x0800_0000); // CREATE_NO_WINDOW
-        let mut child = command
-            .spawn()
-            .map_err(|e| format!("clew 실행 실패 ({}): {e}", self.shim.display()))?;
-        drop(child.stdin.take());
-        let output = child
-            .wait_with_output()
-            .map_err(|e| format!("clew 실행 실패 ({}): {e}", self.shim.display()))?;
-        if output.status.success() {
-            Ok(String::from_utf8_lossy(&output.stdout).trim().to_string())
-        } else {
-            let err = String::from_utf8_lossy(&output.stderr).trim().to_string();
-            let out = String::from_utf8_lossy(&output.stdout).trim().to_string();
-            let detail = if !err.is_empty() { err } else { out };
-            Err(format!("clew {} 실패: {detail}", args.join(" ")))
+            home: home.to_path_buf(),
+            local_app_data,
+            force_no_window: true,
+            test_now,
         }
     }
 }
 
-impl CliRunner for SystemCliRunner {
+#[cfg(test)]
+impl CliRunner for DomainCliRunner {
     fn run(&self, args: &[&str]) -> Result {
-        self.run_capture(args).map(|_| ())
+        use clew_consent::{request_approval_with_options_at, ConsentRequest};
+        match args {
+            ["privacy", "pause"] => {
+                apply_privacy_in_process(&self.home, self.local_app_data.as_deref(), true)
+            }
+            ["privacy", "resume"] => {
+                apply_privacy_in_process(&self.home, self.local_app_data.as_deref(), false)
+            }
+            ["init", flag @ ("--with" | "--without"), name] => {
+                let currently_enabled = *flag == "--without";
+                let dummy_item = HarnessItem {
+                    id: format!("extra:{name}"),
+                    name: (*name).to_string(),
+                    agent: Agent::Shared,
+                    origin: Origin::ClewManaged,
+                    category: Category::ClewExtra,
+                    external: false,
+                    enabled: currently_enabled,
+                    toggleable: true,
+                    source_path: self.home.join(".clew/profile/profile.json"),
+                    summary: String::new(),
+                    detail: String::new(),
+                    tokens: 0,
+                    action: ToggleAction::ClewExtra {
+                        name: (*name).to_string(),
+                    },
+                };
+                let (action, targets) = toggle_consent_spec(&self.home, &dummy_item)?;
+                let req = ConsentRequest::for_action(
+                    &action,
+                    "clew 선택 기능 변경",
+                    format!("init {flag} {name}"),
+                )
+                .with_targets(targets);
+                let approval = request_approval_with_options_at(
+                    &self.home,
+                    &req,
+                    self.force_no_window,
+                    true,
+                    self.test_now.as_deref(),
+                )
+                .map_err(|e| format!("승인 거부: {e}"))?;
+                apply_clew_extra_in_process(
+                    &self.home,
+                    self.local_app_data.as_deref(),
+                    name,
+                    currently_enabled,
+                    &approval,
+                    self.test_now.as_deref(),
+                )
+            }
+            other => Err(format!(
+                "지원하지 않는 도메인 명령이다: {}",
+                other.join(" ")
+            )),
+        }
     }
 }
 
 fn cli_args(item: &HarnessItem) -> Result<Vec<&str>> {
     match &item.action {
-        ToggleAction::ClewExtra { name } if KNOWN_EXTRAS.contains(&name.as_str()) => {
-            let flag = if item.enabled { "--without" } else { "--with" };
-            Ok(vec!["init", "--yes", flag, name])
+        ToggleAction::ClewExtra { name } if is_known_extra_name(name) => {
+            if item.enabled {
+                Ok(vec!["init", "--without", name])
+            } else {
+                Ok(vec!["init", "--with", name])
+            }
         }
         ToggleAction::Privacy { .. } if item.enabled => Ok(vec!["privacy", "pause"]),
         ToggleAction::Privacy { consented: true } => Ok(vec!["privacy", "resume"]),
@@ -94,7 +144,7 @@ pub fn preview_toggle(item: &HarnessItem) -> String {
     let change = match &item.action {
         ToggleAction::ClewExtra { .. } => match cli_args(item) {
             Ok(args) => format!(
-                "`clew {}` 실행 (모든 에이전트 규칙·훅 전체 동기화 포함)",
+                "`clew {}` 실행 (모든 에이전트 규칙·훅 전체 동기화 포함 · clew 확인 창에서 한 번 더 승인한다)",
                 args.join(" ")
             ),
             Err(guide) => guide,
@@ -139,13 +189,58 @@ pub fn preview_toggle(item: &HarnessItem) -> String {
     format!("{verb}: {change}")
 }
 
-pub fn apply_toggle(home: &Path, item: &HarnessItem, cli: &dyn CliRunner) -> Result {
+/// 검증된 `clew-consent::Approval`을 받아 인프로세스 도메인 크레이트 및 로컬 파일 편집기로 토글을 적용한다.
+pub fn apply_toggle_approved(
+    home: &Path,
+    local_app_data: Option<&Path>,
+    item: &HarnessItem,
+    approval: &Approval,
+    test_now: Option<&str>,
+) -> Result {
+    let (required_action, _) = toggle_consent_spec(home, item)?;
+    let required_tier = classify_tier(&required_action);
+    if approval.tier() < required_tier {
+        return Err(format!(
+            "{}: 등급 {} 이상의 승인이 필요하다 (전달됨: 등급 {})",
+            item.name,
+            required_tier.as_u8(),
+            approval.tier().as_u8()
+        ));
+    }
+
+    match &item.action {
+        ToggleAction::ClewExtra { name } => apply_clew_extra_in_process(
+            home,
+            local_app_data,
+            name,
+            item.enabled,
+            approval,
+            test_now,
+        ),
+        ToggleAction::Privacy { consented: true } => {
+            apply_privacy_in_process(home, local_app_data, item.enabled)
+        }
+        ToggleAction::Privacy { consented: false } => {
+            Err("터미널에서 `clew privacy consent`를 직접 실행한다".into())
+        }
+        _ => apply_local_asset_toggle(home, item),
+    }
+}
+
+#[cfg(test)]
+pub(crate) fn apply_toggle(home: &Path, item: &HarnessItem, cli: &dyn CliRunner) -> Result {
     if !item.toggleable {
         return Err(format!("{}: 여기서 바꿀 수 없는 항목이다", item.name));
     }
-    let path = &item.source_path;
     match &item.action {
         ToggleAction::ClewExtra { .. } | ToggleAction::Privacy { .. } => cli.run(&cli_args(item)?),
+        _ => apply_local_asset_toggle(home, item),
+    }
+}
+
+fn apply_local_asset_toggle(home: &Path, item: &HarnessItem) -> Result {
+    let path = &item.source_path;
+    match &item.action {
         ToggleAction::Folder {
             parent,
             name,
@@ -173,6 +268,76 @@ pub fn apply_toggle(home: &Path, item: &HarnessItem, cli: &dyn CliRunner) -> Res
                 hook_toggle::enable(home, &target)
             }
         }
-        ToggleAction::None => Err("동작이 없는 항목이다".into()),
+        ToggleAction::ClewExtra { .. } | ToggleAction::Privacy { .. } | ToggleAction::None => {
+            Err("동작이 없는 항목이다".into())
+        }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use clew_contracts::ConsentValue;
+    use clew_install::record_consent_at;
+    use clew_kernel::state::read_consent_and_pause_at;
+    use clew_platform::{os_temp_candidates, real_account_home};
+    use std::fs;
+    use std::path::PathBuf;
+
+    fn make_temp_sandbox(tag: &str) -> PathBuf {
+        let base = real_account_home()
+            .and_then(|real| os_temp_candidates(&real).into_iter().find(|p| p.is_dir()))
+            .unwrap_or_else(std::env::temp_dir);
+        let dir = base.join(format!("clew-ui-toggler-{tag}-{}", std::process::id()));
+        let _ = fs::remove_dir_all(&dir);
+        fs::create_dir_all(&dir).unwrap();
+        dir
+    }
+
+    #[test]
+    fn domain_cli_runner_toggles_privacy_in_process_without_external_binary() {
+        let sb = make_temp_sandbox("privacy");
+        let home = sb.join("home");
+        let local_base = sb.join("local");
+        let local_clew = local_base.join("clew");
+        fs::create_dir_all(&home).unwrap();
+        fs::create_dir_all(&local_clew).unwrap();
+        record_consent_at(&local_clew, ConsentValue::Yes, Some("2026-12-29T00:00:00Z")).unwrap();
+
+        let runner = DomainCliRunner::new_headless_for_test(&home, Some(local_base), None);
+        runner.run(&["privacy", "pause"]).unwrap();
+        assert!(read_consent_and_pause_at(&local_clew.join("state.json")).1);
+
+        runner.run(&["privacy", "resume"]).unwrap();
+        assert!(!read_consent_and_pause_at(&local_clew.join("state.json")).1);
+
+        let _ = fs::remove_dir_all(&sb);
+    }
+
+    #[test]
+    fn domain_cli_runner_rejects_unattended_tier2_extra_disable() {
+        let sb = make_temp_sandbox("tier2");
+        let home = sb.join("home");
+        fs::create_dir_all(home.join(".clew/profile")).unwrap();
+        fs::write(
+            home.join(".clew/profile/profile.json"),
+            r#"{"v":1,"agents":["claude"],"language":"ko","extras":["verify-gate"]}"#,
+        )
+        .unwrap();
+
+        let runner = DomainCliRunner::new_headless_for_test(
+            &home,
+            Some(sb.join("local")),
+            Some("2026-12-29T00:00:00Z".into()),
+        );
+        let err = runner
+            .run(&["init", "--without", "verify-gate"])
+            .unwrap_err();
+        assert!(
+            err.contains("승인 거부") && err.contains("등급 2"),
+            "무인 등급 2 선택 기능 해제는 거부되어야 함: {err}"
+        );
+
+        let _ = fs::remove_dir_all(&sb);
     }
 }

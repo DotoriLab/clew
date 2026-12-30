@@ -1,0 +1,8 @@
+{
+  "argv": [
+    "mode",
+    "safety"
+  ],
+  "env": {},
+  "kind": "cli"
+}

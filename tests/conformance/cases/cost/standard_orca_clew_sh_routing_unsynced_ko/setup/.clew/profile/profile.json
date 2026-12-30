@@ -1,0 +1,16 @@
+{
+  "language": "ko",
+  "agents": [
+    "claude",
+    "codex"
+  ],
+  "compact": false,
+  "extras": [
+    "clew-sh"
+  ],
+  "orca": {
+    "roles": {
+      "총괄": "Claude"
+    }
+  }
+}

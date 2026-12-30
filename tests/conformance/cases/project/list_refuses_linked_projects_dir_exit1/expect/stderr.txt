@@ -1,0 +1,1 @@
+project list 실패: 심볼릭 링크 · 정션 경로는 허용하지 않는다: <HOME>/AppData/Local/clew/projects

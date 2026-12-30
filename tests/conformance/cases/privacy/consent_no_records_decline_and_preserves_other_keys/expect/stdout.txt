@@ -1,0 +1,9 @@
+clew가 모으는 신호
+  - 필드: v · ts(시각) · agent · kind · proj(프로젝트 폴더의 salt 해시 8자)
+  - 에이전트에 따라: permission_mode · terminationReason · executionNum · error_class(오류 분류 이름)
+  - 저장 위치: <HOME>/AppData/Local/clew/signals
+  - 보존: 60일
+  - 저장하지 않는 것: 원문 · 경로 · 세션 ID
+동의가 예일 때만 수집한다. 동의해도 멈춤이면 수집하지 않는다 (clew privacy resume).
+동의: 아니오 (2026-01-15T12:00:00Z)
+수집: 꺼짐 (동의 아니오)

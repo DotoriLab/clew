@@ -1,0 +1,2 @@
+{"ts":"2026-12-27T03:02:00Z","kind":"turn_start","handler":"turn_start","error":"JSONDecodeError"}
+{"ts":"2026-12-27T03:03:00Z","kind":"token_gate","handler":"_profile_extras","error":"ValueError"}

@@ -1,0 +1,1 @@
+packs 실패: 링크인 잔여 폴더가 있다: <HOME>/.claude/skills/demo.clew-old

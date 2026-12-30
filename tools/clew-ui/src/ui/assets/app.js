@@ -124,12 +124,17 @@ function select(id, triggerEl) {
   updatePanelLayout();
 }
 
-function runCliAction(type, fields = {}, statusText = "처리 중...") {
+function runReadonlyAction(type, fields = {}, statusText = "처리 중...") {
   if (cliBusy) return;
   cliBusy = true;
   cliBusyText = statusText;
   syncBusyControls();
   send(type, fields);
+}
+
+function requestMutationPreview(action) {
+  if (cliBusy) return;
+  send("Preview", { action });
 }
 
 function syncBusyControls() {
@@ -156,7 +161,7 @@ function handleModeClick(modeName) {
   } else {
     arg = `+${modeName}`;
   }
-  runCliAction("ApplyMode", { mode: arg }, `모드 전환 중 (${arg})...`);
+  requestMutationPreview({ kind: "ApplyMode", mode: arg });
 }
 
 function formatTokShort(n) {
@@ -299,22 +304,22 @@ function renderReviewBox(p, rev) {
       class: `btn${rev.verdict === "compress" ? " primary" : ""} evo-btn`,
     }, `판정 적용: 압축본 승인 (~${rev.compressed_tokens} tok)`);
     compBtn.disabled = cliBusy;
-    compBtn.addEventListener("click", () => runCliAction(
-      "ApplyCompressedProposal",
-      { id: p.id, text: rev.compressed_text },
-      "압축본 적용 및 승인 창 대기 중...",
-    ));
+    compBtn.addEventListener("click", () => requestMutationPreview({
+      kind: "ApplyCompressedProposal",
+      id: p.id,
+      text: rev.compressed_text,
+    }));
     applyBtns.push(compBtn);
   }
   if (rev.verdict === "approve") {
     const okBtn = el("button", { type: "button", class: "btn primary evo-btn" }, "판정 적용: 원문 승인");
     okBtn.disabled = cliBusy;
-    okBtn.addEventListener("click", () => runCliAction("ApproveProposal", { id: p.id }, "제안 승인 중..."));
+    okBtn.addEventListener("click", () => requestMutationPreview({ kind: "ApproveProposal", id: p.id }));
     applyBtns.push(okBtn);
   } else if (rev.verdict === "reject") {
     const rejBtn = el("button", { type: "button", class: "btn danger evo-btn" }, "판정 적용: 거절");
     rejBtn.disabled = cliBusy;
-    rejBtn.addEventListener("click", () => runCliAction("RejectProposal", { id: p.id }, "제안 거절 중..."));
+    rejBtn.addEventListener("click", () => requestMutationPreview({ kind: "RejectProposal", id: p.id }));
     applyBtns.push(rejBtn);
   }
 
@@ -346,10 +351,10 @@ function buildProposalCard(p, isSnoozed) {
   laterBtn.disabled = cliBusy;
   rejectBtn.disabled = cliBusy;
   reviewBtn.disabled = cliBusy;
-  approveBtn.addEventListener("click", () => runCliAction("ApproveProposal", { id: p.id }, "제안 승인 중..."));
-  laterBtn.addEventListener("click", () => runCliAction("SnoozeProposal", { id: p.id, days: 7 }, "제안 보류 중..."));
-  rejectBtn.addEventListener("click", () => runCliAction("RejectProposal", { id: p.id }, "제안 거절 중..."));
-  reviewBtn.addEventListener("click", () => runCliAction("ReviewProposal", { id: p.id }, "제3자 AI 리뷰 중..."));
+  approveBtn.addEventListener("click", () => requestMutationPreview({ kind: "ApproveProposal", id: p.id }));
+  laterBtn.addEventListener("click", () => requestMutationPreview({ kind: "SnoozeProposal", id: p.id, days: 7 }));
+  rejectBtn.addEventListener("click", () => requestMutationPreview({ kind: "RejectProposal", id: p.id }));
+  reviewBtn.addEventListener("click", () => requestMutationPreview({ kind: "ReviewProposal", id: p.id }));
 
   const rev = reviewCache.get(p.id);
   const parts = [
@@ -536,15 +541,14 @@ const handlers = {
       $("confirm").close();
       const [ok, text] = message.notice;
       const upgradeAct = ok && typeof text === "string" && text.includes("업데이트 ") && text.includes("개 (")
-        ? { label: "업데이트 진행", onClick: () => runCliAction("UpgradePacks", {}, "외부 번들 업그레이드 승인 대기 중...") }
+        ? { label: "업데이트 미리보기", onClick: () => requestMutationPreview({ kind: "UpgradePacks" }) }
         : null;
       toast(ok, text, upgradeAct);
     }
   },
   View: (message) => renderView(message.view),
   Preview(message) {
-    const item = itemOf(message.id);
-    if (item) openConfirm(item, message.preview);
+    openConfirm(message);
   },
   Applying() {
     setRunning(true);
@@ -552,6 +556,8 @@ const handlers = {
     syncBusyControls();
   },
   ReviewResult(message) {
+    $("confirm").close();
+    setRunning(false);
     cliBusy = false;
     cliBusyText = "";
     syncBusyControls();
@@ -633,8 +639,8 @@ $("refresh").addEventListener("click", () => {
   $("toast").hidden = true;
   send("Scan");
 });
-$("btn-evolve-auto").addEventListener("click", () => runCliAction("EvolveAuto", {}, "AI 심화 분석 중..."));
-$("btn-packs-check").addEventListener("click", () => runCliAction("CheckPacks", {}, "외부 번들 원격 점검 중..."));
+$("btn-evolve-auto").addEventListener("click", () => requestMutationPreview({ kind: "EvolveAuto" }));
+$("btn-packs-check").addEventListener("click", () => runReadonlyAction("CheckPacks", {}, "외부 번들 원격 점검 중..."));
 $("btn-mode-all").addEventListener("click", () => {
   const isAll = (report.active_modes || []).includes("all");
   handleModeClick(isAll ? "core" : "all");
@@ -651,7 +657,7 @@ $("head-evolve-btn").addEventListener("click", () => {
   }
   const pendingN = report.pending_count || (report.pending_proposals || []).length;
   if (wasCockpit && pendingN === 0) {
-    runCliAction("EvolveAuto", {}, "AI 심화 분석 중...");
+    requestMutationPreview({ kind: "EvolveAuto" });
   }
 });
 $("warning-button").addEventListener("click", () => {

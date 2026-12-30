@@ -1,0 +1,5 @@
+프리셋 `core` 전환 예정 (3건, `clew mode core` 통합):
+  - [끄기(풀 전환)] clash (<HOME>/.claude/skills)
+  - [끄기(풀 전환)] wire (<HOME>/.agents/skills)
+  - [끄기(풀 전환)] assay (<HOME>/.gemini/config/skills)
+전환 끝: 활성 모드 `core` (3개 스킬 변경, `clew mode all` 또는 `clew lens use all`로 모두 복원)

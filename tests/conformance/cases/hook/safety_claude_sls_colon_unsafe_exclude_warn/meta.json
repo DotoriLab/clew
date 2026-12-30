@@ -1,0 +1,5 @@
+{
+  "intended_change": null,
+  "decision": null,
+  "note": "V1 clew-security가 Select-String -Exclude:.env.bak의 -Exclude 인자를 파일 읽기가 아닌 제외 이름(role: name)으로 판정해 오탐을 제거함 [docs/결정_기록.md VER2-11 · V1_spec.md 3.4절]"
+}

@@ -1,0 +1,5 @@
+{
+  "intended_change": null,
+  "decision": null,
+  "note": "V6-08에서 31/31 전체 CLI 명령이 Rust 소유로 전환되어 weekly 감사 요약이 남은 Python 위임 명령 수를 0개로 보고한다 [VER2-20 (PLAN_v2.md 6장 V6-08)]"
+}

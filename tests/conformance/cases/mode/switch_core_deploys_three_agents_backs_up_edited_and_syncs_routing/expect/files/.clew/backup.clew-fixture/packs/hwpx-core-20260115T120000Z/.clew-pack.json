@@ -1,0 +1,10 @@
+{
+  "v": 1,
+  "name": "hwpx-core",
+  "source": "local",
+  "commit": null,
+  "license": "MIT",
+  "files": {
+    "SKILL.md": "f2a1ae35187b1335fcffc4ff7230114538247fddd12e1fff16e13028a99f38c8"
+  }
+}

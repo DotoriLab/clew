@@ -1,0 +1,1 @@
+{"decision":"block","reason":"수정한 Python 파일에 구문 오류가 있다: broken.py:2. 수정하고 다시 확인한다."}

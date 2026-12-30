@@ -1,0 +1,8 @@
+shield 차단: 1건 발견 (1개 파일 점검):
+  - bad.toml: TOML 구문 오류 (TOML parse error at line 1, column 5
+  |
+1 | [sec
+  |     ^
+invalid table header
+expected `.`, `]`
+)

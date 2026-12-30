@@ -1,0 +1,5 @@
+{
+  "intended_change": null,
+  "decision": null,
+  "note": "V3-04에서 session_length 상태 파일 위치를 %TEMP%에서 <local_dir>/run/clew-len-<sha256[:12]>로 이동함 [PLAN_v2.md 5.3절 SEC-18 · 6장 V3-04 / V3_spec.md 3.2절]"
+}

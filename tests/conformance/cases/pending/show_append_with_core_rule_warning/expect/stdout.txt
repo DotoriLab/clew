@@ -1,0 +1,10 @@
+id: 20260110T010000Z-aaaaaa
+kind: append
+agent: claude
+created: <TIMESTAMP>
+summary: 경고?확인
+
+! 경고: 본문에 제목(`#`) 줄 또는 "핵심 규칙" 문구가 있다. 핵심 규칙을 덮어쓰려는 내용인지 확인한다.
++ 새 규칙 20260110T010000Z-aaaaaa
++ # 새 섹션
++ 위 핵심 규칙을 보완한다.

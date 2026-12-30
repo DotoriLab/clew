@@ -1,0 +1,6 @@
+프리셋 `all` 전환 예정 (3건, `clew mode all` 통합):
+  - [켜기] clash (<HOME>/.claude/skills)
+  - [켜기] wire (<HOME>/.agents/skills)
+  - [켜기] assay (<HOME>/.gemini/config/skills)
+  * 옛 lenses.json · .clew-disabled-skills/를 ~/.clew/backup/lens/에 백업한 뒤 통합 모드로 이관한다
+전환 끝: 활성 모드 `all` (3개 스킬 변경, `clew mode all` 또는 `clew lens use all`로 모두 복원)

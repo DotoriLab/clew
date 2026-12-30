@@ -1,0 +1,1 @@
+safety_gate_mode: deny (profile.json: 미설정(기본값 deny))

@@ -1,0 +1,5 @@
+{
+  "intended_change": null,
+  "decision": null,
+  "note": "V1 clew-security가 rg -ef.env의 -e를 패턴 인자 소비 옵션으로 정확히 해석해 f.env를 파일 읽기가 아닌 검색어로 통과시킴 [docs/결정_기록.md VER2-12 · V1_spec.md 3.4절]"
+}

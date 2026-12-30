@@ -1,0 +1,8 @@
+{
+  "intended_change": null,
+  "decision": null,
+  "note": "V6-05 · V6-09(2C-2)에서 3글자 이상 영문 검색이 FTS5 trigram 조각 잘림 없이 첫 매칭 토큰 강조와 읽기 쉬운 문장 스니펫을 출력한다 [VER2-20 (PLAN_v2.md 6장 V6-05 · V6-09)]",
+  "ignore_files": [
+    "_local_clew/vault_index.sqlite3*"
+  ]
+}

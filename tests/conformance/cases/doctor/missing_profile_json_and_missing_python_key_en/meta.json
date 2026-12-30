@@ -1,0 +1,5 @@
+{
+  "intended_change": null,
+  "decision": null,
+  "note": "V7-02 · V7-07(VER2-21)에서 runtime.json python 키 필수 요구를 제거하고 dev_repo_root 누락 진단 순수 Rust 회귀 골든으로 확정"
+}

@@ -1,0 +1,11 @@
+{
+  "language": "ko",
+  "agents": [
+    "claude"
+  ],
+  "orca": {
+    "roles": {
+      "구현": "Codex"
+    }
+  }
+}

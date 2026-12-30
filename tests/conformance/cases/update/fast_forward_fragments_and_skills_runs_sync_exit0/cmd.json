@@ -1,0 +1,40 @@
+{
+  "argv": [
+    "update",
+    "--yes"
+  ],
+  "env": {
+    "CLEW_TEST_UPDATE_REPO": "<HOME>/work/repo"
+  },
+  "kind": "cli",
+  "now": "2026-01-15T12:00:00Z",
+  "git_init": [
+    {
+      "dir": ".clew/profile",
+      "commit_files": [
+        "profile.json"
+      ]
+    },
+    {
+      "dir": "work/repo",
+      "commit_files": [
+        "README.md"
+      ],
+      "upstream_name": "up_ff.git",
+      "upstream_commits": [
+        {
+          "message": "조각 변경",
+          "files": {
+            "clew/core/fragments/10_work.md": "# frag\n"
+          }
+        },
+        {
+          "message": "스킬 변경",
+          "files": {
+            "clew/adapters/claude/evolve/SKILL.md": "# skill\n"
+          }
+        }
+      ]
+    }
+  ]
+}

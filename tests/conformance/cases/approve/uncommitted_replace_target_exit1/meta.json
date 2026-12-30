@@ -1,0 +1,7 @@
+{
+  "intended_change": null,
+  "decision": null,
+  "ignore_files": [
+    ".clew/clew.lock"
+  ]
+}

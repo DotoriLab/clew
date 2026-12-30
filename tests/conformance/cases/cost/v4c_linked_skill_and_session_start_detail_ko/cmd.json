@@ -1,0 +1,20 @@
+{
+  "argv": [
+    "cost",
+    "--detail"
+  ],
+  "env": {},
+  "now": "2026-01-05T12:00:00Z",
+  "kind": "cli",
+  "dir_links": {
+    ".claude/skills/orca-linked": "ext_orca_skill"
+  },
+  "git_init": [
+    {
+      "dir": ".clew/profile",
+      "commit_files": [
+        "profile.json"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,5 @@
+{
+  "intended_change": null,
+  "decision": null,
+  "note": "V6-03(PLAN_v2 5.3절 SEC-16 · 6장 V6-03)에서 매니페스트 밖 외부 팩은 --commit 40자 SHA 고정 + 등급 2 승인으로 강화 예정"
+}

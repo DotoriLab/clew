@@ -1,0 +1,7 @@
+name: demo
+description: 시험 스킬 팩
+source: file:///<HOME>/remotes/demo
+commit: <GIT_SHA>
+license: MIT
+  <HOME>/.claude/skills/demo (없음)
+설치: <HOME>/.claude/skills/demo

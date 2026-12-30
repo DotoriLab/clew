@@ -1,0 +1,22 @@
+{
+  "argv": [
+    "packs",
+    "install",
+    "demo",
+    "--yes"
+  ],
+  "env": {},
+  "kind": "cli",
+  "now": "2026-01-15T12:00:00Z",
+  "dir_links": {
+    ".claude/skills/demo.clew-new": "outside_dir"
+  },
+  "git_init": [
+    {
+      "dir": ".clew/profile",
+      "commit_files": [
+        "profile.json"
+      ]
+    }
+  ]
+}

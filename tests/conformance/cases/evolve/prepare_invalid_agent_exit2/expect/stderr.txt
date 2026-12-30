@@ -1,0 +1,4 @@
+usage: clew evolve [-h]
+                   (--prepare | --submit 파일 | --auto | --deep | --review ID | --rewrite ID)
+                   [--text TEXT] [--agent {claude,codex,antigravity}]
+clew evolve: error: argument --agent: invalid choice: 'gpt' (choose from claude, codex, antigravity)

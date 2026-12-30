@@ -1,0 +1,16 @@
+경고: 관리 구간이 최신이 아니다: <HOME>/.claude/CLAUDE.md
+  고치는 명령: clew sync
+문제 없음
+claude: 훅 설치됨 · 검증됨
+codex: 훅 없음 · 미검증
+  폴백: `clew pending`으로 대기 제안을 확인한다. Codex는 `/hooks`로 훅 신뢰를 승인해야 돈다.
+antigravity: 훅 없음 · 검증됨
+claude: 알림 훅 알림 · 훅 미발동
+codex: 알림 폴백 · 훅 미검증
+antigravity: 알림 폴백 · 훅 미발동
+대기 제안 0건
+자동 복구 예정:
+  - 관리 구간 동기화 (`clew sync`)
+    <HOME>/.claude/CLAUDE.md
+대화형 터미널이 아니라 진행하지 않는다. 사람이 PowerShell · cmd에서 직접 실행한다.
+취소했다. 바꾼 것이 없다.

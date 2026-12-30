@@ -1,0 +1,10 @@
+{
+  "language": "ko",
+  "agents": [
+    "claude",
+    "codex"
+  ],
+  "removed_agents": [
+    "antigravity"
+  ]
+}

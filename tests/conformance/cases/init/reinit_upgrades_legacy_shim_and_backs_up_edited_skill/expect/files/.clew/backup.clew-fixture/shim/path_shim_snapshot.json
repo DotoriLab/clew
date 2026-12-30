@@ -1,0 +1,17 @@
+{
+  "v": 1,
+  "os_name": "nt",
+  "user_path": "",
+  "user_path_kind": 2,
+  "path_added": false,
+  "shim": {
+    "name": "clew.cmd",
+    "exists": true,
+    "content_b64": "<B64:@echo off\nsetlocal\npy -3 -P -X utf8 \"%~dp0run.py\" %* && ((goto) 2>nul & cmd /c exit 0) || ((goto) 2>nul & cmd /c exit 1)\n>"
+  },
+  "run_py": {
+    "name": "run.py",
+    "exists": true,
+    "content_b64": "<B64:import runpy\nimport sys\n\nsys.path.insert(0, '<REPO_ROOT>')\nrunpy.run_module(\"clew\", run_name=\"__main__\", alter_sys=True)\n>"
+  }
+}

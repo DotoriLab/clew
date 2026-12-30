@@ -1,0 +1,37 @@
+{
+  "version": 1,
+  "contract_id": "hook_errors",
+  "path_pattern": "<local_dir>/hook_errors.<agent>.jsonl",
+  "rotated_path_pattern": "<local_dir>/hook_errors.<agent>.jsonl.1",
+  "format": "jsonl",
+  "preserve_unknown_fields": false,
+  "rotation_max_bytes": 65536,
+  "fields": {
+    "ts": {
+      "type": "string",
+      "required": true,
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$",
+      "description": "예외 발생 UTC 시각"
+    },
+    "kind": {
+      "type": "string",
+      "required": true,
+      "description": "훅 이벤트 또는 선택 훅 종류 (예: turn_start, pre_tool, token_gate, unknown)"
+    },
+    "handler": {
+      "type": "string",
+      "required": true,
+      "description": "오류가 발생한 핸들러 식별자"
+    },
+    "error": {
+      "type": "string",
+      "required": true,
+      "description": "예외·오류 종류 이름 (원문 명령·stdin 본문은 기록 금지)"
+    }
+  },
+  "rules": [
+    "에이전트별 파일명은 hook_errors.<claude|codex|antigravity|unknown>.jsonl 이다.",
+    "기존 크기 + 새 줄 크기가 64KB(65536바이트)를 넘으면 .1 파일로 원자 교체 로테이션한다.",
+    "<local_dir>, 대상 파일, .1 파일 중 하나라도 링크·정션이면 쓰지 않으며 privacy wipe 대상에 포함한다."
+  ]
+}

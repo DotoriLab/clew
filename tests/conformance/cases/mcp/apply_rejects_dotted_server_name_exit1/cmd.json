@@ -1,0 +1,12 @@
+{
+  "argv": [
+    "mcp",
+    "apply",
+    "<HOME>/cat.mcp.json",
+    "--agent",
+    "claude"
+  ],
+  "env": {},
+  "kind": "cli",
+  "now": "2026-01-15T12:00:00Z"
+}

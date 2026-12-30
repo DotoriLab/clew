@@ -1,0 +1,2 @@
+최신이다
+안내: 실행 파일(`clew-ui` 포함) 재설치는 `cargo xtask install`을 다시 실행한다.

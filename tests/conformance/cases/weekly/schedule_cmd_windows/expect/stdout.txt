@@ -1,0 +1,2 @@
+Windows 작업 스케줄러 등록 예시 (매주 일요일 22:00):
+  schtasks /Create /SC WEEKLY /D SUN /ST 22:00 /TN "clew-weekly-audit" /TR "%USERPROFILE%\.clew\bin\clew.exe weekly --deep"

@@ -1,0 +1,14 @@
+{
+  "v": 1,
+  "id": "20260110T000009Z-aaaaaa",
+  "created": "2026-01-10T00:00:00Z",
+  "agent": "claude",
+  "kind": "append",
+  "summary": "제안 9",
+  "preview": "+ 저장된 미리보기",
+  "payload": {
+    "target": "rules/20260110T000009Z-aaaaaa.md",
+    "op": "append",
+    "text": "커밋 전에 테스트를 실행한다."
+  }
+}

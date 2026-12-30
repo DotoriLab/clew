@@ -1,0 +1,2 @@
+lag-bundle  <GIT_SHA>  ->  <GIT_SHA>  업데이트 있음
+up-pack  <GIT_SHA>  ->  <GIT_SHA>  최신

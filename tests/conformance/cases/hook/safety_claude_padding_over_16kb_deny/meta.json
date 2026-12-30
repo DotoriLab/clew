@@ -1,0 +1,5 @@
+{
+  "intended_change": null,
+  "decision": null,
+  "note": "V1 clew-security 정본 정책(safety.json)에서 명령 크기 상한을 16KB에서 64KB(65536B)로 상향해 17KB 정상 명령을 통과시킴 [V1_spec.md 3.6절 · safety.json max_command_bytes]"
+}

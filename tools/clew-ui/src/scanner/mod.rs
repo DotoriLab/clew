@@ -1,6 +1,5 @@
-//! 읽기 전용 관측. 이 모듈은 디스크를 바꾸지 않는다.
-//! 파일 하나가 없거나 깨져도 경고로 남기고 나머지를 계속 읽는다.
-//! 자산 종류를 늘리려면 모듈 1개를 만들고 `scan_home`에 1줄을 넣는다.
+//! 읽기 전용 관측. 집계 지표는 `clew-observe` · `clew-rules` · `clew-queue` 도메인 크레이트를 직접 호출해
+//! `clew status --json`과 100% 일치시킨다 (V7-04).
 
 mod clew;
 mod hooks;
@@ -8,11 +7,19 @@ mod mcp;
 mod plugins;
 mod skills;
 
-use crate::fs_safe;
 use crate::mask;
 use crate::model::{
-    Agent, AgentTokenCost, ModeInfo, Origin, PendingProposal, ScanReport, ScanWarning,
+    resolve_local_app_data, Agent, AgentTokenCost, ModeInfo, Origin, PendingProposal, ScanReport,
+    ScanWarning,
 };
+use clew_agents::global_instruction_file_at;
+use clew_contracts::{parse_utc_timestamp_secs, AgentId};
+use clew_kernel::atomic;
+use clew_kernel::clock::{resolve_now_for, TEST_NOW_ENV};
+use clew_kernel::tokens::{estimate_tokens, estimate_tokens_bytes};
+use clew_observe::{extract_yaml_description, skill_description_cost_at, status_snapshot_at};
+use clew_queue::{list_raw_v1_at, EXPIRE_DAYS, QUEUE_CAP};
+use clew_rules::{load_modes_at, pool_skills_at};
 use serde_json::Value;
 use std::collections::HashMap;
 use std::fs;
@@ -21,23 +28,23 @@ use std::path::{Path, PathBuf};
 
 const SUMMARY_CHARS: usize = 120;
 const COST_READ_LIMIT: u64 = 1024 * 1024;
-const PENDING_READ_LIMIT: u64 = 64 * 1024;
-
-/// `clew/core/cost.py`의 `estimate_tokens`와 같은 근사 공식 (ASCII 4자 = 1토큰, 그 밖 1자 = 1토큰).
-pub(crate) fn estimate_tokens(text: &str) -> u64 {
-    let mut ascii: u64 = 0;
-    let mut non_ascii: u64 = 0;
-    for ch in text.chars() {
-        if ch.is_ascii() {
-            ascii += 1;
-        } else {
-            non_ascii += 1;
-        }
-    }
-    ascii.div_ceil(4) + non_ascii
-}
+const SKILL_DESC_LIMIT: u64 = 64 * 1024;
 
 pub fn scan_home(home: &Path, local_app_data: Option<&Path>) -> ScanReport {
+    let env_now = std::env::var(TEST_NOW_ENV).ok();
+    scan_home_with_now(home, local_app_data, env_now.as_deref())
+}
+
+pub fn scan_home_with_now(
+    home: &Path,
+    local_app_data: Option<&Path>,
+    test_now: Option<&str>,
+) -> ScanReport {
+    let now = resolve_now_for(home, test_now);
+    let local_clew = local_app_data
+        .map(|d| d.join("clew"))
+        .unwrap_or_else(|| resolve_local_app_data(home).join("clew"));
+
     let mut context = ScanContext {
         home,
         report: ScanReport::default(),
@@ -46,145 +53,120 @@ pub fn scan_home(home: &Path, local_app_data: Option<&Path>) -> ScanReport {
     if let Some(local) = local_app_data {
         clew::scan_privacy(&mut context, &local.join("clew/state.json"));
     }
-    let skill_tokens = skills::scan(&mut context);
+    skills::scan(&mut context);
     plugins::scan(&mut context);
     mcp::scan(&mut context);
     hooks::scan(&mut context);
-    scan_token_costs(&mut context, skill_tokens);
-    scan_pending(&mut context);
-    scan_modes(&mut context);
+
+    apply_domain_status_snapshot(&mut context, &local_clew, now.unix_secs);
+    scan_pending_proposals(&mut context, now.unix_secs);
+    scan_mode_infos(&mut context);
     context.report
 }
 
-/// Python `clew/core/modes.json` 단일 정본 스키마를 컴파일 타임에 내장한다.
-const MODES_SCHEMA_JSON: &str = include_str!("../../../../clew/core/modes.json");
-
-fn default_mode_skills() -> Vec<(String, Vec<String>)> {
-    let Ok(val) = serde_json::from_str::<Value>(MODES_SCHEMA_JSON) else {
-        return Vec::new();
-    };
-    val.get("modes")
-        .and_then(Value::as_array)
-        .map(|arr| {
-            arr.iter()
-                .filter_map(|entry| {
-                    let name = entry.get("name")?.as_str()?.to_string();
-                    let skills = entry
-                        .get("skills")?
-                        .as_array()?
-                        .iter()
-                        .filter_map(Value::as_str)
-                        .map(str::to_string)
-                        .collect();
-                    Some((name, skills))
-                })
-                .collect()
-        })
-        .unwrap_or_default()
+fn apply_domain_status_snapshot(context: &mut ScanContext, local_clew: &Path, now_secs: i64) {
+    match status_snapshot_at(context.home, local_clew, now_secs) {
+        Ok(snap) => {
+            context.report.v = snap.v;
+            context.report.pending_count = snap.pending_count;
+            context.report.rule_count = snap.rule_count;
+            context.report.last_signal = snap.last_signal;
+            context.report.collection = snap.collection;
+            context.report.signals = snap.signals;
+            context.report.active_modes = snap.active_modes;
+            context.report.available_modes = snap.available_modes;
+            context.report.pool_skill_count = snap.pool_skill_count;
+            if !snap.token_costs.is_empty() {
+                context.report.token_costs = snap
+                    .token_costs
+                    .into_iter()
+                    .map(|row| AgentTokenCost {
+                        agent: Agent::from(row.agent),
+                        region_bytes: row.region_bytes as u64,
+                        region_tokens: row.region_tokens as u64,
+                        file_bytes: row.file_bytes as u64,
+                        file_tokens: row.file_tokens as u64,
+                        skill_tokens: row.skill_tokens as u64,
+                        agent_tokens: row.agent_tokens as u64,
+                        total_tokens: row.total_tokens as u64,
+                        synced: row.synced,
+                    })
+                    .collect();
+                return;
+            }
+        }
+        Err(err) => {
+            context.warn(local_clew, format!("상태 스냅샷 읽기 실패: {err}"));
+        }
+    }
+    // `clew init` 전이거나 `profile.json`이 부분 파일인 경우에도 에이전트별 파일·스킬 토큰을 도메인 크레이트로 계산한다.
+    context.report.token_costs = fallback_token_costs(context.home);
 }
 
-fn extract_skill_desc_tokens(skill_dir: &Path) -> u64 {
+fn fallback_token_costs(home: &Path) -> Vec<AgentTokenCost> {
+    AgentId::ALL
+        .into_iter()
+        .map(|agent| {
+            let path = global_instruction_file_at(home, agent);
+            let (file_bytes, file_tokens) = if path.is_file() && !atomic::is_link(&path) {
+                let mut bytes = Vec::new();
+                match fs::File::open(&path)
+                    .and_then(|f| f.take(COST_READ_LIMIT).read_to_end(&mut bytes))
+                {
+                    Ok(_) => (bytes.len() as u64, estimate_tokens_bytes(&bytes) as u64),
+                    Err(_) => (0, 0),
+                }
+            } else {
+                (0, 0)
+            };
+            let desc = skill_description_cost_at(home, agent);
+            let skill_tokens = desc.skill_tokens as u64;
+            let agent_tokens = desc.agent_tokens as u64;
+            AgentTokenCost {
+                agent: Agent::from(agent),
+                region_bytes: 0,
+                region_tokens: 0,
+                file_bytes,
+                file_tokens,
+                skill_tokens,
+                agent_tokens,
+                total_tokens: file_tokens
+                    .saturating_add(skill_tokens)
+                    .saturating_add(agent_tokens),
+                synced: false,
+            }
+        })
+        .collect()
+}
+
+fn extract_pool_skill_tokens(skill_dir: &Path) -> u64 {
     let md = skill_dir.join("SKILL.md");
-    if !md.is_file() || fs_safe::is_link(&md) {
+    if !md.is_file() || atomic::is_link(&md) {
         return 0;
     }
     let mut bytes = Vec::new();
     if fs::File::open(&md)
-        .and_then(|f| f.take(16 * 1024).read_to_end(&mut bytes))
+        .and_then(|f| f.take(SKILL_DESC_LIMIT).read_to_end(&mut bytes))
         .is_err()
     {
         return 0;
     }
     let text = String::from_utf8_lossy(&bytes);
-    estimate_tokens(&skills::frontmatter_description(&text))
+    extract_yaml_description(atomic::strip_bom(&text))
+        .map(|desc| estimate_tokens(&desc) as u64)
+        .unwrap_or(0)
 }
 
-fn scan_modes(context: &mut ScanContext) {
-    let clew_dir = context.home.join(".clew");
-    let mut mode_map = default_mode_skills();
+fn scan_mode_infos(context: &mut ScanContext) {
+    let pool_dir = context.home.join(".clew").join("skills");
+    let pool_map = pool_skills_at(&pool_dir);
+    let pool_tokens: HashMap<String, u64> = pool_map
+        .into_iter()
+        .map(|(name, path)| (name, extract_pool_skill_tokens(&path)))
+        .collect();
 
-    // 1. 공용 스킬 풀 개수 및 스킬별 description 토큰 캐시 (~/.clew/skills/)
-    let pool_dir = clew_dir.join("skills");
-    let mut pool_tokens: HashMap<String, u64> = HashMap::new();
-    if !fs_safe::is_link(&clew_dir) && !fs_safe::is_link(&pool_dir) {
-        if let Ok(entries) = fs::read_dir(&pool_dir) {
-            for entry in entries.flatten() {
-                let p = entry.path();
-                if p.is_dir() && !fs_safe::is_link(&p) {
-                    if let Some(name) = p.file_name().and_then(|n| n.to_str()) {
-                        if !name.starts_with('.') {
-                            pool_tokens.insert(name.to_string(), extract_skill_desc_tokens(&p));
-                        }
-                    }
-                }
-            }
-        }
-    }
-    context.report.pool_skill_count = pool_tokens.len();
-
-    // 2. 현재 활성 모드 (~/.clew/mode.json)
-    let mode_file = clew_dir.join("mode.json");
-    let mut active: Vec<String> = Vec::new();
-    if !fs_safe::is_link(&clew_dir) && mode_file.is_file() && !fs_safe::is_link(&mode_file) {
-        let mut bytes = Vec::new();
-        if fs::File::open(&mode_file)
-            .and_then(|f| f.take(PENDING_READ_LIMIT).read_to_end(&mut bytes))
-            .is_ok()
-        {
-            let text = fs_safe::strip_bom(&String::from_utf8_lossy(&bytes)).to_string();
-            if let Ok(val) = serde_json::from_str::<Value>(&text) {
-                if let Some(arr) = val.get("active").and_then(Value::as_array) {
-                    active = arr
-                        .iter()
-                        .filter_map(Value::as_str)
-                        .filter(|s| !s.is_empty())
-                        .map(str::to_string)
-                        .collect();
-                }
-            }
-        }
-    }
-    if active.is_empty() {
-        active.push("all".to_string());
-    }
-
-    // 3. 사용자 정의 모드 (~/.clew/profile/profile.json의 modes 키)
-    let profile_file = clew_dir.join("profile/profile.json");
-    if !fs_safe::is_link(&clew_dir) && profile_file.is_file() && !fs_safe::is_link(&profile_file) {
-        let mut bytes = Vec::new();
-        if fs::File::open(&profile_file)
-            .and_then(|f| f.take(PENDING_READ_LIMIT).read_to_end(&mut bytes))
-            .is_ok()
-        {
-            let text = fs_safe::strip_bom(&String::from_utf8_lossy(&bytes)).to_string();
-            if let Ok(val) = serde_json::from_str::<Value>(&text) {
-                if let Some(map) = val.get("modes").and_then(Value::as_object) {
-                    for (key, list) in map {
-                        if key.is_empty() || key == "all" {
-                            continue;
-                        }
-                        let Some(arr) = list.as_array() else {
-                            continue;
-                        };
-                        let skills: Vec<String> = arr
-                            .iter()
-                            .filter_map(Value::as_str)
-                            .filter(|s| !s.is_empty())
-                            .map(str::to_string)
-                            .collect();
-                        if let Some(existing) = mode_map.iter_mut().find(|(k, _)| k == key) {
-                            existing.1 = skills;
-                        } else {
-                            mode_map.push((key.clone(), skills));
-                        }
-                    }
-                }
-            }
-        }
-    }
-
-    let available: Vec<String> = mode_map.iter().map(|(k, _)| k.clone()).collect();
-    let mode_infos: Vec<ModeInfo> = mode_map
+    let mode_map = load_modes_at(context.home);
+    context.report.mode_infos = mode_map
         .into_iter()
         .map(|(name, skills)| {
             let mut present = 0usize;
@@ -207,106 +189,48 @@ fn scan_modes(context: &mut ScanContext) {
             }
         })
         .collect();
-
-    context.report.active_modes = active;
-    context.report.available_modes = available;
-    context.report.mode_infos = mode_infos;
 }
 
-fn scan_pending(context: &mut ScanContext) {
+fn scan_pending_proposals(context: &mut ScanContext, now_secs: i64) {
     let clew_dir = context.home.join(".clew");
     let dir = clew_dir.join("pending");
-    if fs_safe::is_link(&clew_dir) || fs_safe::is_link(&dir) {
+    if atomic::is_link(&clew_dir) || atomic::is_link(&dir) {
         context.warn(&dir, "링크 폴더라 건너뛴다");
         return;
     }
-    let Ok(entries) = fs::read_dir(&dir) else {
+    let Ok((entries, _)) = list_raw_v1_at(&dir) else {
         return;
     };
-    let mut paths: Vec<PathBuf> = entries
-        .flatten()
-        .map(|e| e.path())
-        .filter(|p| {
-            p.is_file()
-                && !fs_safe::is_link(p)
-                && p.extension().and_then(|s| s.to_str()) == Some("json")
-                && !p
-                    .file_name()
-                    .map(|n| n.to_string_lossy().starts_with('.'))
-                    .unwrap_or(true)
-        })
-        .collect();
-    paths.sort();
-
+    let oldest = now_secs - i64::from(EXPIRE_DAYS) * 86_400;
     let mut proposals = Vec::new();
-    for path in &paths {
-        let Some(stem) = path.file_stem().and_then(|s| s.to_str()) else {
-            continue;
-        };
-        let mut bytes = Vec::new();
-        let Ok(_) =
-            fs::File::open(path).and_then(|f| f.take(PENDING_READ_LIMIT).read_to_end(&mut bytes))
-        else {
-            continue;
-        };
-        let text = fs_safe::strip_bom(&String::from_utf8_lossy(&bytes)).to_string();
-        let Ok(val) = serde_json::from_str::<Value>(&text) else {
-            continue;
-        };
-        if val.get("v").and_then(Value::as_i64) != Some(1) {
+
+    for raw in entries.into_iter().take(QUEUE_CAP) {
+        let get_str = |k: &str| raw.map.get(k).and_then(Value::as_str).unwrap_or_default();
+        let id = get_str("id");
+        if id.is_empty() {
             continue;
         }
-        let Some(id) = val.get("id").and_then(Value::as_str) else {
-            continue;
-        };
-        if id != stem {
-            continue;
+        let created = get_str("created");
+        if let Some(created_secs) = parse_utc_timestamp_secs(created) {
+            if created_secs < oldest {
+                continue;
+            }
         }
-        let get_str = |k: &str| val.get(k).and_then(Value::as_str).unwrap_or_default();
         proposals.push(PendingProposal {
             id: id.to_string(),
             kind: get_str("kind").to_string(),
             agent: get_str("agent").to_string(),
-            created: get_str("created").to_string(),
+            created: created.to_string(),
             summary: mask::text(get_str("summary")),
             preview: mask::text(get_str("preview")),
-            snoozed_until: val
+            snoozed_until: raw
+                .map
                 .get("snoozed_until")
                 .and_then(Value::as_str)
                 .map(str::to_string),
         });
     }
-    context.report.pending_count = proposals.len();
     context.report.pending_proposals = proposals;
-}
-
-fn scan_token_costs(context: &mut ScanContext, skill_tokens_by_agent: [u64; 3]) {
-    let targets = [
-        (0usize, Agent::Claude, ".claude/CLAUDE.md"),
-        (1usize, Agent::Codex, ".codex/AGENTS.md"),
-        (2usize, Agent::Antigravity, ".gemini/config/GEMINI.md"),
-    ];
-    for (idx, agent, rel) in targets {
-        let path = context.home.join(rel);
-        let file_tokens = if path.is_file() && !fs_safe::is_link(&path) {
-            let mut bytes = Vec::new();
-            match fs::File::open(&path)
-                .and_then(|f| f.take(COST_READ_LIMIT).read_to_end(&mut bytes))
-            {
-                Ok(_) => estimate_tokens(fs_safe::strip_bom(&String::from_utf8_lossy(&bytes))),
-                Err(_) => 0,
-            }
-        } else {
-            0
-        };
-        let skill_tokens = skill_tokens_by_agent[idx];
-        context.report.token_costs.push(AgentTokenCost {
-            agent,
-            file_tokens,
-            skill_tokens,
-            total_tokens: file_tokens + skill_tokens,
-        });
-    }
 }
 
 /// 자산 스캐너가 공유하는 입력(HOME)과 출력(보고서).
@@ -330,7 +254,7 @@ impl ScanContext<'_> {
 
     fn read_text(&mut self, path: &Path) -> Option<String> {
         match fs::read_to_string(path) {
-            Ok(text) => Some(fs_safe::strip_bom(&text).to_string()),
+            Ok(text) => Some(atomic::strip_bom(&text).to_string()),
             Err(error) if error.kind() == ErrorKind::NotFound => {
                 self.warn(path, "파일 없음");
                 None
@@ -383,7 +307,7 @@ impl ScanContext<'_> {
             .collect();
         dirs.sort_by(|a, b| a.name.cmp(&b.name));
         dirs.retain(|dir| {
-            let link = fs_safe::is_link(&dir.path);
+            let link = atomic::is_link(&dir.path);
             if link
                 && !matches!(
                     dir.name.as_str(),

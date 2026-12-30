@@ -1,0 +1,1 @@
+{"language": "ko", "agents": ["claude", "codex", "antigravity"], "extras": ["compact-handoff"], "safety_gate_mode": "warn"}

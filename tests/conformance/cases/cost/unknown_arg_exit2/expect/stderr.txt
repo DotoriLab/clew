@@ -1,0 +1,2 @@
+usage: clew cost [-h] [--detail] [--actual]
+clew cost: error: unrecognized arguments: --unknown

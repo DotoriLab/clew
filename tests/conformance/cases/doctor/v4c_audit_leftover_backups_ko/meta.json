@@ -1,0 +1,5 @@
+{
+  "intended_change": null,
+  "decision": null,
+  "note": "V4-13에서 clew doctor가 에이전트 설정 폴더에 남은 *.bak* 백업 파일 경로를 감사 경고로 보고한다 [PLAN_v2.md 6장 V4c (V4-11..14)]"
+}

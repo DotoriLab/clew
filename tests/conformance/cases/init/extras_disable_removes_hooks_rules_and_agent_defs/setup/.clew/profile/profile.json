@@ -1,0 +1,12 @@
+{
+  "language": "ko",
+  "agents": [
+    "claude",
+    "codex"
+  ],
+  "extras": [
+    "codex-rules",
+    "reply-guard",
+    "agents"
+  ]
+}

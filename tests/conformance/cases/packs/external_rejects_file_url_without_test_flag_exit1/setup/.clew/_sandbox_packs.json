@@ -1,0 +1,5 @@
+{
+  "allow_file": false,
+  "packs_root": "<HOME>/test_packs",
+  "github_base_url": "{{FILE_URI:gh_remotes}}"
+}

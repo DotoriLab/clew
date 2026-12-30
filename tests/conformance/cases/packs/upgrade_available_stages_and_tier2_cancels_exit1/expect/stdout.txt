@@ -1,0 +1,9 @@
+파일: 2개 · 7 바이트 (실행 파일 0개)
+  - SKILL.md (4 B)
+  - sub/a.txt (3 B)
+스테이징 경로: <HOME>/tmp/clew-pack-<STAGE>/repo
+SKILL.md 미리보기:
+  | v2
+guard.scan 경고: 0건
+대화형 터미널이 아니라 진행하지 않는다. 사람이 PowerShell · cmd에서 직접 실행한다.
+취소했다. 바꾼 것이 없다.

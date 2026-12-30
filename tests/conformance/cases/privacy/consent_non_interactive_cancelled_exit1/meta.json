@@ -1,0 +1,5 @@
+{
+  "intended_change": null,
+  "decision": null,
+  "note": "V5-14에서 ask_consent가 clew _consent 내부 프로토콜 래퍼로 전환될 예정"
+}

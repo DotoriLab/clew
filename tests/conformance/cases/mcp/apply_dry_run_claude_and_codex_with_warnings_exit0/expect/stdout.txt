@@ -1,0 +1,7 @@
+실행할 공식 CLI 명령:
+  - claude mcp add-json --scope user qmd-vault "{/"command/": /"qmd/", /"args/": [/"mcp/", /"--root/", /"/vault/"], /"env/": {/"API_KEY/": /"${API_KEY}/"}}"
+  - claude mcp add-json --scope user remote-docs "{/"type/": /"http/", /"url/": /"https://mcp.example.com/sse/", /"headers/": {/"Authorization/": /"Bearer ${REMOTE_TOKEN}/"}}"
+  - codex mcp add qmd-vault -- qmd mcp --root /vault
+  - codex mcp add remote-docs --url https://mcp.example.com/sse
+경고: codex 'qmd-vault': env는 공식 CLI 인자로 자동 전달하지 않는다 (config.toml의 env에 평문 비밀값이 저장될 수 있으므로 필요 시 env_vars 등으로 직접 설정한다).
+경고: codex 'remote-docs': headers는 공식 CLI 인자로 자동 전달하지 않는다 (필요 시 bearer_token_env_var · env_http_headers를 직접 설정한다).

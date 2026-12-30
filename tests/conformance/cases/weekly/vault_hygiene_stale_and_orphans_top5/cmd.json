@@ -1,0 +1,30 @@
+{
+  "argv": [
+    "weekly",
+    "--stale-days",
+    "60"
+  ],
+  "env": {},
+  "kind": "cli",
+  "now": "2026-01-15T12:00:00Z",
+  "file_mtimes": {
+    "vault/index.md": "2026-01-14T00:00:00Z",
+    "vault/README.md": "2026-01-14T00:00:00Z",
+    "vault/linked.md": "2026-01-14T00:00:00Z",
+    "vault/sub/guide.md": "2026-01-14T00:00:00Z",
+    "vault/orphan_01.md": "2025-10-01T00:00:00Z",
+    "vault/orphan_02.md": "2025-10-01T00:00:00Z",
+    "vault/orphan_03.md": "2025-10-01T00:00:00Z",
+    "vault/orphan_04.md": "2025-10-01T00:00:00Z",
+    "vault/orphan_05.md": "2025-10-01T00:00:00Z",
+    "vault/orphan_06.md": "2025-10-01T00:00:00Z"
+  },
+  "git_init": [
+    {
+      "dir": ".clew/profile",
+      "commit_files": [
+        "profile.json"
+      ]
+    }
+  ]
+}

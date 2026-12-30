@@ -1,0 +1,31 @@
+{
+  "version": 1,
+  "contract_id": "state",
+  "path_pattern": "<local_dir>/state.json",
+  "format": "json",
+  "preserve_unknown_fields": true,
+  "max_bytes": 65536,
+  "fields": {
+    "salt": {
+      "type": "string",
+      "required": false,
+      "pattern": "^[0-9a-fA-F]{32}$",
+      "description": "프로젝트 폴더 익명 해시용 16바이트(32자 16진수) 솔트"
+    },
+    "pause": {
+      "type": "boolean",
+      "required": false,
+      "description": "신호 수집 일시 중지 여부 (파일 손상·읽기 실패 시 true로 간주)"
+    },
+    "consent": {
+      "type": "object",
+      "required": false,
+      "description": "신호 수집 동의 상태 ({value: yes|no, at: YYYY-MM-DDTHH:MM:SSZ})"
+    }
+  },
+  "rules": [
+    "훅은 읽기만 수행하며 state.json을 쓰지 않는다.",
+    "파일이 깨졌거나 읽을 수 없을 때 쓰기 경로는 {\"pause\": true}를 기본으로 병합해 멈춤이 풀리지 않게 한다.",
+    "임시 파일(<name>.<pid>.tmp)에 쓴 뒤 원자 교체하고, 모르는 최상위 키는 보존한다."
+  ]
+}

@@ -1,0 +1,48 @@
+{
+  "argv": [
+    "packs",
+    "install",
+    "Alice/Demo"
+  ],
+  "env": {},
+  "kind": "cli",
+  "now": "2026-01-15T12:00:00Z",
+  "write_files_hex": {
+    "gh_remotes/Alice/Demo.git/SKILL.md": "2d2d2d0a6e616d653a2064656d6f0a6465736372697074696f6e3a20ec88a8eab2a8eca78820ec959eeba8b8eba6ac0a2d2d2d0a0a2320ec8ba4eca09c20ebb3b8ebacb81b5b324ae280ae0a6768705f6131423263334434653546366737483869394a306b314c326d334e346f355036713752380aeca48420300aeca48420310aeca48420320aeca48420330aeca48420340aeca48420350aeca48420360aeca48420370aeca48420380aeca48420390aeca4842031300aeca4842031310aeca4842031320aeca4842031330aeca4842031340aeca4842031350aeca4842031360aeca4842031370aeca4842031380aeca4842031390aeca4842032300aeca4842032310a"
+  },
+  "git_init": [
+    {
+      "dir": ".clew/profile",
+      "commit_files": [
+        "profile.json"
+      ]
+    },
+    {
+      "dir": "gh_remotes/Alice/Demo.git",
+      "commit_files": [
+        "SKILL.md",
+        "scripts/run.py",
+        "scripts/setup.sh",
+        "scripts/check.ps1",
+        "docs/doc_00.md",
+        "docs/doc_01.md",
+        "docs/doc_02.md",
+        "docs/doc_03.md",
+        "docs/doc_04.md",
+        "docs/doc_05.md",
+        "docs/doc_06.md",
+        "docs/doc_07.md",
+        "docs/doc_08.md",
+        "docs/doc_09.md",
+        "docs/doc_10.md",
+        "docs/doc_11.md",
+        "docs/doc_12.md",
+        "docs/doc_13.md",
+        "docs/doc_14.md",
+        "docs/doc_15.md",
+        "docs/doc_16.md",
+        "docs/doc_17.md"
+      ]
+    }
+  ]
+}

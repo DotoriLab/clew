@@ -1,0 +1,20 @@
+{
+  "v": 1,
+  "active": [
+    "core",
+    "motion",
+    "brand",
+    "hwpx",
+    "office",
+    "ponytail",
+    "egm",
+    "qa",
+    "obsidian",
+    "research",
+    "security",
+    "backend",
+    "mobile",
+    "infra",
+    "hw"
+  ]
+}

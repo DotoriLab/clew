@@ -1,0 +1,13 @@
+{
+  "mcpServers": {
+    "keep-srv": {
+      "command": "npx"
+    },
+    "clew-sh": {
+      "command": "<HOME>/.clew/bin/clew-sh.exe",
+      "args": [
+        "mcp"
+      ]
+    }
+  }
+}

@@ -1,0 +1,4 @@
+활성 모드: core, motion, brand, hwpx, office, ponytail, egm, qa, obsidian, research, security, backend, mobile, infra, hw (공용 풀 2개 기준)
+켜짐 반영: 1개 · 꺼짐 해제: 0개
+경고: <HOME>/.claude/skills/frontend-design: 비-clew 폴더가 있어 끄지 않았다
+경고: <HOME>/.claude/skills/spec: 비-clew 폴더가 있어 건너뛰었다

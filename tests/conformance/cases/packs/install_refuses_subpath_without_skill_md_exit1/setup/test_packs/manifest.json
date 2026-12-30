@@ -1,0 +1,17 @@
+{
+  "v": 1,
+  "packs": [
+    {
+      "name": "demo",
+      "kind": "skill",
+      "description": "시험 스킬 팩",
+      "license": "MIT",
+      "commit": "143966a403efdc6e9b4c920e0523aaf1b195341d",
+      "source": "{{FILE_URI:remotes/demo}}",
+      "agents": [
+        "claude"
+      ],
+      "path": "sub"
+    }
+  ]
+}

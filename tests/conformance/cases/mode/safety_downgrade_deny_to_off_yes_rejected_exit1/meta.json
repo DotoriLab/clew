@@ -1,0 +1,5 @@
+{
+  "intended_change": null,
+  "decision": null,
+  "note": "V5-17에서 safety_gate_mode off 전환은 등급 2(disable_safety_hook)로 --yes 무인 승인을 거부하고 profile.json을 변경하지 않는다 [VER2-19 (PLAN_v2.md 6장 V5-09 · V5-17)]"
+}

@@ -1,0 +1,1 @@
+{"hooks": {"Stop": [{"hooks": [{"command": "clew-hook.exe claude turn_end"}]}]}}

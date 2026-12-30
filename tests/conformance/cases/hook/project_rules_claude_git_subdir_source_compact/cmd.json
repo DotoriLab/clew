@@ -1,0 +1,14 @@
+{
+  "argv": [
+    "claude",
+    "project_rules"
+  ],
+  "env": {},
+  "now": "2026-01-05T00:00:00Z",
+  "kind": "hook",
+  "stdin": "{\"hook_event_name\":\"SessionStart\",\"source\":\"compact\",\"cwd\":\"<HOME>/work/pkg/sub\"}",
+  "cwd": "work",
+  "git_init": [
+    "work"
+  ]
+}

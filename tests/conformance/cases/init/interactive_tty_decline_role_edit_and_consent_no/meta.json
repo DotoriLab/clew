@@ -1,0 +1,11 @@
+{
+  "intended_change": null,
+  "decision": null,
+  "note": "V5-06 · V5-14(VER2-19, SEC-03 ⑦)에서 터미널 단순 y/N 승인이 폐지되어 파이프 stdin의 y 입력 거부; V7-02 · V7-07(VER2-21) 네이티브 미리보기 및 구 기대 파일 물리 제거로 골든 확정",
+  "ignore_files": [
+    ".clew/backup/**"
+  ],
+  "platforms": [
+    "windows"
+  ]
+}

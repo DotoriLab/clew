@@ -1,0 +1,8 @@
+{
+  "intended_change": null,
+  "decision": null,
+  "note": "V5-06 · V5-09 ②(VER2-19) approvals.jsonl 감사 기록; V7-02 · V7-07(VER2-21) 네이티브 고정 진입점 훅 및 python 키·구 shim 제거로 골든 확정; DotoriLab/clew PR #1/#2 반영",
+  "platforms": [
+    "windows"
+  ]
+}

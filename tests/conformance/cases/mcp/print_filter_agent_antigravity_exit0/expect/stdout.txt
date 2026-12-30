@@ -1,0 +1,12 @@
+=== Antigravity (mcp_config.json) ===
+# 주의: 환경변수 참조 치환 여부는 버전에 따라 다를 수 있으며 평문 비밀값 저장에 주의한다.
+{
+  "mcpServers": {
+    "qmd": {
+      "command": "qmd",
+      "args": [
+        "mcp"
+      ]
+    }
+  }
+}

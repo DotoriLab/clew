@@ -1,0 +1,2 @@
+approve 실패: 제안 id 형식이 틀렸다: 'index.lock'
+profile의 다른 git 작업이 끝난 뒤 다시 실행한다.

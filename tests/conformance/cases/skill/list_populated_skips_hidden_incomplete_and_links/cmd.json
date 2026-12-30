@@ -1,0 +1,12 @@
+{
+  "argv": [
+    "skill",
+    "--list"
+  ],
+  "env": {},
+  "now": "2026-01-05T12:00:00Z",
+  "kind": "cli",
+  "dir_links": {
+    ".clew/skills/linked": "ext_pool_skill"
+  }
+}

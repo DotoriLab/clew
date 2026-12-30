@@ -284,5 +284,13 @@
     "source": "local",
     "license": "MIT",
     "agents": ["claude", "codex", "antigravity"]
+  },
+  {
+    "name": "senior-workflow",
+    "kind": "skill",
+    "description": "코드 변경 작업(기능·버그·리팩토링·실험) 시작 시 기본 자동 적용(S등급 면제). core 스킬(spec·anvil·ship·handoff)을 조합하는 상위 생명주기 오케스트레이터.",
+    "source": "local",
+    "license": "MIT",
+    "agents": ["claude", "codex", "antigravity"]
   }
 ]}

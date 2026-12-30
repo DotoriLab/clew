@@ -1,7 +1,7 @@
 //! 폴더 가역 이동: 사용자 스킬 · Antigravity 플러그인.
 
 use super::{stale, Result};
-use crate::fs_safe::{io_error, refuse_link};
+use clew_kernel::atomic::{io_error, refuse_link};
 use std::fs;
 use std::path::{Component, Path, PathBuf};
 

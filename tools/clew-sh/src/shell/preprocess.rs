@@ -3588,7 +3588,7 @@ fn preprocess_param_expansions_depth(cmd: &str, depth: usize) -> Result<String, 
 }
 
 #[derive(Clone)]
-enum GlobTok {
+pub(crate) enum GlobTok {
     Star,
     Any,
     Literal(char),
@@ -3598,10 +3598,11 @@ enum GlobTok {
     },
 }
 
-fn compile_param_glob(pat: &str) -> Vec<GlobTok> {
+pub(crate) fn compile_param_glob(pat: &str) -> Vec<GlobTok> {
     let chars: Vec<char> = pat.chars().collect();
     let mut toks = Vec::new();
     let mut i = 0usize;
+    let mut no_close_bracket_from = usize::MAX;
     while i < chars.len() {
         match chars[i] {
             '\\' if i + 1 < chars.len() => {
@@ -3616,6 +3617,10 @@ fn compile_param_glob(pat: &str) -> Vec<GlobTok> {
             }
             '?' => {
                 toks.push(GlobTok::Any);
+                i += 1;
+            }
+            '[' if i >= no_close_bracket_from => {
+                toks.push(GlobTok::Literal('['));
                 i += 1;
             }
             '[' => {
@@ -3672,6 +3677,7 @@ fn compile_param_glob(pat: &str) -> Vec<GlobTok> {
                     toks.push(GlobTok::Class { negated, items });
                     i = j;
                 } else {
+                    no_close_bracket_from = i;
                     toks.push(GlobTok::Literal('['));
                     i += 1;
                 }
@@ -3685,7 +3691,7 @@ fn compile_param_glob(pat: &str) -> Vec<GlobTok> {
     toks
 }
 
-fn param_glob_matches(toks: &[GlobTok], text: &str) -> bool {
+pub(crate) fn param_glob_matches(toks: &[GlobTok], text: &str) -> bool {
     let sc: Vec<char> = text.chars().collect();
     let m = sc.len();
     let mut dp = vec![false; m + 1];
@@ -4603,6 +4609,10 @@ pub(super) enum RewriteEntry {
         command: parser::SimpleCommand,
         redirect: Option<parser::Redirect>,
     },
+    ExecSubshell {
+        list: Box<SequentialList>,
+        redirect: parser::Redirect,
+    },
     MultiRedir(Vec<MultiRedirSpec>),
 }
 
@@ -4855,6 +4865,23 @@ fn rewrite_words_command(cmd: &mut parser::Command, table: &RewriteTable) {
         }
         CommandInner::Subshell(sub) => {
             rewrite_shell_words_into(sub, table);
+            if cmd.redirect.as_ref().is_some_and(redirect_needs_bash_eval) {
+                if let Some(saved_redir) = cmd.redirect.take() {
+                    // 바깥 AST에서 단순 명령으로 치환되기 전에 안쪽 동적 명령 재작성을 마친다.
+                    rewrite_dynamic_commands(sub);
+                    let idx = table.push(RewriteEntry::ExecSubshell {
+                        list: sub.clone(),
+                        redirect: saved_redir,
+                    });
+                    cmd.inner = CommandInner::Simple(parser::SimpleCommand {
+                        env_vars: Vec::new(),
+                        args: vec![
+                            parser::Word::new_word(WORD_EXEC_INTERNAL),
+                            parser::Word::new_word(&idx.to_string()),
+                        ],
+                    });
+                }
+            }
         }
     }
 }

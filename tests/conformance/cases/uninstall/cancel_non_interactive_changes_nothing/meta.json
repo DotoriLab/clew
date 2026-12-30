@@ -1,0 +1,8 @@
+{
+  "intended_change": null,
+  "decision": null,
+  "note": "V5-14에서 uninstall이 등급 2 승인으로 전환되어 무인 --yes 경로(SEC-03 ⑧)가 거부될 예정",
+  "platforms": [
+    "windows"
+  ]
+}

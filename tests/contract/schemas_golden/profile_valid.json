@@ -1,0 +1,32 @@
+{
+  "language": "ko",
+  "agents": [
+    "claude",
+    "codex",
+    "antigravity"
+  ],
+  "removed_agents": [],
+  "compact": true,
+  "safety_gate_mode": "warn",
+  "extras": [
+    "codex-rules",
+    "token-gate-claude",
+    "future-extra-v9"
+  ],
+  "orca": {
+    "roles": {
+      "총괄": "Antigravity",
+      "설계 · 조사": "Antigravity → Claude",
+      "구현": "Antigravity → Codex → Claude",
+      "리뷰 · 통합 검증": "Claude 또는 Codex (구현자 외)",
+      "화면 검증": "Antigravity → Codex"
+    }
+  },
+  "modes": {
+    "focus": [
+      "anvil",
+      "spec"
+    ]
+  },
+  "future_profile_note": "preserve-me"
+}

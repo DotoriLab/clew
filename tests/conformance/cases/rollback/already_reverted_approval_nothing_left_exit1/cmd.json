@@ -1,0 +1,28 @@
+{
+  "argv": [
+    "rollback"
+  ],
+  "env": {},
+  "kind": "cli",
+  "now": "2026-01-15T12:00:00Z",
+  "git_init": [
+    {
+      "dir": ".clew/profile",
+      "commit_files": [
+        "profile.json"
+      ],
+      "extra_commits": [
+        {
+          "message": "clew approve 20260110T000000Z-abcdef (append)",
+          "files": {
+            "rules/20260110T000000Z-abcdef.md": "agents: all\n\n- rule one\n"
+          }
+        },
+        {
+          "message": "Revert \"clew approve 20260110T000000Z-abcdef (append)\"\n\nThis reverts commit cd7703b88eb16570f0836f08b3d3ad933329bd0c.",
+          "files": {}
+        }
+      ]
+    }
+  ]
+}

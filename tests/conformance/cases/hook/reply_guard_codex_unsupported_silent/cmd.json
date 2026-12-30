@@ -1,0 +1,10 @@
+{
+  "argv": [
+    "codex",
+    "reply_guard"
+  ],
+  "env": {},
+  "now": "2026-01-05T00:00:00Z",
+  "kind": "hook",
+  "stdin": "{\"transcript_path\":\"<HOME>/work/t.jsonl\"}"
+}

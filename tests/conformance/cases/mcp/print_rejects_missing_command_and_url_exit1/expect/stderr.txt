@@ -1,0 +1,1 @@
+mcp print 실패: 서버 'x'에는 'command' 또는 'url' 중 하나가 있어야 한다.

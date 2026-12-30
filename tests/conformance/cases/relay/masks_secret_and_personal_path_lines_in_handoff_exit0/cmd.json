@@ -1,0 +1,14 @@
+{
+  "argv": [
+    "relay",
+    "claude",
+    "--cwd",
+    "<HOME>/work"
+  ],
+  "env": {},
+  "kind": "cli",
+  "now": "2026-01-15T12:00:00Z",
+  "write_files_hex": {
+    "work/HANDOFF.md": "2320ec9db8eab38420eb85b8ed8ab80aeca095ec838120ec9a94ec95bd20eca484ec9d8020eab7b8eb8c80eba19c20ec9ca0eca780eb909ceb8ba42e0aed86a0ed81b020eca4843a206768705f6131423263334434653546366737483869394a306b314c326d334e346f355036713752380aeab09cec9db820eab2bdeba19c20eca4843a20433a5c55736572735c616c6963655c7365637265745f6e6f74652e6d640aeba788eca780eba78920ec9588eca08420eca4842e0a"
+  }
+}

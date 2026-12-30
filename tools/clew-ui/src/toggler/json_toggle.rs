@@ -1,8 +1,8 @@
 //! JSON 설정 파일: Claude 플러그인 · JSON MCP 서버.
 
 use super::{stale, Result};
-use crate::fs_safe::{self, io_error, refuse_link};
 use crate::model::DISABLED_MCP_KEY;
+use clew_kernel::atomic::{self, io_error, refuse_link};
 use serde::Serialize;
 use serde_json::{Map, Value};
 use std::fs;
@@ -19,7 +19,7 @@ impl JsonFile {
     pub(super) fn load(path: &Path) -> Result<Self> {
         refuse_link(path)?;
         let original = fs::read_to_string(path).map_err(io_error(path))?;
-        let value: Value = serde_json::from_str(fs_safe::strip_bom(&original))
+        let value: Value = serde_json::from_str(atomic::strip_bom(&original))
             .map_err(|e| format!("{}: JSON 파싱 실패 ({}번째 줄)", path.display(), e.line()))?;
         if !value.is_object() {
             return Err(format!("{}: 최상위가 객체가 아니다", path.display()));
@@ -33,7 +33,7 @@ impl JsonFile {
 
     pub(super) fn save(&self) -> Result {
         let text = render(&self.value, &self.original)?;
-        fs_safe::atomic_write(&self.path, Some(&self.original), &text)
+        atomic::atomic_write(&self.path, Some(&self.original), &text)
     }
 
     pub(super) fn root(&mut self) -> &mut Map<String, Value> {
@@ -63,7 +63,7 @@ fn render(value: &Value, like: &str) -> Result<String> {
     if like.ends_with('\n') {
         text.push('\n');
     }
-    Ok(fs_safe::restore_encoding(text, like))
+    Ok(atomic::restore_encoding(text, like))
 }
 
 pub(super) fn child_object<'a>(

@@ -1,8 +1,12 @@
-//! `tao` 창 + 시스템 WebView2. IPC 규칙은 `bridge`, 메시지 모양은 `message`,내장 파일은 `protocol`.
+//! `tao` 창 + 시스템 WebView2. IPC 규칙은 `bridge`, 메시지 모양은 `message`, 내장 파일은 `protocol`.
 
+mod actions;
+mod actions_exec;
 mod bridge;
+mod consent_gate;
 mod job;
 mod message;
+mod packs_ops;
 mod protocol;
 
 pub use bridge::App;

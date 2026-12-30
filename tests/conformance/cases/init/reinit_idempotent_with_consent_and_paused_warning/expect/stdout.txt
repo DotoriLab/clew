@@ -1,0 +1,27 @@
+clew가 아래를 만들거나 바꾼다.
+  - 선택 기능 codex-rules (<HOME>/.codex/rules/clew.rules. 확인만 더하는 규칙 4개)
+  - <HOME>/.clew/profile (로컬 git)
+  - <HOME>/.clew/runtime.json
+  - <HOME>/AppData/Local/clew/state.json (신호의 프로젝트 해시용 salt)
+  - <HOME>/.clew/bin/clew
+  - <HOME>/.clew/bin/clew-hook
+  - 사용자 PATH에 <HOME>/.clew/bin 추가
+  - <HOME>/.claude/CLAUDE.md (CLEW 관리 구간만)
+  - <HOME>/.codex/AGENTS.md (CLEW 관리 구간만)
+  - <HOME>/.gemini/config/GEMINI.md (CLEW 관리 구간만)
+  - <HOME>/.claude/settings.json (clew 훅 항목만)
+  - <HOME>/.codex/hooks.json (clew 훅 항목만)
+  - <HOME>/.gemini/config/hooks.json (clew 훅 항목만)
+  - <HOME>/.claude/skills/evolve (evolve 스킬)
+  - <HOME>/.agents/skills/evolve (evolve 스킬)
+  - <HOME>/.gemini/config/skills/evolve (evolve 스킬)
+Orca Claude 채팅은 새로 시작하는 세션부터 훅이 돈다 (Orca가 `~/.claude` 설정을 복사한다)
+썼다: <HOME>/.claude/settings.json
+썼다: <HOME>/.codex/hooks.json
+썼다: <HOME>/.gemini/config/hooks.json
+썼다: <HOME>/.claude/skills/evolve/SKILL.md
+썼다: <HOME>/.agents/skills/evolve/SKILL.md
+썼다: <HOME>/.agents/skills/evolve/agents/openai.yaml
+썼다: <HOME>/.gemini/config/skills/evolve/SKILL.md
+설치 끝. 새 터미널에서 `clew doctor`를 실행한다.
+주의: 수집이 멈춤 상태다. 다시 켜기: clew privacy resume

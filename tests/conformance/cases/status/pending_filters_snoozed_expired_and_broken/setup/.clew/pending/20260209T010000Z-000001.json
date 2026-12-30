@@ -1,0 +1,1 @@
+{"v": 1, "id": "20260209T010000Z-000001", "created": "2026-02-09T01:00:00Z", "agent": "claude", "kind": "append", "summary": "테스트 제안", "preview": "+ 규칙", "payload": {"op": "append", "target": "rules/20260209T010000Z-000001.md", "text": "- 항상 간결하게 답한다"}, "snoozed_until": "내일"}

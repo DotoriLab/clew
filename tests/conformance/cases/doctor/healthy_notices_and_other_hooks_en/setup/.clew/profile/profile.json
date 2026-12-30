@@ -1,0 +1,15 @@
+{
+  "language": "en",
+  "agents": [
+    "claude",
+    "codex",
+    "antigravity"
+  ],
+  "extras": [
+    "codex-rules",
+    "agents",
+    "reply-guard",
+    "compact-handoff",
+    "token-gate-antigravity"
+  ]
+}

@@ -1,0 +1,5 @@
+{
+  "intended_change": null,
+  "decision": null,
+  "note": "V1 clew-security의 by_target 대상 분류에서 작업 폴더 내부(./build, inside) Remove-Item -Recurse -Force는 허용(allow)으로 판정함 [V1_spec.md 3.4절 · safety.json remove-item-recurse-force]"
+}

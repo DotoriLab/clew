@@ -1,0 +1,2 @@
+{"v":1,"ts":"2026-12-27T03:05:00Z","agent":"claude","session":"sess-01","verdict":"ask","rule_id":"git-reset-hard","mode":"warn","masked_command":"git reset --hard HEAD~1"}
+{"v":1,"ts":"2026-12-27T03:06:00Z","agent":"codex","verdict":"block","rule_id":"secret-read","mode":"deny","masked_command":"cat <REDACTED>"}

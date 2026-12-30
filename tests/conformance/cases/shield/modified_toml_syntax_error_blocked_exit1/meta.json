@@ -1,0 +1,5 @@
+{
+  "intended_change": null,
+  "decision": null,
+  "note": "V6-08에서 clew shield의 TOML 구문 검사가 Python tomllib 대신 순수 Rust toml_edit 파서를 사용해 Python 미설치 환경에서도 동작하며 괄호 안 파서 세부 오류 문구가 toml_edit 형식으로 출력된다 [VER2-20 (PLAN_v2.md 6장 V6-08)]"
+}

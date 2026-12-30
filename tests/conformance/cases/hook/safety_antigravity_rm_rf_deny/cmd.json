@@ -1,0 +1,12 @@
+{
+  "argv": [
+    "antigravity",
+    "token_gate"
+  ],
+  "env": {
+    "CLEW_SAFETY_MODE": "deny"
+  },
+  "now": "2026-01-05T00:00:00Z",
+  "kind": "hook",
+  "stdin": "{\"toolCall\": {\"name\": \"run_command\", \"args\": {\"CommandLine\": \"rm -rf D:/x\"}}}"
+}

@@ -1,0 +1,16 @@
+문제: runtime.json을 읽지 못했다
+  고치는 명령: cargo xtask install
+문제: profile.json이 깨졌다: Expecting property name enclosed in double quotes: line 1 column 2 (char 1)
+  고치는 명령: 먼저 `git -C "<HOME>/.clew/profile" diff HEAD -- profile.json`으로 확인한 뒤 `git -C "<HOME>/.clew/profile" checkout HEAD -- profile.json`
+claude: 훅 없음 · 검증됨
+codex: 훅 없음 · 미검증
+  폴백: `clew pending`으로 대기 제안을 확인한다. Codex는 `/hooks`로 훅 신뢰를 승인해야 돈다.
+antigravity: 훅 없음 · 검증됨
+claude: 알림 훅 알림 · 훅 미발동
+codex: 알림 폴백 · 훅 미검증
+antigravity: 알림 폴백 · 훅 미발동
+대기 제안 0건
+안내: 아래 이벤트에 clew 것이 아닌 훅이 있다. clew는 고치지 않는다.
+      같은 기능이면 직접 하나를 끈다.
+  - claude Stop: (비밀값 가림)
+  - claude Stop: python tools/my_custom_hook.py

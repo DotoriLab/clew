@@ -1,0 +1,1 @@
+vault reindex 실패: 인덱스 DB 경로가 심볼릭 링크다: <HOME>/AppData/Local/clew/vault_index.sqlite3

@@ -1,0 +1,1 @@
+{"decision":"block","reason":"이번 턴의 마지막 답이 영어였다. 사과 1줄을 쓰고, 그 답을 한국어로 다시 써라. 코드·명령·파일 이름·인용한 공개 글(이슈·PR 원문)은 영어 그대로 둔다. 영어였던 글의 시작: \"Now the robot is visible. Run the script again for the remaining robots.\""}

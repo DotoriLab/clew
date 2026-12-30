@@ -1,0 +1,5 @@
+{
+  "intended_change": null,
+  "decision": null,
+  "note": "V4-12에서 cost --actual이 세션 기록의 첫 usage 값을 읽어 실제 입력 토큰과 통제 가능·불가 몫을 분리 출력한다 [PLAN_v2.md 6장 V4c (V4-11..14)]"
+}

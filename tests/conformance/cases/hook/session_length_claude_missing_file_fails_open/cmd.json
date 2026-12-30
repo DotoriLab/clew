@@ -1,0 +1,10 @@
+{
+  "argv": [
+    "claude",
+    "session_length"
+  ],
+  "env": {},
+  "now": "2026-01-05T00:00:00Z",
+  "kind": "hook",
+  "stdin": "{\"transcript_path\":\"<HOME>/work/missing.jsonl\",\"session_id\":\"s-miss\"}"
+}

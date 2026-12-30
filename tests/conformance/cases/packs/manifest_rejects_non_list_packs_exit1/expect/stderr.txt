@@ -1,0 +1,1 @@
+packs 실패: <HOME>/test_packs/manifest.json: 최상위는 {"v": 1, "packs": [...]}여야 한다

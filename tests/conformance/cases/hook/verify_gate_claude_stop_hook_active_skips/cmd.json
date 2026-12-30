@@ -1,0 +1,19 @@
+{
+  "argv": [
+    "claude",
+    "verify_gate"
+  ],
+  "env": {},
+  "now": "2026-01-05T00:00:00Z",
+  "kind": "hook",
+  "stdin": "{\"cwd\":\"<HOME>/work\",\"stop_hook_active\":true}",
+  "cwd": "work",
+  "git_init": [
+    {
+      "dir": "work",
+      "commit_files": [
+        "ok.py"
+      ]
+    }
+  ]
+}

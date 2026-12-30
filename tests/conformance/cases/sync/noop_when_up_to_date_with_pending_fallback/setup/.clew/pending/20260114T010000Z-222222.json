@@ -1,0 +1,1 @@
+{"v": 1, "id": "20260114T010000Z-222222", "created": "2026-01-14T01:00:00Z", "agent": "codex", "kind": "append", "summary": "요약2", "payload": {"op": "append", "target": "rules/20260114T010000Z-222222.md", "text": "규칙2"}}

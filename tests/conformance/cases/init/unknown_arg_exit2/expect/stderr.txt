@@ -1,0 +1,4 @@
+usage: clew init [-h] [--yes] [--orca] [--orca-vault 경로]
+                 [--main-agent {claude,codex,antigravity}] [--role 역할=값]
+                 [--with 이름,…] [--without 이름,…] [--allow-write 경로]
+clew init: error: unrecognized arguments: --unknown-flag

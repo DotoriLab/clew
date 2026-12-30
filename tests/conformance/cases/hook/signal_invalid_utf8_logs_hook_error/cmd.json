@@ -1,0 +1,10 @@
+{
+  "argv": [
+    "claude",
+    "turn_start"
+  ],
+  "env": {},
+  "now": "2026-01-05T00:00:00Z",
+  "kind": "hook",
+  "stdin_hex": "fffe00"
+}

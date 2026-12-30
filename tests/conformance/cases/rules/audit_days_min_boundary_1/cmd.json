@@ -1,0 +1,14 @@
+{
+  "argv": [
+    "rules",
+    "audit",
+    "--days",
+    "1"
+  ],
+  "env": {},
+  "now": "2026-01-05T12:00:00Z",
+  "kind": "cli",
+  "file_mtimes": {
+    ".clew/profile/rules/r1.md": "2026-01-10T00:00:00Z"
+  }
+}

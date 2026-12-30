@@ -431,6 +431,7 @@ impl SessionManager {
                 ManagedChild::spawn(&program, &args, &resolved_cwd, &launch_env)?
             }
             SessionLaunch::CmdRaw(raw_cmd) => {
+                crate::clew_guard::check_secret_command(&raw_cmd)?;
                 ManagedChild::spawn_cmd_raw(&raw_cmd, &resolved_cwd, &env)?
             }
         };

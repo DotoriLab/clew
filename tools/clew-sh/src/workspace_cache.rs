@@ -30,7 +30,11 @@ use windows_sys::Win32::System::IO::{CancelIoEx, GetOverlappedResult, OVERLAPPED
 const MAX_CACHE_CONTENT_BYTES: usize = 64 * 1024 * 1024;
 pub(crate) const MAX_SINGLE_CACHED_FILE_BYTES: usize = 512 * 1024;
 const MAX_CACHED_TREE_ENTRIES: usize = 250_000;
+#[cfg(not(test))]
 const MAX_WATCHED_ROOTS: usize = 8;
+// 다중 코어 `cargo test`에서 16~32개 시험 스레드가 각자 임시 루트를 동시에 감시할 때 활성 루트가 조기 퇴거되지 않도록 한다.
+#[cfg(test)]
+const MAX_WATCHED_ROOTS: usize = 64;
 const CACHE_SHARD_COUNT: usize = 16;
 const MAX_CLOCK_REF: u8 = 3;
 const BINARY_SENTINEL_COST_BYTES: usize = 256;

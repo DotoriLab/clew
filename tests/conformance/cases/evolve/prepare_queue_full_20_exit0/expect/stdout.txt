@@ -1,0 +1,1 @@
+큐 가득: 대기 20건. `clew pending`으로 보고 approve 또는 reject한 뒤 다시 실행한다.

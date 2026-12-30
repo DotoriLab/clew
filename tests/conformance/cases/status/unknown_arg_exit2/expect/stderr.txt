@@ -1,0 +1,2 @@
+usage: clew status [-h] [--json]
+clew status: error: unrecognized arguments: --x

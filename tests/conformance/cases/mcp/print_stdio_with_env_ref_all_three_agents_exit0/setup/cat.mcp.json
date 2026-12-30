@@ -1,0 +1,17 @@
+{
+  "mcpServers": {
+    "qmd-vault": {
+      "command": "D:\\Tools\\qmd.exe",
+      "args": [
+        "mcp",
+        "--root",
+        "D:\\Data\\vault"
+      ],
+      "cwd": "/srv/vault",
+      "env": {
+        "API_KEY": "${API_KEY}",
+        "QMD_COLLECTION": "vault"
+      }
+    }
+  }
+}

@@ -1,0 +1,5 @@
+{
+  "intended_change": null,
+  "decision": null,
+  "note": "V1 clew-security 전환으로 V0 임의 토큰 예산 상한을 제거하고 깊이 15(상한 16 이하)·64KB 이하 정상 명령을 선형 해석해 통과시킴 [docs/결정_기록.md VER2-10 · V1_spec.md 3.6절]"
+}

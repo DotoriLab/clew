@@ -1,0 +1,32 @@
+경고: profile.json의 extras에 모르는 이름이 있어 무시한다: future-unknown-extra
+  고치는 명령: clew update
+경고: 관리 구간이 최신이 아니다: <HOME>/.claude/CLAUDE.md
+  고치는 명령: clew sync
+경고: 60일 지난 신호가 있다
+  고치는 명령: clew pending (큐 명령이 시작할 때 지운다)
+경고: 동의 기록이 없어 수집하지 않는다
+  고치는 명령: clew privacy consent
+경고: 수집이 멈춰 있다
+  고치는 명령: clew privacy resume
+경고: claude 관리 구간 18006바이트가 18,000바이트(24,000의 75%)를 넘는다. 정리: /evolve 또는 clew rollback
+  고치는 명령: /evolve 또는 clew rollback
+경고: 정리 후보: 20251001T000000Z-aaaaaa 60일 미사용
+  고치는 명령: /evolve
+경고: 정리 후보: 20251001T000000Z-bbbbbb 60일 미사용
+  고치는 명령: /evolve
+경고: 정리 후보: 20251001T000000Z-aaaaaa · 20251001T000000Z-bbbbbb 중복 (1.00)
+  고치는 명령: /evolve
+경고: 미승인 프로젝트 규칙 1개가 주입되지 않는다
+  고치는 명령: clew project list로 확인 후 clew project add로 다시 승인한다
+경고: 훅 예외 기록 3건이 있다: <HOME>/AppData/Local/clew
+  고치는 명령: 기록의 handler와 error를 보고 원인을 고친 뒤 hook_errors.*.jsonl* 파일만 지운다
+문제 없음
+claude: 훅 설치됨 · 검증됨
+codex: 훅 없음 · 미검증
+  폴백: `clew pending`으로 대기 제안을 확인한다. Codex는 `/hooks`로 훅 신뢰를 승인해야 돈다.
+antigravity: 훅 없음 · 검증됨
+claude: 선택 훅 reply-guard 꺼짐 · compact-handoff 꺼짐 · token-gate-claude 꺼짐 · token-gate-codex 꺼짐 · token-gate-antigravity 꺼짐 · session-length-claude 꺼짐 · session-length-codex 꺼짐 · verify-gate 꺼짐 · project-rules 꺼짐
+claude: 알림 훅 알림 · 훅 발동
+codex: 알림 폴백 · 훅 미검증
+antigravity: 알림 폴백 · 훅 알 수 없음 (수집 꺼짐)
+대기 제안 0건

@@ -1,0 +1,1 @@
+{"language": "en", "agents": ["claude", "codex", "antigravity"], "extras": ["reply-guard"], "safety_gate_mode": "warn"}

@@ -8,7 +8,10 @@ use std::time::Instant;
 
 use crate::output;
 
-use super::exec::{run_command_with_root_cancel, run_command_with_root_env_and_files_cancel};
+use super::exec::{
+    run_command_with_root_cancel_loopback_fence,
+    run_command_with_root_env_and_files_cancel_loopback_fence,
+};
 use super::fence::canonicalize_clean;
 use super::{BatchJob, BatchOutput, CancelHandle, RunOutput};
 
@@ -186,13 +189,43 @@ pub async fn run_batch_with_opts_cancel(
     fail_fast: bool,
     cancel: Option<CancelHandle>,
 ) -> BatchOutput {
-    let start = Instant::now();
-    let default_conc = std::thread::available_parallelism()
-        .map(|n| n.get())
-        .unwrap_or(8)
-        .min(32);
-    let conc = max_concurrency.unwrap_or(default_conc).clamp(1, 32);
+    run_batch_with_opts_cancel_loopback(jobs, max_concurrency, root, fail_fast, cancel, false).await
+}
 
+pub async fn run_batch_with_opts_cancel_loopback(
+    jobs: Vec<BatchJob>,
+    max_concurrency: Option<usize>,
+    root: Option<&Path>,
+    fail_fast: bool,
+    cancel: Option<CancelHandle>,
+    allow_loopback: bool,
+) -> BatchOutput {
+    let wf = crate::write_fence::WriteFence::default_log();
+    run_batch_with_opts_cancel_loopback_fence(
+        jobs,
+        max_concurrency,
+        root,
+        fail_fast,
+        cancel,
+        allow_loopback,
+        &wf,
+    )
+    .await
+}
+
+pub async fn run_batch_with_opts_cancel_loopback_fence(
+    jobs: Vec<BatchJob>,
+    max_concurrency: Option<usize>,
+    root: Option<&Path>,
+    fail_fast: bool,
+    cancel: Option<CancelHandle>,
+    allow_loopback: bool,
+    write_fence: &Arc<crate::write_fence::WriteFence>,
+) -> BatchOutput {
+    let start = Instant::now();
+    let conc = max_concurrency
+        .unwrap_or_else(|| std::thread::available_parallelism().map_or(8, |n| n.get().min(32)))
+        .clamp(1, 32);
     let has_dag = jobs
         .iter()
         .any(|j| !j.after.is_empty() || !j.after_any.is_empty() || j.id.is_some());
@@ -202,6 +235,7 @@ pub async fn run_batch_with_opts_cancel(
         let futs = jobs.into_iter().map(|job| {
             let sem = sem.clone();
             let cancel = cancel.clone();
+            let wf = Arc::clone(write_fence);
             async move {
                 if cancel.as_ref().is_some_and(CancelHandle::is_cancelled) {
                     return Err("cancelled".to_string());
@@ -213,12 +247,14 @@ pub async fn run_batch_with_opts_cancel(
                 if cancel.as_ref().is_some_and(CancelHandle::is_cancelled) {
                     return Err("cancelled".to_string());
                 }
-                run_command_with_root_cancel(
+                run_command_with_root_cancel_loopback_fence(
                     &job.cmd,
                     job.cwd.as_deref(),
                     job.timeout_ms,
                     root,
                     cancel,
+                    allow_loopback,
+                    &wf,
                 )
                 .await
                 .map_err(|e| e.to_string())
@@ -296,6 +332,7 @@ pub async fn run_batch_with_opts_cancel(
         let file_referenced_ids = file_referenced_ids.clone();
         let temp_files = temp_files.clone();
         let done_states = done_states.clone();
+        let wf = Arc::clone(write_fence);
         let my_idx = job.id.as_ref().and_then(|id| id_map.get(id).copied());
 
         async move {
@@ -382,7 +419,7 @@ pub async fn run_batch_with_opts_cancel(
                 } else if fail_fast && !has_after_any && aborted.load(Ordering::Acquire) {
                     Err("skipped: fail_fast aborted batch".to_string())
                 } else {
-                    run_command_with_root_env_and_files_cancel(
+                    run_command_with_root_env_and_files_cancel_loopback_fence(
                         &job.cmd,
                         job.cwd.as_deref(),
                         job.timeout_ms,
@@ -394,6 +431,8 @@ pub async fn run_batch_with_opts_cancel(
                         },
                         dep_allowed_files,
                         job_cancel.clone(),
+                        allow_loopback,
+                        &wf,
                     )
                     .await
                     .map_err(|e| e.to_string())

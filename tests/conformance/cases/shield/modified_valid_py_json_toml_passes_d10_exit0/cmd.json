@@ -1,0 +1,25 @@
+{
+  "argv": [
+    "shield",
+    "--cwd",
+    "<HOME>/work"
+  ],
+  "env": {},
+  "kind": "cli",
+  "now": "2026-01-15T12:00:00Z",
+  "git_init": [
+    {
+      "dir": "work",
+      "commit_files": [
+        "app.py",
+        "cfg.json",
+        "Cargo.toml"
+      ],
+      "write_after_commit": {
+        "app.py": "def add(a: int, b: int) -> int:\n    return a + b\n",
+        "cfg.json": "{\"ok\": true, \"count\": 2}\n",
+        "Cargo.toml": "[package]\nname = \"demo\"\nversion = \"0.2.0\"\n"
+      }
+    }
+  ]
+}

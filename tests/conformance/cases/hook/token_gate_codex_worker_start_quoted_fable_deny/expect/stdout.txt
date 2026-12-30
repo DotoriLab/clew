@@ -1,0 +1,1 @@
+{"hookSpecificOutput":{"hookEventName":"PreToolUse","permissionDecision":"deny","permissionDecisionReason":"토큰 절약 관문: 워커 모델 fable은 쓰지 않는다. --model을 거부 목록에 없는 모델로 바꿔 다시 시작한다."}}

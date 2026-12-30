@@ -1,0 +1,2 @@
+usage: clew pending [-h] [--show ID]
+clew pending: error: unrecognized arguments: --unknown

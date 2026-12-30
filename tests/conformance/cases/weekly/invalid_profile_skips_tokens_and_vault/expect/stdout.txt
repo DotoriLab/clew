@@ -1,0 +1,4 @@
+=== clew 주간 위생 점검 (읽기 전용 · 자동 수정 없음) ===
+- 토큰 집계 건너뜀: profile.json의 agents는 ['claude', 'codex', 'antigravity']의 목록이어야 한다.
+- 진화 대기열: 0건 (`clew pending` 또는 clew-ui 대시보드에서 확인)
+- 볼트 위생: `orca.vault` 미설정으로 건너뜀

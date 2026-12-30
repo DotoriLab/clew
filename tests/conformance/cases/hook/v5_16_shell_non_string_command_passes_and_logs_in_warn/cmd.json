@@ -1,0 +1,10 @@
+{
+  "argv": [
+    "claude",
+    "pre_tool"
+  ],
+  "env": {},
+  "now": "2026-12-28T00:00:00Z",
+  "kind": "hook",
+  "stdin": "{\"tool_name\":\"Bash\",\"tool_input\":{\"command\":123}}"
+}

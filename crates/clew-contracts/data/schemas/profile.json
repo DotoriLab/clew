@@ -1,0 +1,58 @@
+{
+  "version": 1,
+  "contract_id": "profile",
+  "path_pattern": "~/.clew/profile/profile.json",
+  "format": "json",
+  "preserve_unknown_fields": true,
+  "max_bytes": 65536,
+  "fields": {
+    "agents": {
+      "type": "array",
+      "required": true,
+      "enum_values": ["claude", "codex", "antigravity"],
+      "description": "관리 대상 에이전트 목록"
+    },
+    "removed_agents": {
+      "type": "array",
+      "required": false,
+      "enum_values": ["claude", "codex", "antigravity"],
+      "description": "사용자가 명시적으로 제외한 에이전트 목록"
+    },
+    "language": {
+      "type": "string",
+      "required": false,
+      "description": "표시·규칙 언어 코드 (기본값 ko)"
+    },
+    "compact": {
+      "type": "boolean",
+      "required": false,
+      "description": "영문 압축 규칙 렌더러 사용 여부"
+    },
+    "safety_gate_mode": {
+      "type": "string",
+      "required": false,
+      "enum_values": ["warn", "deny", "off"],
+      "description": "PreToolUse 안전 가드 동작 모드"
+    },
+    "extras": {
+      "type": "array",
+      "required": false,
+      "description": "활성 선택 기능 목록 (모르는 미래 선택 기능 이름은 보존)"
+    },
+    "orca": {
+      "type": "object",
+      "required": false,
+      "description": "Orca 연동 설정 (vault 절대 경로 1~500자, roles 5종 역할별 1~80자, 모르는 하위 키 거부)"
+    },
+    "modes": {
+      "type": "object",
+      "required": false,
+      "description": "사용자 정의 스킬 모드 배정표 (모드 이름 -> 스킬 이름 배열, all 재정의 무시)"
+    }
+  },
+  "rules": [
+    "~/.clew/profile 로컬 git 저장소에 UTF-8(들여쓰기 2칸 + 끝 개행)으로 커밋한다.",
+    "orca 하위 키는 vault·roles만 허용하며 관리 구간 마커(BEGIN/END CLEW) 포함 문자열을 거부한다.",
+    "모르는 최상위 필드와 모르는 extras 항목은 읽고-고치고-쓰기 시 보존한다."
+  ]
+}

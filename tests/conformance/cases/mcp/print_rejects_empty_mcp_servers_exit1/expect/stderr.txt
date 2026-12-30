@@ -1,0 +1,1 @@
+mcp print 실패: 'mcpServers'는 서버가 1개 이상 들어 있는 JSON 객체여야 한다.

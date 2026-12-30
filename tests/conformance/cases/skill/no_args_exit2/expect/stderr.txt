@@ -1,0 +1,2 @@
+usage: clew skill [-h] [--list] [--toc] [--section 키워드] [name]
+clew skill: error: 스킬 이름 또는 --list가 필요하다.

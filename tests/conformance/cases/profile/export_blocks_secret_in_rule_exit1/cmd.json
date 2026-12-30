@@ -1,0 +1,22 @@
+{
+  "argv": [
+    "profile",
+    "export",
+    "--out",
+    "<HOME>/snap.json"
+  ],
+  "env": {},
+  "kind": "cli",
+  "now": "2026-01-15T12:00:00Z",
+  "write_files_hex": {
+    ".clew/profile/rules/leak.md": "2320ec9ca0ecb69c0a746f6b656e203d206768705f6131423263334434653546366737483869394a306b314c326d334e346f355036713752380a"
+  },
+  "git_init": [
+    {
+      "dir": ".clew/profile",
+      "commit_files": [
+        "profile.json"
+      ]
+    }
+  ]
+}

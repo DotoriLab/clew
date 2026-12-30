@@ -1,0 +1,10 @@
+발견: <HOME>/.gemini/config/hooks.json
+옛 이름(wisp) 설치가 남아 있다. 아래 둘 중 하나를 따른다.
+A. 옛 판을 아직 실행할 수 있으면 `wisp uninstall`을 실행한다.
+B. 코드가 이미 clew로 바뀌었으면 `git checkout 5727566^`로 옛 판을 되살린다. `wisp uninstall`을 실행한다. 끝나면 `git checkout main`으로 돌아온다.
+또는 아래 항목을 직접 지운다:
+- 에이전트 설정의 `wisp-hook.py` 훅 항목
+- `CLAUDE.md` · `AGENTS.md` · `GEMINI.md`의 `<!-- BEGIN WISP -->`부터 `<!-- END WISP -->`까지
+- `~/.codex/rules/wisp.rules`
+- `<!-- wisp-skill -->`가 든 evolve 스킬 폴더
+- `wisp-agent` 표시가 든 에이전트 정의 파일

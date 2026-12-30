@@ -7,9 +7,22 @@ license = "MIT"
 description = "Local manager for clew and agent assets (scan, reversible toggle)"
 
 [dependencies]
-serde = { version = "1", features = ["derive"] }
+clew-agents = { workspace = true }
+clew-consent = { workspace = true }
+clew-contracts = { workspace = true }
+clew-evolve = { workspace = true }
+clew-install = { workspace = true }
+clew-kernel = { workspace = true }
+clew-mcp = { workspace = true }
+clew-observe = { workspace = true }
+clew-packs = { workspace = true }
+clew-platform = { workspace = true }
+clew-queue = { workspace = true }
+clew-rules = { workspace = true }
+clew-security = { workspace = true }
+serde = { workspace = true }
 # preserve_order · float_roundtrip: 토글이 사용자 설정의 키 순서와 숫자를 바꾸지 않게 한다.
-serde_json = { version = "1", features = ["preserve_order", "float_roundtrip"] }
+serde_json = { workspace = true, features = ["preserve_order", "float_roundtrip"] }
 toml_edit = "0.22"
 # 화면: 시스템 내장 WebView2. 네트워크 크레이트는 넣지 않는다.
 tao = "0.32"
@@ -22,9 +35,3 @@ winresource = "0.1"
 
 [dev-dependencies]
 tempfile = "3"
-
-[profile.release]
-opt-level = 3
-lto = "thin"
-codegen-units = 1
-strip = true

@@ -1,0 +1,14 @@
+{
+  "language": "ko",
+  "agents": [
+    "claude",
+    "codex",
+    "antigravity"
+  ],
+  "modes": {
+    "myteam": [
+      "spec",
+      "custom-pack"
+    ]
+  }
+}

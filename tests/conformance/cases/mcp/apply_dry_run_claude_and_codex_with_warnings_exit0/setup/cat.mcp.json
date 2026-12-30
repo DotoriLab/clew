@@ -1,0 +1,22 @@
+{
+  "mcpServers": {
+    "qmd-vault": {
+      "command": "qmd",
+      "args": [
+        "mcp",
+        "--root",
+        "/vault"
+      ],
+      "env": {
+        "API_KEY": "${API_KEY}"
+      }
+    },
+    "remote-docs": {
+      "type": "http",
+      "url": "https://mcp.example.com/sse",
+      "headers": {
+        "Authorization": "Bearer ${REMOTE_TOKEN}"
+      }
+    }
+  }
+}

@@ -1,0 +1,1 @@
+{"hookSpecificOutput":{"additionalContext":"경고 모드(실행 허용): [clew-guard:git-push-force] 원격 브랜치의 이력을 덮어씁니다. (push)","hookEventName":"PreToolUse"}}

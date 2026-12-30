@@ -1,0 +1,16 @@
+Issue: runtime.json not found
+  Fix: cargo xtask install
+Issue: profile repository not found
+  Fix: clew init
+Issue: salt missing in state.json (hooks drop all signals)
+  Fix: clew init
+Warning: collection disabled (consent not recorded)
+  Fix: clew privacy consent
+claude: hooks missing · verified
+codex: hooks missing · unverified
+  Fallback: check pending proposals with `clew pending`. Codex requires approving hook trust via `/hooks`.
+antigravity: hooks missing · verified
+claude: notice hook · hook unknown (collection off)
+codex: notice fallback · hook unverified
+antigravity: notice fallback · hook unknown (collection off)
+Pending proposals: 0

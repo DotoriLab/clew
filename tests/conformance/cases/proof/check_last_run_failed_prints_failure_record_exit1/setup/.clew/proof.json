@@ -1,0 +1,10 @@
+{
+  "{{PROOF_KEY:work}}": {
+    "at": "2026-01-14T09:00:00Z",
+    "cmd": "pytest",
+    "returncode": 1,
+    "hash": "869caca93afa5466e31add37",
+    "changed_during_run": false,
+    "files": 1
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "language": "ko",
+  "agents": [
+    "claude"
+  ],
+  "orca": {
+    "roles": {
+      "화면 검증": "Antigravity"
+    }
+  }
+}

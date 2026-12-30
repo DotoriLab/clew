@@ -1,0 +1,65 @@
+{
+  "version": 1,
+  "contract_id": "snapshot",
+  "path_pattern": "stdout://clew-status-json",
+  "format": "json",
+  "preserve_unknown_fields": false,
+  "fields": {
+    "v": {
+      "type": "integer",
+      "required": true,
+      "description": "상태 스냅샷 스키마 판 번호 (고정값 1)"
+    },
+    "pending_count": {
+      "type": "integer",
+      "required": true,
+      "description": "만료·스누즈를 제외한 현재 활성 대기 제안 건수"
+    },
+    "rule_count": {
+      "type": "integer|null",
+      "required": true,
+      "description": "커밋된 승인 규칙 수 (profile git 조회 실패 시 null)"
+    },
+    "last_signal": {
+      "type": "string|null",
+      "required": true,
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$",
+      "description": "3대 에이전트 전체의 가장 최근 유효 신호 UTC 시각 (없으면 null)"
+    },
+    "collection": {
+      "type": "object",
+      "required": true,
+      "description": "신호 수집 상태 ({enabled, consent: yes|no|null, paused, text})"
+    },
+    "signals": {
+      "type": "array",
+      "required": true,
+      "description": "에이전트별 신호 건수 및 최초·최종 UTC 시각 목록"
+    },
+    "active_modes": {
+      "type": "array",
+      "required": true,
+      "description": "현재 활성 모드 이름 목록 (기본 [\"all\"])"
+    },
+    "available_modes": {
+      "type": "array",
+      "required": true,
+      "description": "기본 정본(modes.json) 및 사용자 정의 모드 이름 목록"
+    },
+    "pool_skill_count": {
+      "type": "integer",
+      "required": true,
+      "description": "~/.clew/skills/ 공용 풀 내 유효 스킬 수"
+    },
+    "token_costs": {
+      "type": "array",
+      "required": true,
+      "description": "프로필 대상 에이전트별 관리 구간·파일·스킬·에이전트 토큰 집계 목록"
+    }
+  },
+  "rules": [
+    "clew status --json은 디스크를 쓰지 않는 순수 읽기 전용 스냅샷이다.",
+    "최상위 키 집합은 fields에 선언된 10개 필수 키와 100% 일치해야 한다.",
+    "개인정보나 대화 원문을 담지 않으며 집계 카운트·모드 이름·UTC 타임스탬프만 노출한다."
+  ]
+}

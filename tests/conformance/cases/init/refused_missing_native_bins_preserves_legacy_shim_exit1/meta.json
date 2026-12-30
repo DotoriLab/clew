@@ -1,0 +1,8 @@
+{
+  "intended_change": null,
+  "decision": null,
+  "note": "V7 Wave 2 독립 리뷰 중대 A(VER2-21): 네이티브 실행 파일(clew · clew-hook) 부재 시 아무 파일도 쓰거나 지우지 않고 거부(exit 1)하며 구 Python shim(clew.cmd, run.py)을 보존한다",
+  "platforms": [
+    "windows"
+  ]
+}

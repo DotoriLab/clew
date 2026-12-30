@@ -1,0 +1,2 @@
+usage: clew reject [-h] id
+clew reject: error: unrecognized arguments: --yes

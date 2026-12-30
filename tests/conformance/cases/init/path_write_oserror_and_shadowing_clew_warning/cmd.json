@@ -1,0 +1,12 @@
+{
+  "argv": [
+    "init",
+    "--yes"
+  ],
+  "env": {},
+  "kind": "cli",
+  "now": "2026-01-15T12:00:00Z",
+  "prepend_path": [
+    "early_bin"
+  ]
+}

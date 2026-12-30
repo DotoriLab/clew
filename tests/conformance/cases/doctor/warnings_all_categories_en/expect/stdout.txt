@@ -1,0 +1,25 @@
+Warning: managed block is out of date: <HOME>/.claude/CLAUDE.md
+  Fix: clew sync
+Warning: signals older than 60 days exist
+  Fix: clew pending (queue commands prune old signals on start)
+Warning: collection disabled (consent not recorded)
+  Fix: clew privacy consent
+Warning: collection is paused
+  Fix: clew privacy resume
+Warning: claude 관리 구간 18006바이트가 18,000바이트(24,000의 75%)를 넘는다. 정리: /evolve 또는 clew rollback
+  Fix: /evolve or clew rollback
+Warning: 정리 판정 보류: 최근 60일 /evolve 2일 (3일 미만)
+  Fix: /evolve
+Warning: 2 unapproved project rules are not injected
+  Fix: check with `clew project list` and re-approve with `clew project add`
+Warning: 1 hook exception record logged: <HOME>/AppData/Local/clew
+  Fix: inspect `handler` and `error` in the log, fix the cause, then delete only the `hook_errors.*.jsonl*` files
+No issues
+claude: hooks installed · verified
+codex: hooks missing · unverified
+  Fallback: check pending proposals with `clew pending`. Codex requires approving hook trust via `/hooks`.
+antigravity: hooks missing · verified
+claude: notice hook · hook fired
+codex: notice fallback · hook unverified
+antigravity: notice fallback · hook unknown (collection off)
+Pending proposals: 0

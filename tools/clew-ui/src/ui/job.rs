@@ -1,12 +1,16 @@
-//! 변경 1건의 백그라운드 실행 (토글 또는 CLI 진화 명령).
+//! 변경 1건 또는 읽기 전용 원격 점검의 백그라운드 실행.
 
+use super::actions_exec::ExecutionOutput;
 use crate::toggler::Result;
-use crate::ui_state::PendingToggle;
 use std::sync::mpsc::{channel, Receiver, TryRecvError};
 
 pub(super) enum JobOutcome {
-    Toggle(Box<PendingToggle>, Result),
-    Cli {
+    Mutation {
+        label: String,
+        is_review: bool,
+        result: Result<ExecutionOutput>,
+    },
+    ReadOnly {
         label: String,
         result: Result<String>,
     },
@@ -17,20 +21,25 @@ pub(super) struct Job {
 }
 
 impl Job {
-    pub fn spawn(
-        pending: PendingToggle,
-        work: impl FnOnce(&PendingToggle) -> Result + Send + 'static,
+    pub fn spawn_mutation(
+        label: impl Into<String>,
+        is_review: bool,
+        work: impl FnOnce() -> Result<ExecutionOutput> + Send + 'static,
     ) -> Self {
         let (sender, receiver) = channel();
+        let label = label.into();
         std::thread::spawn(move || {
-            let result = work(&pending);
-            // 받는 쪽은 창이 닫힐 때만 사라지므로 보내기 실패는 무시한다.
-            let _ = sender.send(JobOutcome::Toggle(Box::new(pending), result));
+            let result = work();
+            let _ = sender.send(JobOutcome::Mutation {
+                label,
+                is_review,
+                result,
+            });
         });
         Self { receiver }
     }
 
-    pub fn spawn_cli(
+    pub fn spawn_readonly(
         label: impl Into<String>,
         work: impl FnOnce() -> Result<String> + Send + 'static,
     ) -> Self {
@@ -38,7 +47,7 @@ impl Job {
         let label = label.into();
         std::thread::spawn(move || {
             let result = work();
-            let _ = sender.send(JobOutcome::Cli { label, result });
+            let _ = sender.send(JobOutcome::ReadOnly { label, result });
         });
         Self { receiver }
     }
@@ -49,7 +58,7 @@ impl Job {
             Ok(outcome) => Some(outcome),
             Err(TryRecvError::Empty) => None,
             // 스레드가 패닉해도 화면이 "적용 중"에 갇히지 않는다.
-            Err(TryRecvError::Disconnected) => Some(JobOutcome::Cli {
+            Err(TryRecvError::Disconnected) => Some(JobOutcome::ReadOnly {
                 label: "작업".into(),
                 result: Err("작업 스레드가 중단됐다".into()),
             }),
@@ -60,28 +69,6 @@ impl Job {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::model::*;
-
-    fn pending() -> PendingToggle {
-        PendingToggle {
-            item: HarnessItem {
-                id: "x".into(),
-                name: "x".into(),
-                agent: Agent::Shared,
-                origin: Origin::UserAdded,
-                category: Category::Skill,
-                external: false,
-                enabled: true,
-                toggleable: true,
-                source_path: "x".into(),
-                summary: String::new(),
-                detail: String::new(),
-                tokens: 0,
-                action: ToggleAction::None,
-            },
-            preview: String::new(),
-        }
-    }
 
     fn wait(job: &Job) -> JobOutcome {
         loop {
@@ -95,17 +82,24 @@ mod tests {
     #[test]
     fn poll_does_not_block_while_work_runs() {
         let (release, blocked) = channel::<()>();
-        let job = Job::spawn(pending(), move |_| {
-            blocked.recv().map_err(|e| e.to_string())
+        let job = Job::spawn_mutation("시험", false, move || {
+            blocked.recv().map_err(|e| e.to_string())?;
+            Ok(ExecutionOutput::Banner("완료".into()))
         });
         assert!(job.poll().is_none());
         release.send(()).unwrap();
-        assert!(matches!(wait(&job), JobOutcome::Toggle(_, Ok(()))));
+        assert!(matches!(
+            wait(&job),
+            JobOutcome::Mutation { result: Ok(_), .. }
+        ));
     }
 
     #[test]
     fn a_panicking_worker_becomes_an_error() {
-        let job = Job::spawn(pending(), |_| panic!("시험용 패닉"));
-        assert!(matches!(wait(&job), JobOutcome::Cli { result: Err(_), .. }));
+        let job = Job::spawn_mutation("패닉", false, || panic!("시험용 패닉"));
+        assert!(matches!(
+            wait(&job),
+            JobOutcome::ReadOnly { result: Err(_), .. }
+        ));
     }
 }

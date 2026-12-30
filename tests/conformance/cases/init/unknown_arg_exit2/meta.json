@@ -1,0 +1,5 @@
+{
+  "intended_change": null,
+  "decision": null,
+  "note": "V5-06 · V5-12에서 clew init에 등급 2 --allow-write 옵션이 추가되어 usage 줄이 확장된다 [VER2-19 (PLAN_v2.md 6장 V5-06 · V5-12)]"
+}

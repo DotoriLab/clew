@@ -1,0 +1,4 @@
+받는 커밋:
+  b50fb64 새 파일
+local.ignore | 1 +
+ 1 file changed, 1 insertion(+)

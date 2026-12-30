@@ -1,0 +1,1 @@
+{"hookSpecificOutput":{"hookEventName":"PreToolUse","permissionDecision":"deny","permissionDecisionReason":"[clew-guard:git-reset-hard] 커밋하지 않은 변경을 지웁니다. (reset)\n1회 허용(등급 2 확인): clew _allow-once --rule git-reset-hard --command <실행할 명령>"}}

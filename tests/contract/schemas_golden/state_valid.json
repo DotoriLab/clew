@@ -1,0 +1,9 @@
+{
+  "salt": "0123456789abcdef0123456789abcdef",
+  "pause": false,
+  "consent": {
+    "value": "yes",
+    "at": "2026-12-27T03:00:00Z"
+  },
+  "future_state_flag": true
+}

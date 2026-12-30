@@ -1,0 +1,5 @@
+{
+  "intended_change": null,
+  "decision": null,
+  "note": "V6-06에서 profile import 미리보기가 규칙별 신규/덮어쓰기 상태와 profile.json 병합 항목(extras/orca)을 명시한다 [VER2-20 (PLAN_v2.md 6장 V6-06)]"
+}

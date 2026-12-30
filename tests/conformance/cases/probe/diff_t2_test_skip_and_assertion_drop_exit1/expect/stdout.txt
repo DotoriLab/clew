@@ -1,0 +1,3 @@
+주의 (T2) · 파일 1개 (+2 / -1)
+- [테스트 훼손] tests/test_sample.py:4: 테스트 skip 추가
+- [테스트 훼손] tests/test_sample.py: assertion 순감소 (-1)

@@ -1,0 +1,2 @@
+usage: clew uninstall [-h] [--yes]
+clew uninstall: error: unrecognized arguments: --unknown-flag

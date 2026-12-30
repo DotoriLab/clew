@@ -1,0 +1,5 @@
+{
+  "intended_change": null,
+  "decision": null,
+  "note": "VER2-14에 따라 Antigravity warn 모드에서는 자동 승인을 유발하는 decision=allow를 출력하지 않고(stdout 0B), V3-11에 따라 safety_warns.antigravity.jsonl에 기록함 [docs/결정_기록.md VER2-14 · PLAN_v2.md 5.5절 · V3-11]"
+}

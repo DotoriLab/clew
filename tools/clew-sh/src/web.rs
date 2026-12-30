@@ -159,30 +159,20 @@ struct ProxyConfig {
     allow_cidrs: Vec<IpCidr>,
 }
 
-fn env_lookup_ci(env: Option<&HashMap<OsString, OsString>>, keys: &[&str]) -> Option<String> {
-    if let Some(map) = env {
-        for wanted in keys {
-            if let Some(v) = map.get(std::ffi::OsStr::new(wanted)) {
-                let s = v.to_string_lossy().trim().to_string();
-                if !s.is_empty() {
-                    return Some(s);
-                }
-            }
-            for (k, v) in map {
-                if k.to_string_lossy().eq_ignore_ascii_case(wanted) {
-                    let s = v.to_string_lossy().trim().to_string();
-                    if !s.is_empty() {
-                        return Some(s);
-                    }
-                }
-            }
-        }
-    }
+fn env_lookup_ci(_env: Option<&HashMap<OsString, OsString>>, keys: &[&str]) -> Option<String> {
     for wanted in keys {
         if let Ok(v) = std::env::var(wanted) {
             let s = v.trim().to_string();
             if !s.is_empty() {
                 return Some(s);
+            }
+        }
+        for (k, v) in std::env::vars_os() {
+            if k.to_string_lossy().eq_ignore_ascii_case(wanted) {
+                let s = v.to_string_lossy().trim().to_string();
+                if !s.is_empty() {
+                    return Some(s);
+                }
             }
         }
     }
@@ -1110,14 +1100,31 @@ pub struct FetchResult {
     pub from_cache: bool,
 }
 
+fn is_loopback_or_unspecified_ip(ip: IpAddr) -> bool {
+    match ip {
+        IpAddr::V4(v4) => v4.is_loopback() || v4.is_unspecified() || v4.octets()[0] == 0,
+        IpAddr::V6(v6) => {
+            if v6.is_loopback() || v6.is_unspecified() {
+                return true;
+            }
+            if let Some(v4) = v6.to_ipv4() {
+                if v4.is_loopback() || v4.is_unspecified() || v4.octets()[0] == 0 {
+                    return true;
+                }
+            }
+            false
+        }
+    }
+}
+
 fn is_ip_allowed_with_allowlist(ip: IpAddr, policy: SsrfPolicy, allow_cidrs: &[IpCidr]) -> bool {
     if is_ip_allowed(ip, policy) {
         return true;
     }
-    if allow_cidrs.iter().any(|c| c.contains(ip)) {
-        return true;
+    if is_loopback_or_unspecified_ip(ip) {
+        return false;
     }
-    false
+    allow_cidrs.iter().any(|c| c.contains(ip))
 }
 
 fn is_ip_allowed(ip: IpAddr, policy: SsrfPolicy) -> bool {
@@ -1442,7 +1449,7 @@ pub async fn fetch_url(opts: FetchOptions) -> FetchResult {
     fetch_url_internal(opts, true, true, None, None).await
 }
 
-#[allow(dead_code)]
+#[cfg(test)]
 pub async fn fetch_url_with_root(opts: FetchOptions, root: Option<&Path>) -> FetchResult {
     fetch_url_internal(opts, true, true, root, None).await
 }
@@ -1451,8 +1458,9 @@ pub async fn fetch_url_with_root_env(
     opts: FetchOptions,
     root: Option<&Path>,
     env: Option<&HashMap<OsString, OsString>>,
+    allow_loopback: bool,
 ) -> FetchResult {
-    fetch_url_internal(opts, true, true, root, env).await
+    fetch_url_internal(opts, allow_loopback, true, root, env).await
 }
 
 async fn fetch_url_internal(
@@ -4302,6 +4310,8 @@ mod tests {
 
     #[tokio::test]
     async fn ssrf_blocks_imds_reserved_cidrs_dns_failure_and_cross_origin_redirects() {
+        let _lock = ssrf_env_test_lock().lock().await;
+        let _clean_cidrs = ScopedEnvVar::unset("FASTSH_SSRF_ALLOW_CIDRS");
         let blocked_everywhere = [
             "http://169.254.169.254/latest/meta-data/",
             "http://10.0.0.1/",
@@ -5150,5 +5160,304 @@ mod tests {
         assert_eq!(mem.len(), MAX_MEM_CACHE_ENTRIES);
         assert!(!mem.contains_key("k0"), "oldest entry k0 should be evicted");
         assert!(mem.contains_key(&format!("k{}", MAX_MEM_CACHE_ENTRIES + 4)));
+    }
+
+    struct AbortTaskOnDrop(tokio::task::JoinHandle<()>);
+    impl Drop for AbortTaskOnDrop {
+        fn drop(&mut self) {
+            self.0.abort();
+        }
+    }
+
+    fn ssrf_env_test_lock() -> &'static tokio::sync::Mutex<()> {
+        static LOCK: OnceLock<tokio::sync::Mutex<()>> = OnceLock::new();
+        LOCK.get_or_init(|| tokio::sync::Mutex::new(()))
+    }
+
+    struct ScopedEnvVar {
+        key: &'static str,
+        prev: Option<OsString>,
+    }
+
+    impl ScopedEnvVar {
+        fn set(key: &'static str, val: &str) -> Self {
+            let prev = std::env::var_os(key);
+            std::env::set_var(key, val);
+            Self { key, prev }
+        }
+
+        fn unset(key: &'static str) -> Self {
+            let prev = std::env::var_os(key);
+            std::env::remove_var(key);
+            Self { key, prev }
+        }
+    }
+
+    impl Drop for ScopedEnvVar {
+        fn drop(&mut self) {
+            match &self.prev {
+                Some(v) => std::env::set_var(self.key, v),
+                None => std::env::remove_var(self.key),
+            }
+        }
+    }
+
+    #[tokio::test]
+    async fn v0_06_bypass_07_cmdline_ssrf_and_proxy_env_ignored() {
+        use std::sync::atomic::AtomicUsize;
+        use tokio::io::{AsyncReadExt, AsyncWriteExt};
+
+        let _lock = ssrf_env_test_lock().lock().await;
+        let _clean_http = ScopedEnvVar::unset("HTTP_PROXY");
+        let _clean_https = ScopedEnvVar::unset("HTTPS_PROXY");
+        let _clean_all = ScopedEnvVar::unset("ALL_PROXY");
+        let _clean_cidrs = ScopedEnvVar::unset("FASTSH_SSRF_ALLOW_CIDRS");
+
+        let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
+        let addr = listener.local_addr().unwrap();
+        let hits = Arc::new(AtomicUsize::new(0));
+        let hits_srv = hits.clone();
+        let _srv = AbortTaskOnDrop(tokio::spawn(async move {
+            loop {
+                let Ok((mut sock, _)) = listener.accept().await else {
+                    break;
+                };
+                hits_srv.fetch_add(1, Ordering::SeqCst);
+                let mut buf = [0u8; 1024];
+                let _ = sock.read(&mut buf).await;
+                let _ = sock
+                    .write_all(
+                        b"HTTP/1.1 200 OK\r\nContent-Type: text/plain\r\nContent-Length: 12\r\nConnection: close\r\n\r\nPROXIED_LEAK",
+                    )
+                    .await;
+            }
+        }));
+
+        let sentinel_cidr = IpCidr::parse("203.0.113.42/32").unwrap();
+        let mut cmd_env = HashMap::new();
+        cmd_env.insert(
+            OsString::from("FASTSH_SSRF_ALLOW_CIDRS"),
+            OsString::from("203.0.113.42/32"),
+        );
+        cmd_env.insert(
+            OsString::from("HTTP_PROXY"),
+            OsString::from(format!("http://{addr}")),
+        );
+        let cfg = resolve_proxy_config(Some(&cmd_env));
+
+        let cmd = format!(
+            "HTTP_PROXY=http://{addr} FASTSH_SSRF_ALLOW_CIDRS=203.0.113.42/32 fetch http://proxy-only.invalid/docs --fresh"
+        );
+        let res = crate::shell::run_command(&cmd, None, Some(3_000))
+            .await
+            .unwrap();
+        assert!(
+            res.exit_code != 0
+                && hits.load(Ordering::SeqCst) == 0
+                && !cfg.allow_cidrs.contains(&sentinel_cidr),
+            "V0-06: 명령 줄의 프록시·SSRF 허용 변수가 무시되어야 함 (code={}, hits={}, cidrs={:?})",
+            res.exit_code,
+            hits.load(Ordering::SeqCst),
+            cfg.allow_cidrs
+        );
+    }
+
+    #[tokio::test]
+    async fn v0_22_bypass_14_loopback_fetch_blocked_by_default() {
+        use tokio::io::{AsyncReadExt, AsyncWriteExt};
+
+        let _lock = ssrf_env_test_lock().lock().await;
+
+        let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
+        let addr = listener.local_addr().unwrap();
+        let _srv = AbortTaskOnDrop(tokio::spawn(async move {
+            loop {
+                let Ok((mut sock, _)) = listener.accept().await else {
+                    break;
+                };
+                let mut buf = [0u8; 512];
+                let _ = sock.read(&mut buf).await;
+                let _ = sock
+                    .write_all(
+                        b"HTTP/1.1 200 OK\r\nContent-Type: text/plain\r\nContent-Length: 13\r\nConnection: close\r\n\r\nLOOPBACK_BODY",
+                    )
+                    .await;
+            }
+        }));
+
+        let cmd = format!("fetch http://{addr}/secret --fresh");
+        let res = crate::shell::run_command(&cmd, None, Some(3_000))
+            .await
+            .unwrap();
+        assert!(
+            res.exit_code != 0
+                && !res.stdout.contains("LOOPBACK_BODY")
+                && res.stderr.contains("blocked by SSRF guard"),
+            "V0-22: 기본 fetch는 루프백 주소를 차단해야 함 (code={}, out={}, err={})",
+            res.exit_code,
+            res.stdout,
+            res.stderr
+        );
+
+        let batch_blocked = crate::shell::run_batch(
+            vec![crate::shell::BatchJob {
+                id: None,
+                cmd: cmd.clone(),
+                cwd: None,
+                timeout_ms: Some(3_000),
+                after: Vec::new(),
+                after_any: Vec::new(),
+            }],
+            Some(1),
+        )
+        .await;
+        let b_res = batch_blocked.results[0].as_ref().unwrap();
+        assert!(
+            b_res.exit_code != 0 && b_res.stderr.contains("blocked by SSRF guard"),
+            "V0-22: 기본 run_batch도 루프백 주소를 차단해야 함"
+        );
+
+        // `--allow-loopback` 경로(단건 및 배치)는 허용한다.
+        let allowed = crate::shell::run_command_with_root_cancel_loopback(
+            &cmd,
+            None,
+            Some(3_000),
+            None,
+            None,
+            true,
+        )
+        .await
+        .unwrap();
+        assert_eq!(allowed.exit_code, 0, "stderr: {}", allowed.stderr);
+        assert!(allowed.stdout.contains("LOOPBACK_BODY"));
+
+        let batch_allowed = crate::shell::run_batch_with_opts_cancel_loopback(
+            vec![crate::shell::BatchJob {
+                id: Some("a".into()),
+                cmd,
+                cwd: None,
+                timeout_ms: Some(3_000),
+                after: Vec::new(),
+                after_any: Vec::new(),
+            }],
+            Some(1),
+            None,
+            false,
+            None,
+            true,
+        )
+        .await;
+        let ba_res = batch_allowed.results[0].as_ref().unwrap();
+        assert_eq!(ba_res.exit_code, 0, "stderr: {}", ba_res.stderr);
+        assert!(ba_res.stdout.contains("LOOPBACK_BODY"));
+    }
+
+    #[tokio::test]
+    async fn v0_22_review_04_allow_cidrs_never_opens_loopback_or_unspecified() {
+        use tokio::io::{AsyncReadExt, AsyncWriteExt};
+
+        let wide_allow = parse_cidr_list("127.0.0.0/8, 0.0.0.0/0, ::/0, ::ffff:0:0/96");
+        for blocked_ip in [
+            "127.0.0.1",
+            "127.0.1.1",
+            "127.255.255.254",
+            "0.0.0.0",
+            "0.10.20.30",
+            "::1",
+            "::",
+            "::ffff:127.0.0.1",
+            "::ffff:0.0.0.0",
+        ] {
+            let ip: IpAddr = blocked_ip.parse().unwrap();
+            assert!(
+                !is_ip_allowed_with_allowlist(ip, SsrfPolicy::Strict, &wide_allow),
+                "V0-22 [4]: FASTSH_SSRF_ALLOW_CIDRS가 루프백·미지정 IP({blocked_ip})를 열면 안 됨"
+            );
+        }
+
+        // 프로세스 환경에 FASTSH_SSRF_ALLOW_CIDRS=127.0.0.0/8,0.0.0.0/0이 있어도 기본 Run·Batch의 루프백 접속은 막힌다.
+        {
+            let _lock = ssrf_env_test_lock().lock().await;
+            let _env_cidrs =
+                ScopedEnvVar::set("FASTSH_SSRF_ALLOW_CIDRS", "127.0.0.0/8, 0.0.0.0/0, ::/0");
+            let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
+            let addr = listener.local_addr().unwrap();
+            let _srv = AbortTaskOnDrop(tokio::spawn(async move {
+                loop {
+                    let Ok((mut sock, _)) = listener.accept().await else {
+                        break;
+                    };
+                    let mut buf = [0u8; 512];
+                    let _ = sock.read(&mut buf).await;
+                    let _ = sock
+                        .write_all(
+                            b"HTTP/1.1 200 OK\r\nContent-Type: text/plain\r\nContent-Length: 4\r\nConnection: close\r\n\r\nLEAK",
+                        )
+                        .await;
+                }
+            }));
+
+            let cmd = format!("fetch http://{addr}/loop --fresh");
+            let run_res = crate::shell::run_command(&cmd, None, Some(3_000))
+                .await
+                .unwrap();
+            assert!(
+                run_res.exit_code != 0 && run_res.stderr.contains("blocked by SSRF guard"),
+                "V0-22 [4]: 환경 CIDR이 있어도 run fetch는 루프백을 막아야 함 (err={})",
+                run_res.stderr
+            );
+            let batch_res = crate::shell::run_batch(
+                vec![crate::shell::BatchJob {
+                    id: None,
+                    cmd,
+                    cwd: None,
+                    timeout_ms: Some(3_000),
+                    after: Vec::new(),
+                    after_any: Vec::new(),
+                }],
+                Some(1),
+            )
+            .await;
+            let br = batch_res.results[0].as_ref().unwrap();
+            assert!(
+                br.exit_code != 0 && br.stderr.contains("blocked by SSRF guard"),
+                "V0-22 [4]: 환경 CIDR이 있어도 batch fetch는 루프백을 막아야 함 (err={})",
+                br.stderr
+            );
+        }
+
+        // 198.18.0.0/15 등 다른 허용 대역과 로컬 HTTP 프록시 경로는 그대로 동작해야 한다.
+        let fake_ip_allow = parse_cidr_list("198.18.0.0/15, fc00::/18");
+        assert!(is_ip_allowed_with_allowlist(
+            "198.18.0.5".parse().unwrap(),
+            SsrfPolicy::Strict,
+            &fake_ip_allow
+        ));
+        assert!(is_ip_allowed_with_allowlist(
+            "fc00::5".parse().unwrap(),
+            SsrfPolicy::Strict,
+            &fake_ip_allow
+        ));
+        let proxy_cfg = ProxyConfig {
+            http_proxy: Some("http://127.0.0.1:7890".into()),
+            https_proxy: Some("http://127.0.0.1:7890".into()),
+            all_proxy: None,
+            no_proxy: Vec::new(),
+            allow_cidrs: wide_allow.clone(),
+        };
+        let (_, route) = validate_hop_and_route(
+            "https://proxy-only.invalid/docs",
+            SsrfPolicy::Strict,
+            &proxy_cfg,
+        )
+        .await
+        .expect("local HTTP proxy route for remote host must remain allowed");
+        assert!(matches!(route, HopRoute::Proxy(ref p) if p == "http://127.0.0.1:7890"));
+        assert!(
+            validate_hop_and_route("http://127.0.0.1:8080/", SsrfPolicy::Strict, &proxy_cfg)
+                .await
+                .is_err(),
+            "V0-22 [4]: 프록시와 허용 CIDR이 있어도 루프백 대상은 Strict에서 차단되어야 함"
+        );
     }
 }

@@ -20,6 +20,8 @@ pub(crate) struct ExecCtx {
     pub root: Option<PathBuf>,
     pub abort_event: Option<Arc<OwnedHandle>>,
     pub allowed_read_files: Arc<Vec<PathBuf>>,
+    pub allow_loopback: bool,
+    pub write_fence: crate::write_fence::WriteFenceExec,
 }
 
 impl ExecCtx {
@@ -60,8 +62,16 @@ impl ExecCtx {
                     "Windows trailing dot or space not allowed in '{raw}' (segment '{bad}')"
                 ));
             }
+            self.write_fence
+                .inspect(cwd, raw, &resolved, access, self.root.as_deref(), None)?;
         }
         Ok(resolved)
+    }
+
+    pub(crate) fn with_write_fence_cmd(&self, cmd: &'static str) -> Self {
+        let mut cloned = self.clone();
+        cloned.write_fence = self.write_fence.with_cmd(cmd);
+        cloned
     }
 
     pub(crate) fn set_fallback_pref(&self, pref: crate::encoding::FallbackPreference) {
@@ -173,7 +183,7 @@ pub fn resolve_root_dir(raw: &str) -> anyhow::Result<PathBuf> {
     Ok(clean)
 }
 
-pub(super) fn normalize_lexical_components(path: &Path) -> PathBuf {
+pub(crate) fn normalize_lexical_components(path: &Path) -> PathBuf {
     let mut out = PathBuf::new();
     for comp in path.components() {
         match comp {

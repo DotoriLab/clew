@@ -1,0 +1,3 @@
+지울 폴더: <HOME>/.claude/skills/demo
+지움: <HOME>/.claude/skills/demo
+경고: <HOME>/.claude/skills/demo: 사용자가 추가 · 수정했거나 판정할 수 없는 파일이 있어 백업으로 옮겼다: <HOME>/.clew/backup/packs/demo-20260115T120000Z

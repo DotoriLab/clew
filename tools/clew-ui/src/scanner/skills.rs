@@ -1,8 +1,14 @@
-//! 세 에이전트의 스킬 폴더와 비활성 보관 폴더.
+//! 세 에이전트의 스킬 폴더와 비활성 보관 폴더 (`clew-agents` · `clew-observe` · `clew-kernel` · `clew-rules`).
 
-use super::{estimate_tokens, origin, ScanContext, SUMMARY_CHARS};
+use super::{origin, ScanContext, SUMMARY_CHARS};
+use crate::mask;
 use crate::model::*;
-use crate::{fs_safe, mask};
+use clew_agents::skills_dir_at;
+use clew_contracts::AgentId;
+use clew_kernel::atomic;
+use clew_kernel::pack_store::{is_pack, read_mark};
+use clew_kernel::tokens::estimate_tokens;
+use clew_observe::extract_yaml_description;
 use serde_json::Value;
 use std::collections::{BTreeMap, HashSet};
 use std::fs;
@@ -18,21 +24,13 @@ struct ScannedSkill {
 }
 
 /// 세 에이전트의 스킬을 스캔하고, 2개 이상 에이전트에 공통 설치된 `clew` 팩은 `Agent::Shared` 1개로 통합한다.
-/// 에이전트별 턴당 스킬 토큰 합계 `[Claude, Codex, Antigravity]`는 통합 전 기준으로 정확히 돌려준다.
-pub(super) fn scan(context: &mut ScanContext) -> [u64; 3] {
-    let roots = [
-        (0usize, Agent::Claude, context.home.join(".claude/skills")),
-        (1usize, Agent::Codex, context.home.join(".agents/skills")),
-        (
-            2usize,
-            Agent::Antigravity,
-            context.home.join(".gemini/config/skills"),
-        ),
-    ];
-    let mut per_agent_tokens = [0u64; 3];
+pub(super) fn scan(context: &mut ScanContext) {
+    let roots = AgentId::ALL
+        .into_iter()
+        .map(|id| (Agent::from(id), skills_dir_at(context.home, id)));
     let mut collected: Vec<ScannedSkill> = Vec::new();
 
-    for (idx, agent, root) in roots {
+    for (agent, root) in roots {
         if !root.is_dir() {
             context.warn(&root, "폴더 없음");
             continue;
@@ -42,13 +40,9 @@ pub(super) fn scan(context: &mut ScanContext) -> [u64; 3] {
                 let Some((description, tokens)) = skill_description(context, &child.path) else {
                     continue;
                 };
-                if enabled {
-                    per_agent_tokens[idx] += tokens;
-                }
-                let pack_file = child.path.join(".clew-pack.json");
-                let has_pack_mark = pack_file.exists();
+                let has_pack_mark = is_pack(&child.path);
                 let (pack_source, bundle) = if has_pack_mark {
-                    read_pack_meta(&child.path, &pack_file)
+                    read_pack_meta(&child.path)
                 } else {
                     (None, None)
                 };
@@ -175,12 +169,12 @@ pub(super) fn scan(context: &mut ScanContext) -> [u64; 3] {
         context.report.items.push(entry.item.clone());
     }
 
-    let mut seen_names: HashSet<String> = HashSet::new();
-    for entry in &collected {
-        seen_names.insert(entry.item.name.clone());
-    }
+    let seen_names: HashSet<String> = collected
+        .iter()
+        .map(|entry| entry.item.name.clone())
+        .collect();
 
-    // 공용 풀(`~/.clew/skills/`)에 보관 중인 비활성 스킬도 목록에 노출해 비활성 모드 칩 클릭 시 빈 화면이 뜨지 않게 한다.
+    // 공용 풀(`~/.clew/skills/`)에 보관 중인 비활성 스킬도 목록에 노출한다.
     let pool_dir = context.home.join(".clew/skills");
     if pool_dir.is_dir() {
         for child in context.child_dirs(&pool_dir) {
@@ -190,9 +184,8 @@ pub(super) fn scan(context: &mut ScanContext) -> [u64; 3] {
             let Some((description, tokens)) = skill_description(context, &child.path) else {
                 continue;
             };
-            let pack_file = child.path.join(".clew-pack.json");
-            let (pack_source, _) = if pack_file.exists() {
-                read_pack_meta(&child.path, &pack_file)
+            let (pack_source, _) = if is_pack(&child.path) {
+                read_pack_meta(&child.path)
             } else {
                 (None, None)
             };
@@ -216,31 +209,15 @@ pub(super) fn scan(context: &mut ScanContext) -> [u64; 3] {
             });
         }
     }
-
-    per_agent_tokens
 }
 
-fn read_pack_meta(skill_dir: &Path, pack_file: &Path) -> (Option<String>, Option<String>) {
-    if !fs_safe::is_inside(pack_file, skill_dir) {
-        return (None, None);
-    }
-    let mut bytes = Vec::new();
-    if fs::File::open(pack_file)
-        .and_then(|f| f.take(SKILL_READ_LIMIT).read_to_end(&mut bytes))
-        .is_err()
-    {
-        return (None, None);
-    }
-    let Ok(val) =
-        serde_json::from_str::<Value>(fs_safe::strip_bom(&String::from_utf8_lossy(&bytes)))
-    else {
-        return (None, None);
-    };
-    let source = val
+fn read_pack_meta(skill_dir: &Path) -> (Option<String>, Option<String>) {
+    let mark = read_mark(skill_dir);
+    let source = mark
         .get("source")
         .and_then(Value::as_str)
         .map(str::to_string);
-    let bundle = val
+    let bundle = mark
         .get("bundle")
         .and_then(Value::as_str)
         .map(str::to_string);
@@ -251,7 +228,7 @@ fn read_pack_meta(skill_dir: &Path, pack_file: &Path) -> (Option<String>, Option
 fn skill_description(context: &mut ScanContext, skill_dir: &Path) -> Option<(String, u64)> {
     let file = skill_dir.join("SKILL.md");
     fs::symlink_metadata(&file).ok()?;
-    if !fs_safe::is_inside(&file, skill_dir) {
+    if !atomic::is_inside(&file, skill_dir) {
         context.warn(&file, "스킬 폴더 밖을 가리켜 읽지 않는다");
         return None;
     }
@@ -261,35 +238,12 @@ fn skill_description(context: &mut ScanContext, skill_dir: &Path) -> Option<(Str
     {
         context.warn(&file, format!("읽기 실패: {}", error.kind()));
     }
-    let description = frontmatter_description(&String::from_utf8_lossy(&bytes));
-    let tokens = estimate_tokens(&description);
+    let raw = String::from_utf8_lossy(&bytes);
+    let description = extract_yaml_description(atomic::strip_bom(&raw)).unwrap_or_default();
+    let tokens = estimate_tokens(&description) as u64;
     let summary = mask::text(&description)
         .chars()
         .take(SUMMARY_CHARS)
         .collect();
     Some((summary, tokens))
-}
-
-pub(crate) fn frontmatter_description(text: &str) -> String {
-    let mut lines = fs_safe::strip_bom(text).lines();
-    if lines.next().map(str::trim_end) != Some("---") {
-        return String::new();
-    }
-    let mut front = lines.take_while(|line| line.trim_end() != "---");
-    let Some(first) = front.find_map(|line| line.strip_prefix("description:")) else {
-        return String::new();
-    };
-    let first = first.trim();
-    // 블록 스칼라(`>` · `|`)와 여러 줄 값은 들여 쓴 줄을 이어 붙인다.
-    let head = if first.starts_with(['>', '|']) {
-        ""
-    } else {
-        first
-    };
-    let rest = front.take_while(|line| line.starts_with([' ', '\t']));
-    let joined = std::iter::once(head)
-        .chain(rest.map(str::trim))
-        .collect::<Vec<_>>()
-        .join(" ");
-    joined.trim().trim_matches(['"', '\'']).to_string()
 }

@@ -1,0 +1,1 @@
+{"v": 1, "id": "20260104T210000Z-d4e5f6", "created": "2026-01-04T21:00:00Z", "agent": "claude", "kind": "append", "summary": "테스트 제안", "preview": "+ 새 규칙", "payload": {"op": "append", "target": "rules/20260104T210000Z-d4e5f6.md", "text": "항상 시험을 먼저 돌린다."}}

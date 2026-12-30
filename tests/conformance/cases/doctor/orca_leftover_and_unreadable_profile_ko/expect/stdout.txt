@@ -1,0 +1,12 @@
+문제: Orca 프로필에 clew 훅이 남아 있다: <ORCA_PROFILES>/p1/home/settings.json
+  고치는 명령: clew uninstall을 다시 실행한다
+claude: 훅 없음 · 검증됨
+codex: 훅 없음 · 미검증
+  폴백: `clew pending`으로 대기 제안을 확인한다. Codex는 `/hooks`로 훅 신뢰를 승인해야 돈다.
+antigravity: 훅 없음 · 검증됨
+<ORCA_PROFILES>/p1/home/settings.json: 훅 설치됨
+<ORCA_PROFILES>/p2/home/settings.json: 훅 읽지 못함
+claude: 알림 훅 알림 · 훅 미발동
+codex: 알림 폴백 · 훅 미검증
+antigravity: 알림 폴백 · 훅 미발동
+대기 제안 0건

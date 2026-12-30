@@ -1,0 +1,8 @@
+{
+  "intended_change": null,
+  "decision": null,
+  "note": "등급 2(OS 인증) 명령이므로 비대화형 샌드박스에서는 unified diff 미리보기 후 승인 거부를 검증한다",
+  "ignore_files": [
+    ".clew/clew.lock"
+  ]
+}

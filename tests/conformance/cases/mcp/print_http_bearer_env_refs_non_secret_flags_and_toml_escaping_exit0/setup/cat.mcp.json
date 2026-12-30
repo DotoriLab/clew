@@ -1,0 +1,30 @@
+{
+  "mcpServers": {
+    "my.server": {
+      "command": "D:\\Tools\\bin\\qmd \"v1\".exe",
+      "args": [
+        "--api-key",
+        "${API_KEY}",
+        "--token=${TOKEN}",
+        "--token-file",
+        "/etc/app/token.txt",
+        "--max-tokens",
+        "40960000",
+        "line1\nline2"
+      ],
+      "env": {
+        "LOG_LEVEL": "debugverbose",
+        "API_KEY_PATH": "/etc/ssl/key_2026.pem",
+        "DOT.KEY": "val\"with\\slash"
+      }
+    },
+    "remote-docs": {
+      "type": "http",
+      "url": "https://mcp.example.com/sse",
+      "headers": {
+        "Authorization": "Bearer ${REMOTE_DOCS_TOKEN}",
+        "X-Api-Key": "${API_KEY}"
+      }
+    }
+  }
+}

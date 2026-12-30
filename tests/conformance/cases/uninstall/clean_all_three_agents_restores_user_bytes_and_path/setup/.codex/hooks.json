@@ -1,0 +1,1 @@
+{"hooks": { "Stop": [{"hooks": [{"type": "command", "command": "C:\\Windows\\System32\\cmd.exe /d /c \"\\\"<PYTHON>\\\" -I -X utf8 \\\"<REPO_ROOT>/clew-hook.py\\\" codex turn_end\"", "timeout": 10}]}] }}

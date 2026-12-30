@@ -1,0 +1,414 @@
+{
+  "version": 1,
+  "default_mode": "deny",
+  "limits": {
+    "max_command_bytes": 65536,
+    "max_depth": 16,
+    "max_value_bytes": 4096,
+    "over_limit": "block"
+  },
+  "uncertain": {
+    "unbalanced_quote": "ask",
+    "encoded_command": "ask",
+    "dynamic_program": "allow"
+  },
+  "prefixes": [
+    {
+      "names": ["sudo"],
+      "bundle": true,
+      "value_opts": [
+        "-u", "--user",
+        "-g", "--group",
+        "-C", "--close-from",
+        "-h", "--host",
+        "-p", "--prompt",
+        "-r", "--role",
+        "-t", "--type",
+        "-T", "--command-timeout",
+        "-U", "--other-user",
+        "-D", "--chdir"
+      ]
+    },
+    {
+      "names": ["doas"],
+      "bundle": true,
+      "value_opts": ["-a", "-C", "-u"]
+    },
+    {
+      "names": ["env"],
+      "bundle": true,
+      "value_opts": ["-u", "--unset", "-C", "--chdir", "-P", "--altpath"],
+      "payload_opt": ["-S", "--split-string"],
+      "assignments": true
+    },
+    {
+      "names": ["command"],
+      "bundle": true,
+      "stop_if": ["-v", "-V"]
+    },
+    {
+      "names": ["exec"],
+      "bundle": true,
+      "value_opts": ["-a"]
+    },
+    {
+      "names": ["builtin", "nohup", "setsid", "winpty"],
+      "bundle": true
+    },
+    {
+      "names": ["time"],
+      "bundle": true,
+      "value_opts": ["-o", "--output", "-f", "--format"]
+    },
+    {
+      "names": ["timeout"],
+      "bundle": true,
+      "value_opts": ["-k", "--kill-after", "-s", "--signal"],
+      "skip_operands": 1
+    },
+    {
+      "names": ["nice"],
+      "bundle": true,
+      "value_opts": ["-n", "--adjustment"]
+    },
+    {
+      "names": ["ionice"],
+      "bundle": true,
+      "value_opts": ["-c", "--class", "-n", "--classdata", "-p", "--pid", "-P", "--pgid", "-u", "--uid"]
+    },
+    {
+      "names": ["stdbuf"],
+      "bundle": true,
+      "value_opts": ["-i", "--input", "-o", "--output", "-e", "--error"]
+    },
+    {
+      "names": ["watch"],
+      "bundle": true,
+      "value_opts": ["-n", "--interval", "-q", "--equexit", "-s", "--shotsdir"],
+      "rest": true
+    },
+    {
+      "names": ["flock"],
+      "bundle": true,
+      "value_opts": ["-w", "--wait", "--timeout", "-E", "--conflict-exit-code"],
+      "payload_opt": ["-c", "--command"],
+      "skip_operands": 1
+    },
+    {
+      "names": ["busybox"],
+      "stop_if": ["--list", "--list-full", "--help"]
+    },
+    {
+      "names": ["xargs"],
+      "bundle": true,
+      "value_opts": [
+        "-a", "--arg-file",
+        "-d", "--delimiter",
+        "-E",
+        "-I",
+        "-L",
+        "-n", "--max-args",
+        "-P", "--max-procs",
+        "-s", "--max-chars",
+        "-S", "-J", "-R",
+        "--process-slot-var"
+      ]
+    },
+    {
+      "names": ["&", "."],
+      "shell": ["powershell"]
+    },
+    {
+      "names": ["start-process", "start", "saps"],
+      "shell": ["powershell"],
+      "value_opts": [
+        "-wo[rkingdirectory]", "-wd",
+        "-win[dowstyle]",
+        "-v[erb]",
+        "-cr[edential]",
+        "-redirectstandardo[utput]",
+        "-redirectstandarde[rror]",
+        "-redirectstandardi[nput]",
+        "-erroraction", "-ea",
+        "-warningaction", "-wa",
+        "-informationaction", "-infa",
+        "-errorvariable", "-ev",
+        "-warningvariable", "-wv",
+        "-informationvariable", "-iv",
+        "-outvariable", "-ov",
+        "-outbuffer", "-ob",
+        "-pipelinevariable", "-pv"
+      ],
+      "payload_opt": ["-a[rgumentlist]", "-args"],
+      "rest": true
+    },
+    {
+      "names": ["call"],
+      "shell": ["cmd"]
+    },
+    {
+      "names": ["start"],
+      "shell": ["cmd"],
+      "slash": true,
+      "value_opts": ["/d", "/node", "/affinity"]
+    }
+  ],
+  "wrappers": [
+    {
+      "names": ["bash", "sh", "zsh", "dash", "ash", "ksh"],
+      "payload_opt": ["-c"],
+      "value_opts": ["-o", "-O", "--rcfile", "--init-file"],
+      "bundle": true,
+      "payload_operand": true,
+      "shell": "posix"
+    },
+    {
+      "names": ["cmd"],
+      "payload_opt": ["/c", "/k", "/r"],
+      "slash": true,
+      "rest": true,
+      "shell": "cmd"
+    },
+    {
+      "names": ["powershell", "pwsh"],
+      "payload_opt": ["-c[ommand]", "-cmd", "/c[ommand]", "/cmd"],
+      "encoded_opt": ["-e[ncodedcommand]", "-ec", "/e[ncodedcommand]", "/ec"],
+      "value_opts": [
+        "-ex[ecutionpolicy]", "-ep", "/ex[ecutionpolicy]", "/ep",
+        "-w[indowstyle]", "/w[indowstyle]",
+        "-o[utputformat]", "-of", "/o[utputformat]", "/of",
+        "-i[nputformat]", "-if", "/i[nputformat]", "/if",
+        "-con[figurationname]", "/con[figurationname]",
+        "-wo[rkingdirectory]", "-wd", "/wo[rkingdirectory]", "/wd",
+        "-v[ersion]", "/v[ersion]",
+        "-psc[onsolefile]", "/psc[onsolefile]",
+        "-cus[tompipename]", "/cus[tompipename]",
+        "-settings[file]", "/settings[file]"
+      ],
+      "rest": true,
+      "bare_payload": true,
+      "stop_if": ["-f[ile]", "/f[ile]"],
+      "shell": "powershell"
+    },
+    {
+      "names": ["su"],
+      "payload_opt": ["-c", "--command"],
+      "value_opts": ["-s", "--shell", "-g", "--group", "-G", "--supp-group", "-w", "--whitelist-environment"],
+      "bundle": true,
+      "shell": "posix"
+    },
+    {
+      "names": ["wsl"],
+      "value_opts": ["-d", "--distribution", "--distribution-id", "-u", "--user", "--cd", "--shell-type"],
+      "bare_payload": true,
+      "stop_if": ["-l", "--list", "--status", "--version", "--shutdown", "-t", "--terminate"],
+      "shell": "posix"
+    },
+    {
+      "names": ["ssh"],
+      "value_opts": [
+        "-B", "-b", "-c", "-D", "-E", "-e", "-F", "-I", "-i", "-J",
+        "-L", "-l", "-m", "-O", "-o", "-p", "-Q", "-R", "-S", "-W", "-w"
+      ],
+      "bundle": true,
+      "skip_operands": 1,
+      "clear_cwd": true,
+      "bare_payload": true,
+      "shell": "posix"
+    },
+    {
+      "names": ["docker", "podman"],
+      "subcommands": ["exec", "run"],
+      "value_opts": [
+        "-H", "--host", "--context", "-c", "--config", "-l", "--log-level", "--label",
+        "-e", "--env", "--env-file", "-u", "--user", "-w", "--workdir",
+        "-v", "--volume", "--mount", "-p", "--publish", "--network", "--net",
+        "--name", "--entrypoint", "--platform", "--gpus", "--cpus", "-m", "--memory",
+        "--pid", "--ipc", "--uts", "--add-host", "--dns", "--device",
+        "--cap-add", "--cap-drop", "--security-opt", "--ulimit",
+        "--log-driver", "--log-opt", "--restart", "--pull", "--cidfile", "--detach-keys",
+        "-h", "--hostname", "-a", "--attach", "--shm-size", "--group-add",
+        "--link", "--volumes-from", "--tmpfs", "--expose"
+      ],
+      "bundle": true,
+      "skip_operands": 1,
+      "clear_cwd": true,
+      "bare_payload": true,
+      "shell": "posix"
+    },
+    {
+      "names": ["podman"],
+      "subcommands": ["exec"],
+      "value_opts": [
+        "-e", "--env", "--env-file", "-u", "--user", "-w", "--workdir",
+        "--detach-keys", "--preserve-fd", "--preserve-fds", "--pidfile", "--cidfile"
+      ],
+      "bundle": true,
+      "clear_cwd": true,
+      "bare_payload": true,
+      "shell": "posix"
+    },
+    {
+      "names": ["eval"],
+      "bare_payload": true
+    },
+    {
+      "names": ["iex", "invoke-expression"],
+      "payload_opt": ["-c[ommand]"],
+      "rest": true,
+      "bare_payload": true,
+      "shell": "powershell"
+    },
+    {
+      "names": ["git"],
+      "subcommands": ["submodule", "bisect"],
+      "value_opts": [
+        "-C", "-c", "--git-dir", "--work-tree", "--namespace",
+        "--super-prefix", "--config-env", "--attr-source", "--exec-path"
+      ],
+      "bundle": true,
+      "skip_operands": 1,
+      "bare_payload": true,
+      "shell": "posix"
+    },
+    {
+      "names": ["git"],
+      "subcommands": ["filter-branch", "rebase"],
+      "payload_opt": [
+        "--tree-filter", "--index-filter", "--msg-filter", "--commit-filter",
+        "--tag-name-filter", "--env-filter", "--parent-filter",
+        "-x", "--exec"
+      ],
+      "value_opts": [
+        "-C", "-c", "--git-dir", "--work-tree", "--namespace",
+        "--super-prefix", "--config-env", "--attr-source", "--exec-path",
+        "--subdirectory-filter", "--onto", "-s", "--strategy", "-X", "--strategy-option"
+      ],
+      "bundle": true,
+      "shell": "posix"
+    },
+    {
+      "names": ["git"],
+      "subcommands": ["for-each-repo"],
+      "value_opts": [
+        "-C", "-c", "--git-dir", "--work-tree", "--namespace",
+        "--super-prefix", "--config-env", "--attr-source", "--exec-path",
+        "--config"
+      ],
+      "bundle": true,
+      "bare_payload": true,
+      "shell": "posix"
+    }
+  ],
+  "programs": {
+    "git": {
+      "names": ["git"],
+      "bundle": true,
+      "value_opts": [
+        "-C", "-c", "--git-dir", "--work-tree", "--namespace",
+        "--super-prefix", "--config-env", "--attr-source", "--exec-path"
+      ],
+      "sub": {
+        "reset": {
+          "value_opts": ["-U", "--unified", "--inter-hunk-context", "--pathspec-from-file"]
+        },
+        "push": {
+          "value_opts": ["-o", "--push-option", "--repo", "--receive-pack", "--exec"]
+        },
+        "clean": {
+          "value_opts": ["-e", "--exclude"]
+        }
+      }
+    },
+    "rm": {
+      "names": ["rm"],
+      "shell": ["posix"],
+      "bundle": true
+    },
+    "remove-item": {
+      "names": ["remove-item", "ri", "rm", "del", "erase", "rd", "rmdir"],
+      "shell": ["powershell"],
+      "value_opts": [
+        "-filter", "-include", "-exclude", "-stream", "-credential",
+        "-erroraction", "-ea", "-warningaction", "-wa",
+        "-informationaction", "-infa", "-errorvariable", "-ev",
+        "-warningvariable", "-wv", "-informationvariable", "-iv",
+        "-outvariable", "-ov", "-outbuffer", "-ob", "-pipelinevariable", "-pv"
+      ],
+      "operand_opts": ["-path", "-l[iteralpath]", "-lp", "-pspath"],
+      "pipe_operand": true
+    },
+    "cmd-rd": {
+      "names": ["rd", "rmdir", "del", "erase"],
+      "shell": ["cmd"],
+      "slash": true
+    }
+  },
+  "target_verdicts": {
+    "root": "ask",
+    "home": "ask",
+    "workdir_self": "ask",
+    "shallow": "ask",
+    "dynamic_wide": "ask",
+    "outside": "warn",
+    "dynamic": "warn",
+    "temp": "allow",
+    "inside": "allow"
+  },
+  "destructive": [
+    {
+      "id": "git-reset-hard",
+      "program": "git",
+      "subcommand": "reset",
+      "flags_all": [["--h[ard]"]],
+      "verdict": "ask",
+      "message": "커밋하지 않은 변경을 지웁니다."
+    },
+    {
+      "id": "git-push-force",
+      "program": "git",
+      "subcommand": "push",
+      "flags_all": [["-f", "--fo[rce]", "--force-w[ith-lease]"]],
+      "verdict": "ask",
+      "message": "원격 브랜치의 이력을 덮어씁니다."
+    },
+    {
+      "id": "git-push-plus",
+      "program": "git",
+      "subcommand": "push",
+      "operand_prefix": "+",
+      "verdict": "ask",
+      "message": "강제 참조 갱신(+refspec)으로 원격 이력을 덮어씁니다."
+    },
+    {
+      "id": "git-clean-force",
+      "program": "git",
+      "subcommand": "clean",
+      "flags_all": [["-f", "--f[orce]"]],
+      "flags_none": ["-n", "--d[ry-run]"],
+      "verdict": "ask",
+      "message": "추적하지 않는 파일을 지웁니다."
+    },
+    {
+      "id": "rm-recursive-force",
+      "program": "rm",
+      "flags_all": [["-r", "-R", "--r[ecursive]"], ["-f", "--f[orce]"]],
+      "verdict": "by_target",
+      "message": "폴더를 강제로 재귀 삭제합니다."
+    },
+    {
+      "id": "ps-remove-recurse-force",
+      "program": "remove-item",
+      "flags_all": [["-r[ecurse]"], ["-fo[rce]"]],
+      "verdict": "by_target",
+      "message": "폴더를 강제로 재귀 삭제합니다."
+    },
+    {
+      "id": "cmd-rd-quiet",
+      "program": "cmd-rd",
+      "flags_all": [["/s"], ["/q"]],
+      "verdict": "by_target",
+      "message": "폴더를 확인 없이 재귀 삭제합니다."
+    }
+  ]
+}

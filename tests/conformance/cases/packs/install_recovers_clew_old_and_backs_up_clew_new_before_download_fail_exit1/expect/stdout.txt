@@ -1,0 +1,7 @@
+name: demo
+description: 시험 스킬 팩
+source: file:///<HOME>/remotes/demo
+commit: <GIT_SHA>
+license: MIT
+  <HOME>/.claude/skills/demo (없음)
+경고: <HOME>/.claude/skills/demo.clew-new: 사용자가 추가 · 수정했거나 판정할 수 없는 파일이 있어 백업으로 옮겼다: <HOME>/.clew/backup/packs/demo-new-20260115T120000Z

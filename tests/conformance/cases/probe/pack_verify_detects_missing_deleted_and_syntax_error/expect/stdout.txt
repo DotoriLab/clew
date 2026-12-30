@@ -1,0 +1,4 @@
+심볼 누락 3건:
+- broken.py: 구문 오류 (invalid syntax)
+- gone.py: 파일 사라짐
+- mod.py: 심볼 누락 `A.drop` (원래 L4)

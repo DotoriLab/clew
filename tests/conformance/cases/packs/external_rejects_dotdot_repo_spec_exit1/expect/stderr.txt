@@ -1,0 +1,1 @@
+packs 실패: GitHub 저장소 이름이 규칙에 맞지 않는다: alice/..

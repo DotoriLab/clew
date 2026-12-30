@@ -1,0 +1,9 @@
+{
+  "install_mode": "dev",
+  "python": "<PYTHON>",
+  "dev_repo_root": "<REPO_ROOT>",
+  "bin_hashes": {
+    "clew-hook": "89579017ba96ded2aac396728f8c90b697b57fee2f3cf7032d0755704f416afe",
+    "clew-sh": "7e767edcbb9409f0edb6ebceb9f28d9f86aa7609bc81bbe5e308de3a6090a1c9"
+  }
+}

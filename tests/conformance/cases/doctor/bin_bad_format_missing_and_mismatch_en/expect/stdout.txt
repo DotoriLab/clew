@@ -1,0 +1,14 @@
+Issue: invalid clew-hook hash format in runtime.json
+  Fix: cargo xtask install
+Issue: binary SHA-256 mismatch with runtime.json (clew-sh): <HOME>/.clew/bin/clew-sh
+  Fix: cargo xtask install
+Issue: installed binary not found: <HOME>/.clew/bin/clew
+  Fix: cargo xtask install
+claude: hooks missing · verified
+codex: hooks missing · unverified
+  Fallback: check pending proposals with `clew pending`. Codex requires approving hook trust via `/hooks`.
+antigravity: hooks missing · verified
+claude: notice hook · hook not fired
+codex: notice fallback · hook unverified
+antigravity: notice fallback · hook not fired
+Pending proposals: 0

@@ -1,0 +1,1 @@
+경고: 주간 카운터를 쓰지 못했다: [Errno 13] Permission denied: '<HOME>//AppData//Local//clew//stats.json'

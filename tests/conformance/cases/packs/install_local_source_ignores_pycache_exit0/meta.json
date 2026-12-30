@@ -1,0 +1,8 @@
+{
+  "intended_change": null,
+  "decision": null,
+  "ignore_files": [
+    ".clew/clew.lock",
+    "test_packs/demo/scripts/__pycache__/**"
+  ]
+}

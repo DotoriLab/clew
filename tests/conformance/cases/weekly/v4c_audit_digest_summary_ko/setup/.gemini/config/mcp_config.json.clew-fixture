@@ -1,0 +1,10 @@
+{
+  "mcpServers": {
+    "plain-srv": {
+      "url": "https://example.com",
+      "headers": {
+        "Authorization": "plain-placeholder-header"
+      }
+    }
+  }
+}

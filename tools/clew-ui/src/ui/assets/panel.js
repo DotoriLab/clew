@@ -185,11 +185,16 @@ function renderDiffPreview(preview) {
   return pre;
 }
 
-function openConfirm(item, preview) {
-  $("confirm-change").textContent = `${item.name}  ${stateLabel(item.enabled)} → ${stateLabel(!item.enabled)}`;
-  $("confirm-path").textContent = item.source_path;
-  $("confirm-preview").textContent = preview;
-  $("confirm").dataset.id = item.id;
+function openConfirm(message) {
+  $("confirm-title").textContent = message.tier >= 2
+    ? "변경 확인 (등급 2 · OS 인증 필요)"
+    : "변경 확인";
+  $("confirm-change").textContent = message.title || message.id;
+  $("confirm-path").textContent = message.target_path || "";
+  $("confirm-preview").textContent = message.preview || "";
+  $("confirm-note").hidden = !message.reversible;
+  $("confirm").dataset.id = message.id;
+  $("confirm").dataset.token = message.token || "";
   setRunning(false);
   $("confirm").showModal();
   $("confirm-cancel").focus();
@@ -231,11 +236,14 @@ $("toast-action").addEventListener("click", () => {
 $("toast-close").addEventListener("click", () => { $("toast").hidden = true; });
 $("confirm-run").addEventListener("click", () => {
   setRunning(true);
-  send("ApplyToggle", { id: $("confirm").dataset.id });
+  send("Apply", {
+    id: $("confirm").dataset.id,
+    token: $("confirm").dataset.token,
+  });
 });
 $("confirm-cancel").addEventListener("click", () => {
   $("confirm").close();
-  send("CancelToggle");
+  send("CancelPreview");
 });
 $("confirm").addEventListener("keydown", (event) => {
   if (event.key !== "Escape") return;

@@ -1,0 +1,1 @@
+cost 실패: profile.json의 최상위는 객체여야 한다.

@@ -1,0 +1,5 @@
+claude: managed block 18001 bytes ≈ 4501 tokens · full file 18039 bytes ≈ 4510 tokens
+antigravity: managed block 10 bytes ≈ 3 tokens · full file 24049 bytes ≈ 6013 tokens
+Total (managed block): ~4504 tokens/turn (approx: 4 ASCII chars = 1 token, other 1 char = 1 token; Korean text may read ~20% lower than a real BPE tokenizer; measured against tiktoken cl100k_base)
+Warning: claude managed block is 18001 bytes, exceeding 18,000 bytes (75% of 24,000). Clean up: /evolve or clew rollback
+Warning: antigravity full file is 24049 bytes, exceeding 24,000 bytes. Content past the limit is not read.

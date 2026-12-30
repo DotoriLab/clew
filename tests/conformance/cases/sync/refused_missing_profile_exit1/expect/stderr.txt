@@ -1,0 +1,1 @@
+sync 실패: 파일이 없다 (<HOME>/.clew/profile/profile.json). `clew init`을 먼저 실행한다.

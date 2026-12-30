@@ -1,0 +1,16 @@
+[package]
+name = "clew-hook"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+
+[dependencies]
+clew-agents = { path = "../../crates/clew-agents" }
+clew-contracts = { workspace = true }
+clew-kernel = { workspace = true }
+clew-platform = { workspace = true }
+clew-queue = { path = "../../crates/clew-queue" }
+clew-security = { workspace = true }
+clew-signals = { workspace = true }
+serde_json = { workspace = true }

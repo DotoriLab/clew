@@ -1,0 +1,16 @@
+{
+  "mcpServers": {
+    "safe-srv": {
+      "url": "https://example.com",
+      "headers": {
+        "Authorization": "Bearer ${SAFE_ENV_TOKEN}"
+      }
+    },
+    "plain-srv": {
+      "url": "https://example.com",
+      "headers": {
+        "Authorization": "plain-placeholder-header"
+      }
+    }
+  }
+}

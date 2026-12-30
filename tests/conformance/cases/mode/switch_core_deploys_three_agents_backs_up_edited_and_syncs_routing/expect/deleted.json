@@ -1,0 +1,11 @@
+[
+  ".agents/skills/frontend-design/.clew-pack.json",
+  ".agents/skills/frontend-design/SKILL.md",
+  ".claude/skills/frontend-design/.clew-pack.json",
+  ".claude/skills/frontend-design/SKILL.md",
+  ".claude/skills/hwpx-core/.clew-pack.json",
+  ".claude/skills/hwpx-core/SKILL.md",
+  ".claude/skills/hwpx-core/user_note.md",
+  ".gemini/config/skills/frontend-design/.clew-pack.json",
+  ".gemini/config/skills/frontend-design/SKILL.md"
+]

@@ -1,0 +1,1 @@
+{"systemMessage":"clew verify-gate: 변경 .py 파일 21개 중 앞 20개만 구문 검사했다"}

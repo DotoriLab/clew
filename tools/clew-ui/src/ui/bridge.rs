@@ -1,36 +1,16 @@
-//! JS ↔ Rust IPC. 상태 규칙은 `ui_state`, 창은 `mod.rs`.
-//! 불변식: `ApplyToggle`은 직전에 `PreviewToggle`로 확인 창에 올린 항목만 실행한다.
+//! JS ↔ Rust IPC 브리지 (`Preview → Apply` 2단계 + `clew-consent` 승인 게이트, V7-05).
+//! 불변식: 모든 상태 변경은 직전 `Preview`/`PreviewToggle`이 발급한 1회용 SHA-256 `token`이 일치할 때만 실행한다.
 
+use super::actions::{build_preview, ExecutionKind, PendingMutation};
+use super::actions_exec::{execute_pending_mutation, ExecutionOutput};
+use super::consent_gate::ConsentRuntimeOptions;
 use super::job::{Job, JobOutcome};
-use super::message::{Request, Response, View};
-use crate::toggler::{apply_toggle, SystemCliRunner};
-use crate::ui_state::{CategoryFilter, PendingToggle, UiState};
+use super::message::{MutationAction, Request, Response, View};
+use super::packs_ops::check_packs_in_process;
+use crate::scanner::scan_home_with_now;
+use crate::ui_state::{CategoryFilter, UiState};
 use serde_json::json;
 use std::path::PathBuf;
-
-fn is_valid_proposal_id(id: &str) -> bool {
-    !id.is_empty()
-        && id.len() <= 64
-        && !id.starts_with('-')
-        && id
-            .bytes()
-            .all(|b| b.is_ascii_alphanumeric() || b == b'-' || b == b'_')
-}
-
-fn is_valid_mode_arg(mode: &str) -> bool {
-    if mode.is_empty() || mode.len() > 32 {
-        return false;
-    }
-    let name = mode
-        .strip_prefix('+')
-        .or_else(|| mode.strip_prefix('-'))
-        .unwrap_or(mode);
-    !name.is_empty()
-        && !name.starts_with('-')
-        && name
-            .bytes()
-            .all(|b| b.is_ascii_alphanumeric() || b == b'-' || b == b'_')
-}
 
 fn summarize_cli_output(label: &str, out: &str) -> String {
     let lines: Vec<&str> = out
@@ -84,6 +64,9 @@ fn error(message: impl Into<String>) -> Response {
 pub struct App {
     home: PathBuf,
     state: UiState,
+    consent_opts: ConsentRuntimeOptions,
+    pending_mutation: Option<PendingMutation>,
+    preview_seq: u64,
     /// 백그라운드에서 적용 중인 변경. 있는 동안 새 변경을 받지 않는다.
     job: Option<Job>,
 }
@@ -98,15 +81,46 @@ impl App {
         Self {
             home,
             state,
+            consent_opts: ConsentRuntimeOptions::default(),
+            pending_mutation: None,
+            preview_seq: 0,
             job: None,
         }
+    }
+
+    /// 임시 HOME 통합 시험 전용 무창 생성자 (등급 2는 여전히 OS 인증 부재로 거부된다).
+    pub fn new_headless_for_test(
+        home: PathBuf,
+        local_app_data: Option<PathBuf>,
+        test_now: Option<String>,
+    ) -> Self {
+        let mut app = Self::new(home, local_app_data);
+        app.consent_opts = ConsentRuntimeOptions {
+            force_no_window: true,
+            test_tier1_assume_yes: true,
+            test_now,
+        };
+        app
     }
 
     pub fn busy(&self) -> bool {
         self.job.is_some()
     }
 
-    /// 해석하지 못한 메시지는 아무것도 바꾸지 않고 거부한다.
+    fn rescan_now(&mut self) {
+        self.state.report = scan_home_with_now(
+            &self.home,
+            self.state.local_app_data.as_deref(),
+            self.consent_opts.test_now.as_deref(),
+        );
+    }
+
+    fn clear_pending(&mut self) {
+        self.pending_mutation = None;
+        self.state.cancel_confirm();
+    }
+
+    /// 해석하지 못한 메시지(또는 제거된 구 1단계 변이 요청)는 아무것도 바꾸지 않고 거부한다.
     pub fn handle(&mut self, message: &str) -> Response {
         match serde_json::from_str(message) {
             Ok(request) => self.dispatch(request),
@@ -119,23 +133,22 @@ impl App {
         let outcome = self.job.as_ref()?.poll()?;
         self.job = None;
         match outcome {
-            JobOutcome::Toggle(pending, result) => {
-                self.state.finish_toggle(&self.home, &pending, &result);
-            }
-            JobOutcome::Cli { label, result } => {
-                if label == "AI 리뷰" {
+            JobOutcome::Mutation {
+                label,
+                is_review,
+                result,
+            } => {
+                if is_review {
                     return Some(match result {
-                        Ok(out) => match serde_json::from_str::<serde_json::Value>(out.trim()) {
-                            Ok(review) => Response::ReviewResult {
-                                ok: true,
-                                review: Some(review),
-                                error: None,
-                            },
-                            Err(err) => Response::ReviewResult {
-                                ok: false,
-                                review: None,
-                                error: Some(format!("리뷰 JSON 파싱 실패: {err}")),
-                            },
+                        Ok(ExecutionOutput::Review(review)) => Response::ReviewResult {
+                            ok: true,
+                            review: Some(review),
+                            error: None,
+                        },
+                        Ok(ExecutionOutput::Banner(msg)) => Response::ReviewResult {
+                            ok: false,
+                            review: None,
+                            error: Some(msg),
                         },
                         Err(msg) => Response::ReviewResult {
                             ok: false,
@@ -144,12 +157,19 @@ impl App {
                         },
                     });
                 }
-                self.state.rescan(&self.home);
-                let banner = match result {
+                self.rescan_now();
+                self.state.status_banner = Some(match result {
+                    Ok(ExecutionOutput::Banner(text)) => (true, text),
+                    Ok(ExecutionOutput::Review(_)) => (true, format!("{label}: 완료")),
+                    Err(err) => (false, format!("{label} — 실패: {err}")),
+                });
+            }
+            JobOutcome::ReadOnly { label, result } => {
+                self.rescan_now();
+                self.state.status_banner = Some(match result {
                     Ok(out) => (true, summarize_cli_output(&label, &out)),
                     Err(msg) => (false, msg),
-                };
-                self.state.status_banner = Some(banner);
+                });
             }
         }
         Some(self.report())
@@ -158,8 +178,8 @@ impl App {
     fn dispatch(&mut self, request: Request) -> Response {
         match request {
             Request::Scan => {
-                self.state.cancel_confirm();
-                self.state.rescan(&self.home);
+                self.clear_pending();
+                self.rescan_now();
                 return self.report();
             }
             Request::ToggleOrigin { origin } => self.state.toggle_origin(origin),
@@ -175,164 +195,84 @@ impl App {
                 self.state.only_disabled = only_disabled;
             }
             Request::OpenExtras => self.state.open_clew_extras(),
-            Request::PreviewToggle { id } => return self.preview(id),
-            Request::CancelToggle => {
-                self.state.cancel_confirm();
-                return Response::Cancelled;
-            }
-            Request::ApplyToggle { id } => return self.apply(id),
-            Request::EvolveAuto => {
-                return self.run_cli_action(
-                    "AI 심화 분석",
-                    "evolve:deep",
-                    vec!["evolve", "--deep"],
-                );
-            }
-            Request::ApproveProposal { id } => {
-                if !is_valid_proposal_id(&id) {
-                    return error("잘못된 제안 ID다");
-                }
-                return self.run_cli_action(
-                    "제안 승인",
-                    format!("approve:{id}"),
-                    vec!["approve", &id],
-                );
-            }
-            Request::RejectProposal { id } => {
-                if !is_valid_proposal_id(&id) {
-                    return error("잘못된 제안 ID다");
-                }
-                return self.run_cli_action(
-                    "제안 거절",
-                    format!("reject:{id}"),
-                    vec!["reject", &id],
-                );
-            }
-            Request::SnoozeProposal { id, days } => {
-                if !is_valid_proposal_id(&id) || !(1..=30).contains(&days) {
-                    return error("잘못된 보류 요청이다");
-                }
-                let days_str = days.to_string();
-                return self.run_cli_action(
-                    "제안 보류",
-                    format!("later:{id}"),
-                    vec!["later", &id, "--days", &days_str],
-                );
-            }
-            Request::ReviewProposal { id } => {
-                if !is_valid_proposal_id(&id) {
-                    return error("잘못된 제안 ID다");
-                }
-                return self.run_cli_action(
-                    "AI 리뷰",
-                    format!("review:{id}"),
-                    vec!["evolve", "--review", &id],
-                );
-            }
-            Request::ApplyCompressedProposal { id, text } => {
-                let trimmed = text.trim();
-                if !is_valid_proposal_id(&id) || trimmed.is_empty() || trimmed.len() > 2000 {
-                    return error("잘못된 압축 적용 요청이다");
-                }
+            Request::CheckPacks => {
                 if self.busy() {
                     return error("다른 작업을 실행하는 중이다");
                 }
                 let home = self.home.clone();
-                let owned_id = id.clone();
-                let owned_text = trimmed.to_string();
-                self.job = Some(Job::spawn_cli("압축본 승인", move || {
-                    let runner = SystemCliRunner::new(&home);
-                    runner.run_capture(&[
-                        "evolve",
-                        "--rewrite",
-                        &owned_id,
-                        "--text",
-                        &owned_text,
-                    ])?;
-                    runner.run_capture(&["approve", &owned_id])
+                self.job = Some(Job::spawn_readonly("외부 번들 점검", move || {
+                    check_packs_in_process(&home)
                 }));
                 return Response::Applying {
-                    id: format!("compress:{id}"),
+                    id: "packs:check".into(),
                 };
             }
-            Request::ApplyMode { mode } => {
-                if !is_valid_mode_arg(&mode) {
-                    return error("잘못된 모드 이름이다");
-                }
-                return self.run_cli_action(
-                    "모드 전환",
-                    format!("mode:{mode}"),
-                    vec!["mode", &mode],
-                );
+            Request::PreviewToggle { id } => {
+                return self.preview(MutationAction::Toggle { id });
             }
-            Request::CheckPacks => {
-                return self.run_cli_action(
-                    "외부 번들 점검",
-                    "packs:check",
-                    vec!["packs", "check"],
-                );
+            Request::Preview { action } => {
+                return self.preview(action);
             }
-            Request::UpgradePacks => {
-                return self.run_cli_action(
-                    "외부 번들 업그레이드",
-                    "packs:upgrade",
-                    vec!["packs", "upgrade", "--all"],
-                );
+            Request::CancelToggle | Request::CancelPreview => {
+                self.clear_pending();
+                return Response::Cancelled;
+            }
+            Request::ApplyToggle { id, token } | Request::Apply { id, token } => {
+                return self.apply(id, token);
             }
         }
         Response::View { view: self.view() }
     }
 
-    fn run_cli_action(
-        &mut self,
-        label: &str,
-        action_id: impl Into<String>,
-        args: Vec<&str>,
-    ) -> Response {
-        if self.busy() {
-            return error("다른 작업을 실행하는 중이다");
-        }
-        let home = self.home.clone();
-        let owned_args: Vec<String> = args.into_iter().map(str::to_string).collect();
-        self.job = Some(Job::spawn_cli(label, move || {
-            let refs: Vec<&str> = owned_args.iter().map(String::as_str).collect();
-            SystemCliRunner::new(&home).run_capture(&refs)
-        }));
-        Response::Applying {
-            id: action_id.into(),
-        }
-    }
-
-    fn preview(&mut self, id: String) -> Response {
+    fn preview(&mut self, action: MutationAction) -> Response {
         if self.busy() {
             return error("다른 변경을 적용하는 중이다");
         }
-        self.state.cancel_confirm();
-        self.state.request_toggle(&id);
-        match &self.state.confirm_pending {
-            Some(pending) => Response::Preview {
-                preview: pending.preview.clone(),
-                id,
-            },
-            None => error(self.state.status_banner.take().unwrap_or_default().1),
+        self.clear_pending();
+        self.preview_seq = self.preview_seq.wrapping_add(1);
+        match build_preview(&self.home, &self.state, self.preview_seq, action) {
+            Ok(pending) => {
+                let response = Response::Preview {
+                    id: pending.id.clone(),
+                    token: pending.token.clone(),
+                    tier: pending.consent.tier.as_u8(),
+                    title: pending.title.clone(),
+                    target_path: pending.target_path.to_string_lossy().into_owned(),
+                    preview: pending.preview.clone(),
+                    reversible: pending.reversible,
+                };
+                self.pending_mutation = Some(pending);
+                response
+            }
+            Err(msg) => error(msg),
         }
     }
 
-    /// `clew` CLI는 몇 초가 걸릴 수 있어서 화면 스레드 밖에서 적용한다.
-    fn apply(&mut self, id: String) -> Response {
+    fn apply(&mut self, id: String, token: String) -> Response {
         if self.busy() {
             return error("다른 변경을 적용하는 중이다");
         }
-        let confirmed = self.state.confirm_pending.as_ref();
-        if confirmed.is_none_or(|pending| pending.item.id != id) {
-            return error("확인한 변경이 없다");
+        if token.is_empty() {
+            return error("미리보기 토큰이 없다");
         }
-        let Some(pending) = self.state.take_confirmed() else {
+        let matches = self
+            .pending_mutation
+            .as_ref()
+            .is_some_and(|p| p.id == id && p.token == token);
+        if !matches {
+            return error("확인한 미리보기와 일치하지 않는다");
+        }
+        let Some(mut pending) = self.pending_mutation.take() else {
             return error("확인한 변경이 없다");
         };
+
         let home = self.home.clone();
-        self.job = Some(Job::spawn(pending, move |pending: &PendingToggle| {
-            apply_toggle(&home, &pending.item, &SystemCliRunner::new(&home))
+        let local = self.state.local_app_data.clone();
+        let opts = self.consent_opts.clone();
+        let label = pending.label.clone();
+        let is_review = matches!(pending.kind, ExecutionKind::ReviewProposal { .. });
+        self.job = Some(Job::spawn_mutation(label, is_review, move || {
+            execute_pending_mutation(&home, local.as_deref(), &mut pending, &opts)
         }));
         Response::Applying { id }
     }
@@ -377,6 +317,7 @@ impl App {
 
 #[cfg(test)]
 mod tests {
+    use super::super::actions::{is_valid_mode_arg, is_valid_proposal_id};
     use super::*;
     use serde_json::Value;
 
@@ -390,16 +331,18 @@ mod tests {
         let skill = dir.path().join(".claude/skills/mine");
         std::fs::create_dir_all(&skill).unwrap();
         std::fs::write(skill.join("SKILL.md"), "x").unwrap();
-        let mut app = App::new(dir.path().into(), None);
+        let mut app = App::new_headless_for_test(dir.path().into(), None, None);
 
         let scan = send(&mut app, r#"{"type":"Scan"}"#);
         let items = scan["report"]["items"].as_array().unwrap();
         let found = items.iter().find(|i| i["name"] == "mine").unwrap();
         let id = found["id"].as_str().unwrap();
-        let preview = json!({"type": "PreviewToggle", "id": id}).to_string();
-        let apply = json!({"type": "ApplyToggle", "id": id}).to_string();
+        let preview_req = json!({"type": "PreviewToggle", "id": id}).to_string();
 
-        assert_eq!(send(&mut app, &preview)["type"], "Preview");
+        let prev = send(&mut app, &preview_req);
+        assert_eq!(prev["type"], "Preview");
+        let token = prev["token"].as_str().unwrap().to_string();
+
         for bad in [
             "",
             "{",
@@ -407,13 +350,14 @@ mod tests {
             r#"{"type":"Nope"}"#,
             r#"{"type":"ApplyToggle"}"#,
             r#"{"type":"ApplyToggle","id":1}"#,
-            r#"{"type":"ApplyToggle","id":"x","force":true}"#,
+            r#"{"type":"ApplyToggle","id":"x","token":"y","force":true}"#,
         ] {
             assert_eq!(send(&mut app, bad)["type"], "Error", "{bad}");
         }
         assert!(!app.busy() && skill.exists());
 
-        assert_eq!(send(&mut app, &apply)["type"], "Applying");
+        let apply_req = json!({"type": "ApplyToggle", "id": id, "token": token}).to_string();
+        assert_eq!(send(&mut app, &apply_req)["type"], "Applying");
         let done = loop {
             if let Some(response) = app.poll() {
                 break serde_json::to_value(response).unwrap();
@@ -426,7 +370,7 @@ mod tests {
     }
 
     #[test]
-    fn pending_proposals_scanned_and_bad_proposal_ids_rejected() {
+    fn pending_proposals_scanned_and_bad_preview_inputs_rejected() {
         let dir = tempfile::tempdir().unwrap();
         let pending_dir = dir.path().join(".clew/pending");
         std::fs::create_dir_all(&pending_dir).unwrap();
@@ -446,7 +390,11 @@ mod tests {
         )
         .unwrap();
 
-        let mut app = App::new(dir.path().into(), None);
+        let mut app = App::new_headless_for_test(
+            dir.path().into(),
+            None,
+            Some("2026-12-20T00:00:00Z".into()),
+        );
         let scan = send(&mut app, r#"{"type":"Scan"}"#);
         assert_eq!(scan["report"]["pending_count"], 1);
         let props = scan["report"]["pending_proposals"].as_array().unwrap();
@@ -455,16 +403,18 @@ mod tests {
         assert_eq!(props[0]["summary"], "테스트 제안");
 
         for bad in [
-            r#"{"type":"ApproveProposal","id":"../etc"}"#,
-            r#"{"type":"RejectProposal","id":"--flag"}"#,
-            r#"{"type":"SnoozeProposal","id":"ok-id","days":0}"#,
-            r#"{"type":"SnoozeProposal","id":"ok-id","days":31}"#,
-            r#"{"type":"ApplyMode","mode":"--help"}"#,
-            r#"{"type":"ApplyMode","mode":""}"#,
-            r#"{"type":"ApplyMode","mode":"core;rm"}"#,
+            r#"{"type":"Preview","action":{"kind":"ApproveProposal","id":"../etc"}}"#,
+            r#"{"type":"Preview","action":{"kind":"RejectProposal","id":"--flag"}}"#,
+            r#"{"type":"Preview","action":{"kind":"SnoozeProposal","id":"ok-id","days":0}}"#,
+            r#"{"type":"Preview","action":{"kind":"SnoozeProposal","id":"ok-id","days":31}}"#,
+            r#"{"type":"Preview","action":{"kind":"ApplyMode","mode":"--help"}}"#,
+            r#"{"type":"Preview","action":{"kind":"ApplyMode","mode":""}}"#,
+            r#"{"type":"Preview","action":{"kind":"ApplyMode","mode":"core;rm"}}"#,
         ] {
             assert_eq!(send(&mut app, bad)["type"], "Error", "{bad}");
         }
+        assert!(is_valid_proposal_id("20261213T000000Z-abc123"));
+        assert!(!is_valid_proposal_id("--bad"));
     }
 
     #[test]
@@ -472,7 +422,13 @@ mod tests {
         let dir = tempfile::tempdir().unwrap();
         let pool = dir.path().join(".clew/skills");
         std::fs::create_dir_all(pool.join("spec")).unwrap();
+        std::fs::write(pool.join("spec/SKILL.md"), "---\ndescription: \"s\"\n---\n").unwrap();
         std::fs::create_dir_all(pool.join("anvil")).unwrap();
+        std::fs::write(
+            pool.join("anvil/SKILL.md"),
+            "---\ndescription: \"a\"\n---\n",
+        )
+        .unwrap();
         std::fs::create_dir_all(pool.join(".hidden")).unwrap();
         std::fs::write(
             dir.path().join(".clew/mode.json"),
@@ -480,7 +436,7 @@ mod tests {
         )
         .unwrap();
 
-        let mut app = App::new(dir.path().into(), None);
+        let mut app = App::new_headless_for_test(dir.path().into(), None, None);
         let scan = send(&mut app, r#"{"type":"Scan"}"#);
         assert_eq!(scan["report"]["pool_skill_count"], 2);
         assert_eq!(scan["report"]["active_modes"], json!(["core", "design"]));

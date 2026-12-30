@@ -1,0 +1,14 @@
+{
+  "v": 1,
+  "id": "20260110T000000Z-abcdef",
+  "created": "2026-01-10T00:00:00Z",
+  "agent": "claude",
+  "kind": "replace",
+  "summary": "커밋 전 테스트 실행",
+  "preview": "+ 새 규칙",
+  "payload": {
+    "op": "replace",
+    "target": "rules/20251101T000000Z-aabbcc.md",
+    "text": "새 규칙 본문"
+  }
+}

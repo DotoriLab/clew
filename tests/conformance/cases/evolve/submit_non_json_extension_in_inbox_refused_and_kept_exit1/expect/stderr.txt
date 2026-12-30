@@ -1,0 +1,1 @@
+evolve 실패: 제출 파일은 pending/inbox/ 안의 *.json이어야 한다.

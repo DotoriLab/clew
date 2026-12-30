@@ -1,0 +1,5 @@
+{
+  "intended_change": null,
+  "decision": null,
+  "note": "V1 clew-security가 pwsh -EncodedCommand를 encoded-command(ask)로 탐지하고 V3-11에 따라 safety_warns.claude.jsonl에 기록함 [V1_spec.md 3.5 · 3.8절 · PLAN_v2.md 5.5절 · V3-11]"
+}

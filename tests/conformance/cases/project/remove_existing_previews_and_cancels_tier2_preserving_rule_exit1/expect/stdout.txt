@@ -1,0 +1,7 @@
+아래 프로젝트 규칙을 삭제한다.
+삭제 대상: <HOME>/AppData/Local/clew/projects/<PROJECT_ID>/rules/api.md
+규칙 이름: api
+현재 내용:
+모든 외부 API 호출은 타임아웃을 지정한다.
+대화형 터미널이 아니라 진행하지 않는다. 사람이 PowerShell · cmd에서 직접 실행한다.
+취소했다. 바꾼 것이 없다.

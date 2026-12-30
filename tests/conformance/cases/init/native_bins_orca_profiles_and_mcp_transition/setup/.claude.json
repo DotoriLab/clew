@@ -1,0 +1,1 @@
+{"theme": "dark", "mcpServers": {"clew-sh": {"command": "{{NATIVE_HOME_JSON:prev_bin/__EXE_clew-sh__}}", "args": ["mcp"]}}}

@@ -1,0 +1,10 @@
+{
+  "<PROOF_KEY_16HEX>": {
+    "at": "2026-01-15T12:00:00Z",
+    "changed_during_run": false,
+    "cmd": "git diff --no-index --quiet a.txt a.txt",
+    "files": 2,
+    "hash": "43cdbceeff5665810cf51b37",
+    "returncode": 0
+  }
+}

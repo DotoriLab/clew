@@ -1,0 +1,8 @@
+{
+  "intended_change": null,
+  "decision": null,
+  "note": "EDITOR(UTF-8 BOM) 수정 후 미리보기 생성 및 등급 2 비대화형 승인 거부·큐 원본 바이트 보존 검증",
+  "ignore_files": [
+    ".clew/clew.lock"
+  ]
+}

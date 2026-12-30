@@ -1,0 +1,1 @@
+{"decision":"deny","reason":"[clew-guard:rm-recursive-force] 폴더를 강제로 재귀 삭제합니다. (x)\n1회 허용(등급 2 확인): clew _allow-once --rule rm-recursive-force --command <실행할 명령>"}

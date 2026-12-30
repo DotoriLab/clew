@@ -1,0 +1,1 @@
+{"env": {"KEEP": "1"}, "hooks": {"Stop": [{"hooks": [{"type": "command", "command": "\"{{NATIVE_HOME_JSON:.clew/bin/__EXE_clew-hook__}}\" claude turn_end", "timeout": 10}, {"type": "command", "command": "orca-user-hook"}]}]}}

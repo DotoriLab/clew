@@ -1,0 +1,5 @@
+{
+  "intended_change": null,
+  "decision": null,
+  "note": "V1 clew-security가 비비밀 치환($(echo a).bak)을 write_dest 백업 생성 대상으로 해석해 오탐 없이 허용함 [docs/결정_기록.md VER2-13 · V1_spec.md 3.5절]"
+}

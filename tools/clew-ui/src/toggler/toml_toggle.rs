@@ -1,14 +1,14 @@
 //! Codex TOML MCP. 주석 · 순서 · CRLF를 보존하려고 `toml_edit`을 쓴다.
 
 use super::{stale, Result};
-use crate::fs_safe::{self, io_error, refuse_link};
+use clew_kernel::atomic::{self, io_error, refuse_link};
 use std::fs;
 use std::path::Path;
 
 pub(super) fn toggle_mcp(path: &Path, name: &str, enabled: bool) -> Result {
     refuse_link(path)?;
     let original = fs::read_to_string(path).map_err(io_error(path))?;
-    let mut document = fs_safe::strip_bom(&original)
+    let mut document = atomic::strip_bom(&original)
         .parse::<toml_edit::DocumentMut>()
         .map_err(|_| format!("{}: TOML 파싱 실패", path.display()))?;
     let server = document
@@ -34,6 +34,6 @@ pub(super) fn toggle_mcp(path: &Path, name: &str, enabled: bool) -> Result {
     } else {
         server.remove("enabled");
     }
-    let text = fs_safe::restore_encoding(document.to_string(), &original);
-    fs_safe::atomic_write(path, Some(&original), &text)
+    let text = atomic::restore_encoding(document.to_string(), &original);
+    atomic::atomic_write(path, Some(&original), &text)
 }

@@ -1,0 +1,1 @@
+update 실패: 브랜치에 있지 않다 (detached HEAD) (git symbolic-ref 실패:)

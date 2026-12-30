@@ -1,0 +1,5 @@
+{
+  "intended_change": null,
+  "decision": null,
+  "note": "괄호 안 JSON 파서 세부 오류 문구는 Python json 모듈 기준"
+}

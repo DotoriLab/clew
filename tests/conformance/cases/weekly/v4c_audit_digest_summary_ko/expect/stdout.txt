@@ -1,0 +1,10 @@
+=== clew 주간 위생 점검 (읽기 전용 · 자동 수정 없음) ===
+- 전역 규칙 평균: 약 12 tok/턴 (에이전트 1개)
+- 진화 대기열: 0건 (`clew pending` 또는 clew-ui 대시보드에서 확인)
+- 볼트 위생: `orca.vault` 미설정으로 건너뜀
+- 보안·운영 감사: 경고 5건 (`clew doctor`에서 조치 확인)
+  · 훅 예외 기록 1건이 있다: <HOME>/AppData/Local/clew
+  · 평문 MCP 인증 헤더가 있다 (1건): plain-srv.Authorization (<HOME>/.gemini/config/mcp_config.json)
+  · 에이전트 설정 폴더에 백업 파일이 남아 있다 (1개): <HOME>/.claude/settings.json.bak
+  · 개발 직결 모드(install_mode=dev)로 설치되어 있다
+  · PATH에 Python이 없다: .py 검사 꺼짐 (남은 Python 위임 명령 0개)

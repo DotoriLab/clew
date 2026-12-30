@@ -1,0 +1,1 @@
+sync 실패: <HOME>/.codex/AGENTS.md: 관리 구간 마커가 깨졌다 (BEGIN 1개, END 1개). 파일을 직접 고친다.

@@ -1,0 +1,5 @@
+# 워크스페이스 전역 금지 메서드 (개별 clippy.toml을 둔 무상태 크레이트 외 전 크레이트·실행 파일 적용).
+disallowed-methods = [
+    { path = "clew_contracts::Approval::__mint_from_consent", reason = "Approval은 clew-consent::engine의 정식 승인 판정 지점 1곳에서만 발급한다 (PLAN_v2 4.1 규칙 7 · 4.8절)" },
+    { path = "clew_contracts::consent::Approval::__mint_from_consent", reason = "Approval은 clew-consent::engine의 정식 승인 판정 지점 1곳에서만 발급한다 (PLAN_v2 4.1 규칙 7 · 4.8절)" },
+]

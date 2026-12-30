@@ -1,0 +1,20 @@
+[
+  ".clew/pending/20260114T000000Z-aaaaaa.json",
+  ".clew/pending/20260114T000000Z-aaaaaa.json.7.tmp",
+  ".clew/pending/inbox/a.json",
+  "_local_clew/hook_errors.claude.jsonl",
+  "_local_clew/hook_errors.claude.jsonl.1",
+  "_local_clew/notified.antigravity.json",
+  "_local_clew/notified.claude.json",
+  "_local_clew/notified.codex.json",
+  "_local_clew/rule_use.json",
+  "_local_clew/rule_use.json.7.tmp",
+  "_local_clew/safety_warns.claude.jsonl",
+  "_local_clew/safety_warns.claude.jsonl.1",
+  "_local_clew/signals/signals.claude.jsonl",
+  "_local_clew/signals/signals.codex.jsonl.7.tmp",
+  "_local_clew/stats.json",
+  "_local_clew/stats.json.7.tmp",
+  "_local_clew/vault_index.sqlite3",
+  "_local_clew/vault_index.sqlite3-wal"
+]

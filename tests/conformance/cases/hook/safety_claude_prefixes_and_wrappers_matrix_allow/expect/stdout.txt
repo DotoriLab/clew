@@ -1,0 +1,1 @@
+{"hookSpecificOutput":{"additionalContext":"경고 모드(실행 허용): [clew-guard:encoded-command] 인코딩된 명령은 해석할 수 없어 확인이 필요합니다. (-EncodedCommand)","hookEventName":"PreToolUse"}}

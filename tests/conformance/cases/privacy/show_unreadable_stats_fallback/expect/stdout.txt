@@ -1,0 +1,12 @@
+수집: 꺼짐 (동의 미기록) · 동의: 미기록 · salt: 없음
+신호 claude: 없음
+신호 codex: 없음
+신호 antigravity: 없음
+대기 제안: 0건 (미룬 건 0)
+알림 시각 claude: 없음
+알림 시각 codex: 없음
+알림 시각 antigravity: 없음
+주간 카운터: 읽지 못했다
+규칙 사용 기록: 규칙 0개 · /evolve 0일
+승인 규칙: 0개 (wipe가 지우지 않는다)
+저장 위치: <HOME>/AppData/Local/clew · <HOME>/.clew/pending

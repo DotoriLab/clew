@@ -1,0 +1,17 @@
+{
+  "v": 1,
+  "os_name": "nt",
+  "user_path": "C:/tools",
+  "user_path_kind": 2,
+  "path_added": false,
+  "shim": {
+    "name": "clew.cmd",
+    "exists": false,
+    "content_b64": null
+  },
+  "run_py": {
+    "name": "run.py",
+    "exists": false,
+    "content_b64": null
+  }
+}

@@ -1,0 +1,8 @@
+{
+  "intended_change": null,
+  "decision": null,
+  "note": "V5-06 ① · ③에서 lens save는 옛 .clew-disabled-skills/를 ~/.clew/backup/lens/에 백업·이관한 뒤 사용자 프리셋을 profile.json modes에 커밋하고 approvals.jsonl에 감사 기록한다 [VER2-19 (PLAN_v2.md 6장 V5-06)]",
+  "ignore_files": [
+    ".clew/clew.lock"
+  ]
+}

@@ -1,0 +1,16 @@
+{
+  "language": "ko",
+  "agents": [
+    "claude"
+  ],
+  "compact": true,
+  "extras": [
+    "clew-sh"
+  ],
+  "orca": {
+    "roles": {
+      "총괄": "Antigravity",
+      "구현": "Antigravity → Codex"
+    }
+  }
+}

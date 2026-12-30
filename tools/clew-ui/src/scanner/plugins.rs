@@ -1,7 +1,8 @@
-//! Claude `enabledPlugins`와 Antigravity(Gemini) 플러그인 폴더.
+//! Claude `enabledPlugins`와 Codex · Antigravity 플러그인 폴더 (`clew-kernel::pack_store`).
 
 use super::{origin, ScanContext};
 use crate::model::*;
+use clew_kernel::pack_store::is_pack;
 use serde_json::Value;
 
 pub(super) fn scan(context: &mut ScanContext) {
@@ -87,8 +88,7 @@ fn scan_plugin_dir(
             if agent == Agent::Codex && child.name == "cache" {
                 continue;
             }
-            let managed =
-                child.path.join(".clew-pack.json").exists() || child.name.starts_with("clew-");
+            let managed = is_pack(&child.path) || child.name.starts_with("clew-");
             context.report.items.push(HarnessItem {
                 id: format!("plugin:{agent:?}:{}", child.name),
                 name: child.name.clone(),

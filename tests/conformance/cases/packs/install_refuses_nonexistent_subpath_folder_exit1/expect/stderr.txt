@@ -1,0 +1,1 @@
+packs 실패: 원본 폴더에 SKILL.md가 없다

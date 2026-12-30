@@ -15,22 +15,10 @@ fn main() -> ExitCode {
         return ExitCode::FAILURE;
     };
     let home = PathBuf::from(home);
-    let local = resolve_local_dir(&home);
+    let local = Some(clew_ui::model::resolve_local_app_data(&home));
     match flag {
         Some(_) => print_scan(&home, local),
         None => open_window(home, local),
-    }
-}
-
-fn resolve_local_dir(home: &std::path::Path) -> Option<PathBuf> {
-    if cfg!(windows) {
-        std::env::var_os("LOCALAPPDATA").map(PathBuf::from)
-    } else if cfg!(target_os = "macos") {
-        Some(home.join("Library").join("Application Support"))
-    } else {
-        std::env::var_os("XDG_DATA_HOME")
-            .map(PathBuf::from)
-            .or_else(|| Some(home.join(".local").join("share")))
     }
 }
 

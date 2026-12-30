@@ -1,0 +1,6 @@
+name: demo
+description: 시험 스킬 팩
+source: local
+commit: (저장소 커밋)
+license: MIT
+경고: demo: 설치할 에이전트가 profile에 없다

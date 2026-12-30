@@ -1,0 +1,10 @@
+[package]
+name = "clew-vault"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+
+[dependencies]
+clew-kernel = { workspace = true }
+regex = { workspace = true }

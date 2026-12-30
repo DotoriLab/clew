@@ -1,0 +1,16 @@
+{
+  "language": "ko",
+  "agents": [
+    "claude",
+    "codex",
+    "antigravity"
+  ],
+  "extras": [
+    "codex-rules",
+    "reply-guard",
+    "compact-handoff",
+    "token-gate-claude",
+    "agents",
+    "clew-sh"
+  ]
+}

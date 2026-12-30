@@ -1,0 +1,122 @@
+[
+ {
+  "name": "세컨드 브레인 일일 정리 (/harvest)",
+  "agent": "claude",
+  "model": null,
+  "effort": null,
+  "rrule": "FREQ=DAILY;BYHOUR=22;BYMINUTE=0",
+  "reuseSession": false,
+  "missedRunPolicy": "run_once_within_grace",
+  "enabled": true,
+  "lastRunAt": 1796745736575
+ },
+ {
+  "name": "아우라지 관제·뷰어 일일보고 (자정)",
+  "agent": "antigravity",
+  "model": null,
+  "effort": null,
+  "rrule": "FREQ=DAILY;BYHOUR=0;BYMINUTE=0",
+  "reuseSession": false,
+  "missedRunPolicy": "run_once_within_grace",
+  "enabled": true,
+  "lastRunAt": 1796776959906
+ },
+ {
+  "name": "B1 일 처리 · 검토 · 학습PC (낮)",
+  "agent": "claude",
+  "model": "claude-sonnet-5-5",
+  "effort": "medium",
+  "rrule": "*/15 9-21 * * *",
+  "reuseSession": false,
+  "missedRunPolicy": "run_once_within_grace",
+  "enabled": true,
+  "lastRunAt": 1796792572994
+ },
+ {
+  "name": "B1 일 처리 · 검토 · 학습PC (밤)",
+  "agent": "claude",
+  "model": "claude-sonnet-5-5",
+  "effort": "medium",
+  "rrule": "0 22,23,0-8 * * *",
+  "reuseSession": false,
+  "missedRunPolicy": "run_once_within_grace",
+  "enabled": true,
+  "lastRunAt": 1796770874120
+ },
+ {
+  "name": "B2 진행 독촉",
+  "agent": "claude",
+  "model": "claude-sonnet-5-5",
+  "effort": "medium",
+  "rrule": "0 9 * * *",
+  "reuseSession": false,
+  "missedRunPolicy": "run_once_within_grace",
+  "enabled": true,
+  "lastRunAt": 1796774569142
+ },
+ {
+  "name": "B3 주간 요약",
+  "agent": "claude",
+  "model": "claude-sonnet-5-5",
+  "effort": "medium",
+  "rrule": "0 18 * * 5",
+  "reuseSession": false,
+  "missedRunPolicy": "run_once_within_grace",
+  "enabled": true
+ },
+ {
+  "name": "Dawni 일일보고 (자정)",
+  "agent": "antigravity",
+  "model": null,
+  "effort": null,
+  "rrule": "FREQ=DAILY;BYHOUR=0;BYMINUTE=0",
+  "reuseSession": false,
+  "missedRunPolicy": "run_once_within_grace",
+  "enabled": true,
+  "lastRunAt": 1796783920613
+ },
+ {
+  "name": "M1 비서냥!!",
+  "agent": "claude",
+  "model": null,
+  "effort": null,
+  "rrule": "40 22 * * *",
+  "reuseSession": false,
+  "missedRunPolicy": "run_once_within_grace",
+  "enabled": true,
+  "lastRunAt": 1796737295768
+ },
+ {
+  "name": "N0 벗 총괄 일일 점검",
+  "agent": "antigravity",
+  "model": null,
+  "effort": null,
+  "rrule": "FREQ=DAILY;BYHOUR=18;BYMINUTE=0",
+  "reuseSession": false,
+  "missedRunPolicy": "run_once_within_grace",
+  "enabled": true,
+  "lastRunAt": 1796720567141
+ },
+ {
+  "name": "NOVA 총괄(DAWNI) 일 전달 확인",
+  "agent": "antigravity",
+  "model": null,
+  "effort": null,
+  "rrule": "0 9-22 * * *",
+  "reuseSession": false,
+  "missedRunPolicy": "run_once_within_grace",
+  "enabled": true,
+  "lastRunAt": 1796792650653
+ },
+ {
+  "name": "Sever 일일보고 (자정)",
+  "agent": "antigravity",
+  "model": null,
+  "effort": null,
+  "rrule": "FREQ=DAILY;BYHOUR=0;BYMINUTE=0",
+  "reuseSession": false,
+  "missedRunPolicy": "run_once_within_grace",
+  "enabled": true,
+  "lastRunAt": 1796778880072
+ }
+]

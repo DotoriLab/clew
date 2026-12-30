@@ -1,0 +1,4 @@
+usage: clew evolve [-h]
+                   (--prepare | --submit 파일 | --auto | --deep | --review ID | --rewrite ID)
+                   [--text TEXT] [--agent {claude,codex,antigravity}]
+clew evolve: error: --prepare / --submit에는 --agent가 필요하다.
