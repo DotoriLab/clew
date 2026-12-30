@@ -10,10 +10,11 @@ use clew_contracts::{AgentId, Approval, ApprovalMethod, ApprovalTier};
 use clew_kernel::pack_store::{is_pristine, MARK};
 use clew_kernel::profile_repo::init_profile_at;
 use clew_packs::{
-    collect_source_files_with_limits, download_pack_repo, install_manifest_pack_at,
-    installed_folders_at, pack_state_at, remove_pack_approved_at, remove_pack_at,
-    targets_for_pack_at, PackInstallState, PackManifestItem, GIT_TIMEOUT,
+    collect_source_files_with_limits, download_pack_repo, install_manifest_pack_at, pack_state_at,
+    remove_pack_approved_at, remove_pack_at, PackInstallState, PackManifestItem, GIT_TIMEOUT,
 };
+#[cfg(windows)]
+use clew_packs::{installed_folders_at, targets_for_pack_at};
 use clew_platform::{os_temp_candidates, real_account_home};
 use serde_json::json;
 

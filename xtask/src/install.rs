@@ -281,7 +281,7 @@ fn swap_staged_into_place(new_path: &Path, dest: &Path) -> Result<(), String> {
     {
         use std::os::unix::fs::PermissionsExt;
         let _ = fs::set_permissions(new_path, fs::Permissions::from_mode(0o755));
-        return fs::rename(new_path, dest).map_err(|e| format!("{}: {e}", dest.display()));
+        fs::rename(new_path, dest).map_err(|e| format!("{}: {e}", dest.display()))
     }
 
     #[cfg(not(unix))]

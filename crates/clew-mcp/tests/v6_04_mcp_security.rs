@@ -4,6 +4,7 @@
 
 use std::fs;
 use std::path::PathBuf;
+#[cfg(windows)]
 use std::process::Command;
 
 use clew_contracts::{AgentId, Approval, ApprovalMethod, ApprovalTier};
