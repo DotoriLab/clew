@@ -5,7 +5,9 @@
 //! - 임시 HOME `CLEW_TEST_AUTO_APPROVE=1` 격리(실제 계정 HOME에서는 절대 무시, 등급 2에서도 무시)
 //! - 파이프 `stdin`(`y\n`) 및 Windows `NUL` `stdin` 거부(`exit 3`)
 
-use std::fs::{self, File};
+use std::fs;
+#[cfg(windows)]
+use std::fs::File;
 use std::io::Write;
 use std::path::{Path, PathBuf};
 use std::process::{Command, Output, Stdio};
