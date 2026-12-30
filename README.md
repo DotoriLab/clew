@@ -74,7 +74,7 @@ English | [한국어](README.ko.md) | [Website](https://dotorilab.github.io/clew
 | Slot installation & instant rollback | `clew update --bundle <path>` · `clew update --rollback` | Versioned slots (`~/.clew/app/<ver>/`) with SHA-256 `manifest.json`, fixed `~/.clew/bin/` entrypoints, and one-command rollback |
 | Fast shell MCP (`clew-sh`) | `run` · `run_batch` · `session` | Runs `rg`, `fd`, `jq`, `outline`, and `fetch` (loopback blocked by default) in-process on Windows with write-fencing and zero orphan-pipe hangs |
 | Token & actual usage visibility | `clew cost --detail` · `clew cost --actual` | Counts symlinked skills and `SessionStart` outputs, and splits actual session `usage` into controllable vs. uncontrollable tokens |
-| Skill packs & external bundles | `clew packs install/check/upgrade` | Manages 35 manifest packs (26 bundled in slot `packs/` + 9 SHA-pinned external GitHub packs) plus arbitrary SHA-pinned `<owner/repo>` installs |
+| Skill packs & external bundles | `clew packs install/check/upgrade` | Manages 36 manifest packs (27 bundled in slot `packs/` + 9 SHA-pinned external GitHub packs) plus arbitrary SHA-pinned `<owner/repo>` installs |
 | Pure-Rust second brain | `clew vault search <query>` | Direct pure-Rust (`aho-corasick`) full-text scan over Obsidian `wiki`, `project`, and `archive` notes with sentence-level snippets (no SQLite cache) |
 | MCP hub & project rules | `clew mcp print/apply/remove` · `clew project` | Scans MCP configs for secrets before delegating to official `claude` / `codex` CLIs, and stores per-project rules outside the team repo |
 
@@ -201,7 +201,7 @@ clew mode safety          # inspect or set PreToolUse safety mode (deny | warn |
 | `clew-sh` | Windows MCP server | Registers `clew-sh.exe` (`run` · `run_batch` · `session`) with git-root write fence and default loopback block | off |
 | `agents` | Subagent definitions | Installs rendered subagent definition files across agents | off |
 
-### 4. Skill packs (35 manifest packs + arbitrary SHA-pinned GitHub repos)
+### 4. Skill packs (36 manifest packs + arbitrary SHA-pinned GitHub repos)
 
 ```powershell
 clew packs
@@ -212,8 +212,8 @@ clew packs upgrade
 clew packs remove <name>
 ```
 
-- `packs/manifest.json` includes **35 packs** (**26 bundled local packs** shipped inside `~/.clew/app/<ver>/packs/` in slot installs, plus **9 SHA-pinned external GitHub packs**):
-  - **Verify, Security & STEM**: `assay` · `stem` · `anvil` · `ship` · `wire` · `sec-audit` · `qa-guard`
+- `packs/manifest.json` includes **36 packs** (**27 bundled local packs** shipped inside `~/.clew/app/<ver>/packs/` in slot installs, plus **9 SHA-pinned external GitHub packs**):
+  - **Verify, Security & STEM**: `loupe` · `assay` · `stem` · `anvil` · `ship` · `wire` · `sec-audit` · `qa-guard`
   - **Architecture, Design & Docs**: `blueprint` · `spec` · `clash` · `frontend-design` · `nothing-design` · `anatomy` · `stageshow` · `folio` · `hwpx-docs` · `egm` · `ponytail`
   - **Engineering Stacks & Ops**: `senior-workflow` · `stack-craft` · `backend-db` · `mobile-app` · `infra-ops` · `ai-ml` · `maestro` · `handoff` · `refresh`
   - **Second Brain & Prose**: `recall` · `harvest` · `obsidian-skills` · `graphify` · `comb` · `tone` · `humanizer` · `improve`

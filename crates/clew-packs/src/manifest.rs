@@ -342,18 +342,20 @@ mod tests {
     #[test]
     fn shipped_manifest_includes_senior_workflow_and_35_packs() {
         let shipped = load_shipped_manifest().expect("내장 packs/manifest.json 로드");
-        assert_eq!(shipped.len(), 35);
+        assert_eq!(shipped.len(), 36);
         let local_count = shipped.iter().filter(|p| p.source == "local").count();
         let remote_count = shipped.iter().filter(|p| p.source != "local").count();
-        assert_eq!(local_count, 26);
+        assert_eq!(local_count, 27);
         assert_eq!(remote_count, 9);
-        let senior = shipped
-            .iter()
-            .find(|p| p.name == "senior-workflow")
-            .expect("senior-workflow 매니페스트 등록");
-        assert_eq!(senior.source, "local");
-        let skill_md =
-            Path::new(env!("CARGO_MANIFEST_DIR")).join("../../packs/senior-workflow/SKILL.md");
-        assert!(skill_md.is_file(), "packs/senior-workflow/SKILL.md 존재");
+        for required in ["senior-workflow", "loupe"] {
+            let entry = shipped
+                .iter()
+                .find(|p| p.name == required)
+                .unwrap_or_else(|| panic!("{required} 매니페스트 등록"));
+            assert_eq!(entry.source, "local");
+            let skill_md = Path::new(env!("CARGO_MANIFEST_DIR"))
+                .join(format!("../../packs/{required}/SKILL.md"));
+            assert!(skill_md.is_file(), "packs/{required}/SKILL.md 존재");
+        }
     }
 }

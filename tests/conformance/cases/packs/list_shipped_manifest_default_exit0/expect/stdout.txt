@@ -33,3 +33,4 @@ ai-ml  MIT  local  claude,codex,antigravity  없음
 mobile-app  MIT  local  claude,codex,antigravity  없음
 infra-ops  MIT  local  claude,codex,antigravity  없음
 senior-workflow  MIT  local  claude,codex,antigravity  없음
+loupe  MIT  local  claude,codex,antigravity  없음
