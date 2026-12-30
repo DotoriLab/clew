@@ -2,11 +2,13 @@ use std::fs;
 use std::io::Write;
 use std::path::PathBuf;
 use std::process::{Command, Output, Stdio};
+use std::sync::atomic::{AtomicU64, Ordering};
 use std::time::{SystemTime, UNIX_EPOCH};
 
 use serde_json::Value;
 
 const TOKEN_GATE_CORPUS: &str = include_str!("../../../tests/contract/token_gate_corpus.json");
+static COUNTER: AtomicU64 = AtomicU64::new(0);
 
 struct IsolatedHome {
     base: PathBuf,
@@ -17,11 +19,12 @@ struct IsolatedHome {
 
 impl IsolatedHome {
     fn new() -> Self {
+        let seq = COUNTER.fetch_add(1, Ordering::Relaxed);
         let nanos = SystemTime::now()
             .duration_since(UNIX_EPOCH)
             .map_or(0, |d| d.as_nanos());
         let base =
-            std::env::temp_dir().join(format!("clew-hook-tg-{}-{nanos}", std::process::id()));
+            std::env::temp_dir().join(format!("clew-hook-tg-{}-{seq}-{nanos}", std::process::id()));
         let home = base.join("home");
         let local = base.join("local");
         let roaming = home.join("AppData").join("Roaming");
