@@ -213,6 +213,9 @@ pub fn run_git_cmd(repo: &Path, args: &[&str]) -> Result<(), String> {
     let out = cmd
         .env("GIT_CONFIG_GLOBAL", null_cfg)
         .env("GIT_CONFIG_NOSYSTEM", "1")
+        .env("GIT_CONFIG_COUNT", "1")
+        .env("GIT_CONFIG_KEY_0", "user.useConfigOnly")
+        .env("GIT_CONFIG_VALUE_0", "true")
         .env("GIT_TERMINAL_PROMPT", "0")
         .env("GIT_AUTHOR_DATE", "2026-01-01T00:00:00Z")
         .env("GIT_COMMITTER_DATE", "2026-01-01T00:00:00Z")
