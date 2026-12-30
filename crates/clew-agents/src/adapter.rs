@@ -334,7 +334,7 @@ mod tests {
 
     #[test]
     fn maps_agent_paths_owner_markers_and_dedupes_paths() {
-        let dir = env::temp_dir().join(format!("clew-agents-adp-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("clew-agents-adp-{}", std::process::id()));
         let _ = fs::remove_dir_all(&dir);
         fs::create_dir_all(&dir).unwrap();
 
