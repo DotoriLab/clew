@@ -16,9 +16,11 @@ use clew_contracts::{
     sha256_hex, slot_bin_rel_path, SlotManifest, SLOT_MANIFEST_NAME, SLOT_SHA256SUMS_NAME,
 };
 use clew_install::{resolve_system_tar_exe, TEST_SLOT_CRASH_ENV};
+#[cfg(windows)]
+use clew_platform::resolve_python_in_path_with_cwd;
 use clew_platform::{
-    os_temp_candidates, read_system_user_path, real_account_home, resolve_in_path,
-    resolve_python_in_path_with_cwd, run_process, ProcessSpec,
+    os_temp_candidates, read_system_user_path, real_account_home, resolve_in_path, run_process,
+    ProcessSpec,
 };
 
 pub const FIXED_NOW: &str = "2026-12-29T12:00:00Z";

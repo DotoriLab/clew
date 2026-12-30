@@ -6,12 +6,18 @@
 
 mod t3_slot_support;
 
-use std::fs::{self, OpenOptions};
+use std::fs;
+#[cfg(windows)]
+use std::fs::OpenOptions;
+#[cfg(windows)]
 use std::path::Path;
+#[cfg(windows)]
 use std::time::Instant;
 
+#[cfg(windows)]
 use clew_contracts::sha256_hex;
 use clew_install::{bin_dest_at, read_current_slot_at, slot_dir_at, TEST_SLOT_CRASH_ENV};
+#[cfg(windows)]
 use clew_platform::replace_file;
 
 use t3_slot_support::{

@@ -1,6 +1,7 @@
 //! `xtask dist` 보조 모듈: D8 자산 이름 규칙, 빌드 프로필 바이너리 탐색, `packs/` 복사, OS `tar` 압축.
 
 use std::collections::BTreeMap;
+#[cfg(windows)]
 use std::env;
 use std::ffi::OsString;
 use std::fs;

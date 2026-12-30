@@ -76,6 +76,7 @@ fn build_pythonless_path(sandbox_base: &Path) -> OsString {
         fs::write(git_shim_dir.join("git.cmd"), body.as_bytes()).unwrap();
     }
 
+    #[cfg_attr(not(windows), allow(unused_mut))]
     let mut dirs = vec![git_shim_dir];
     #[cfg(windows)]
     if let Some(sys_root) = std::env::var_os("SystemRoot") {

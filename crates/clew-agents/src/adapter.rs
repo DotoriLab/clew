@@ -1,6 +1,7 @@
 //! 에이전트별 경로 · 소유 표시 판별 · 어댑터 마크다운 템플릿 조회 (`clew/core/adapters.py` ·
 //! `clew/core/extras.py` · `clew/core/agent_defs.py` · `clew/core/paths.py` 읽기 대응, V4-04).
 
+#[cfg(not(target_os = "macos"))]
 use std::env;
 use std::fs;
 use std::path::{Path, PathBuf};
@@ -210,6 +211,7 @@ where
     out
 }
 
+#[cfg(not(target_os = "macos"))]
 fn is_process_home(home: &Path) -> bool {
     normalized_identity_key(home) == normalized_identity_key(&home_dir())
 }

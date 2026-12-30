@@ -246,6 +246,7 @@ fn cleanup_stale_old_files(dest: &Path) {
     }
 }
 
+#[cfg(windows)]
 fn next_old_eviction_path(dest: &Path) -> Result<PathBuf, String> {
     let base_name = dest
         .file_name()
