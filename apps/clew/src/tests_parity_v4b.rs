@@ -45,11 +45,15 @@ impl TwinSandbox {
             .map(|d| PathBuf::from(d).join("debug").join(exe_fname))
             .filter(|p| p.is_file())
             .or_else(|| {
-                std::env::current_exe()
-                    .ok()
-                    .and_then(|p| p.parent()?.parent().map(Path::to_path_buf))
-                    .map(|dir| dir.join(exe_fname))
-                    .filter(|p| p.is_file())
+                std::env::current_exe().ok().and_then(|p| {
+                    p.ancestors()
+                        .map(|dir| dir.join(exe_fname))
+                        .find(|cand| cand.is_file())
+                })
+            })
+            .or_else(|| {
+                let p = repo_root.join("target").join("debug").join(exe_fname);
+                p.is_file().then_some(p)
             });
 
         Self {

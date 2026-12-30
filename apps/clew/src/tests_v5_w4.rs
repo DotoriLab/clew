@@ -205,7 +205,8 @@ fn v5_06_lens_unifies_with_mode_presets_and_migrates_legacy_with_backup() {
 
 #[test]
 fn v5_06_init_allow_write_rejects_unattended_and_applies_with_tier2_approval() {
-    let base = make_os_temp_sandbox("v5-06-allow-write");
+    let base_raw = make_os_temp_sandbox("v5-06-allow-write");
+    let base = fs::canonicalize(&base_raw).unwrap_or(base_raw);
     let home = base.join("home");
     let local = base.join("appdata_local").join("clew");
     let extra_dir = base.join("shared_out");
