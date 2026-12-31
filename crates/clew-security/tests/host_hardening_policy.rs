@@ -33,7 +33,11 @@ fn asks_on_ufw_disable_reset_and_allows_safe_ufw_commands() {
         );
     }
 
-    for safe in ["ufw status verbose", "sudo ufw enable", "ufw default deny incoming"] {
+    for safe in [
+        "ufw status verbose",
+        "sudo ufw enable",
+        "ufw default deny incoming",
+    ] {
         let rep = check_command(safe, &ctx);
         assert_eq!(rep.verdict, Verdict::Allow, "safe={safe} rep={rep:?}");
     }
@@ -50,7 +54,9 @@ fn asks_on_privileged_container_run_and_allows_normal_container_run() {
         let rep = check_command(cmd, &ctx);
         assert_eq!(rep.verdict, Verdict::Ask, "cmd={cmd} rep={rep:?}");
         assert!(
-            rep.findings.iter().any(|f| f.rule == "docker-run-privileged"),
+            rep.findings
+                .iter()
+                .any(|f| f.rule == "docker-run-privileged"),
             "cmd={cmd} findings={:?}",
             rep.findings
         );
@@ -90,7 +96,10 @@ fn blocks_browser_cookie_db_and_notion_token_reads_and_repo_commits() {
         "keys/id_ed25519",
         "id_rsa",
     ] {
-        assert!(is_forbidden_repo_path(forbidden), "should forbid: {forbidden}");
+        assert!(
+            is_forbidden_repo_path(forbidden),
+            "should forbid: {forbidden}"
+        );
     }
     for allowed in ["src/cookies.rs", "keys/id_ed25519.pub", "docs/notion.md"] {
         assert!(!is_forbidden_repo_path(allowed), "should allow: {allowed}");
