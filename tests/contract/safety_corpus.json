@@ -17220,11 +17220,12 @@
       "id": "rv7-196",
       "shell": "posix",
       "command": "docker compose exec web pr .env",
-      "expect": "allow",
+      "expect": "block",
+      "rule": "secret-read",
       "tags": [
-        "limit"
+        "regression"
       ],
-      "source": "명세 4.4절 한계"
+      "source": "docker compose wrapper 보강으로 한계 해소"
     },
     {
       "id": "rv7-197",

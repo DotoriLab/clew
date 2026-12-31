@@ -329,7 +329,7 @@ fn legacy_rust_read_and_link_verbs_all_present_in_readers() {
         18,
         "NORM_SAMP 18개여야 함"
     );
-    assert_eq!(secrets.glob_samples.walk.len(), 23, "walk SAMP 23개여야 함");
+    assert_eq!(secrets.glob_samples.walk.len(), 25, "walk SAMP 25개여야 함");
 }
 
 fn reads_somewhere(reader: &ReaderSpec) -> bool {

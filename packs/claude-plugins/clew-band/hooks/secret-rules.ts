@@ -2,10 +2,10 @@
 // secret-guard 규칙: 비밀 파일(.env, .credentials.json, 개인 키, 백업)을 읽는 경로와 명령을 찾는다. 읽기만 막는다.
 // 입출력이 없는 순수 함수다. 정본: crates/clew-contracts/data/policy/secrets.json.
 
-const SECRET_NAME = /^(?:\.env|\.credentials\.json|\.claude\.json|\.npmrc|\.netrc|\.git-credentials|id_rsa|id_dsa|id_ecdsa|id_ed25519|mcp_config\.json|oauth_creds\.json|google_accounts\.json|\.env\..*|(?!(?:process\.env|import\.meta\.env|deno\.env|bun\.env)$)(?:[^.].*\.env|.+\.pem|.+\.key|.+\.p12|.+\.pfx))$/i
+const SECRET_NAME = /^(?:\.env|\.credentials\.json|\.claude\.json|\.npmrc|\.netrc|\.git-credentials|id_rsa|id_dsa|id_ecdsa|id_ed25519|mcp_config\.json|oauth_creds\.json|google_accounts\.json|\.notion-token|\.env\..*|(?!(?:process\.env|import\.meta\.env|deno\.env|bun\.env)$)(?:[^.].*\.env|.+\.pem|.+\.key|.+\.p12|.+\.pfx))$/i
 const BACKUP_NAME = /(?:\.bak)/i
 const SAFE_SUFFIX = /(?:\.example|\.sample|\.template|\.dist|\.pub)$/i
-const SECRET_TAIL: readonly (readonly string[])[] = [['.aws', 'credentials']]
+const SECRET_TAIL: readonly (readonly string[])[] = [['.aws', 'credentials'], ['network', 'cookies']]
 const SECRET_INSIDE: readonly (readonly string[])[] = [['.clew', 'backup']]
 const IN_DIR: readonly { name: string; bare: boolean; exact: readonly string[]; contains: readonly string[] }[] = [
   { name: 'auth.json', bare: true, exact: ['.pi'], contains: ['codex', 'composer', 'opencode'] },

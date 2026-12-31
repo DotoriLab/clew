@@ -237,6 +237,21 @@
       "shell": "posix"
     },
     {
+      "names": ["docker", "podman"],
+      "subcommands": ["compose"],
+      "value_opts": [
+        "-H", "--host", "--context", "-c", "--config", "-l", "--log-level",
+        "-f", "--file", "-p", "--project-name", "--project-directory",
+        "--profile", "--env-file", "--ansi", "--progress",
+        "-u", "--user", "-w", "--workdir", "-e", "--env", "--index"
+      ],
+      "bundle": true,
+      "skip_operands": 2,
+      "clear_cwd": true,
+      "bare_payload": true,
+      "shell": "posix"
+    },
+    {
       "names": ["podman"],
       "subcommands": ["exec"],
       "value_opts": [
@@ -342,6 +357,36 @@
       "names": ["rd", "rmdir", "del", "erase"],
       "shell": ["cmd"],
       "slash": true
+    },
+    "ufw": {
+      "names": ["ufw"],
+      "shell": ["posix"],
+      "sub": {
+        "disable": {},
+        "reset": {}
+      }
+    },
+    "docker": {
+      "names": ["docker", "podman"],
+      "shell": ["posix"],
+      "bundle": true,
+      "value_opts": [
+        "-H", "--host", "--context", "-c", "--config", "-l", "--log-level"
+      ],
+      "sub": {
+        "run": {
+          "value_opts": [
+            "-e", "--env", "--env-file", "-u", "--user", "-w", "--workdir",
+            "-v", "--volume", "--mount", "-p", "--publish", "--network", "--net",
+            "--name", "--entrypoint", "--platform", "--gpus", "--cpus", "-m", "--memory",
+            "--pid", "--ipc", "--uts", "--add-host", "--dns", "--device",
+            "--cap-add", "--cap-drop", "--security-opt", "--ulimit",
+            "--log-driver", "--log-opt", "--restart", "--pull", "--cidfile", "--detach-keys",
+            "-h", "--hostname", "-a", "--attach", "--shm-size", "--group-add",
+            "--link", "--volumes-from", "--tmpfs", "--expose", "--label"
+          ]
+        }
+      }
     }
   },
   "target_verdicts": {
@@ -409,6 +454,28 @@
       "flags_all": [["/s"], ["/q"]],
       "verdict": "by_target",
       "message": "폴더를 확인 없이 재귀 삭제합니다."
+    },
+    {
+      "id": "ufw-disable",
+      "program": "ufw",
+      "subcommand": "disable",
+      "verdict": "ask",
+      "message": "호스트 방화벽(UFW)을 비활성화합니다."
+    },
+    {
+      "id": "ufw-reset",
+      "program": "ufw",
+      "subcommand": "reset",
+      "verdict": "ask",
+      "message": "호스트 방화벽(UFW) 규칙을 초기화하고 비활성화합니다."
+    },
+    {
+      "id": "docker-run-privileged",
+      "program": "docker",
+      "subcommand": "run",
+      "flags_all": [["--privileged"]],
+      "verdict": "ask",
+      "message": "특권(--privileged) 컨테이너는 호스트 권한 상승 위험이 있습니다."
     }
   ]
 }
