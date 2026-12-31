@@ -387,9 +387,12 @@ impl SafetyPolicy {
             if let Some(prefix) = &rule.operand_prefix {
                 validate_non_empty(&format!("규칙 {}의 operand_prefix", rule.id), prefix)?;
             }
-            if rule.flags_all.is_empty() && rule.operand_prefix.is_none() {
+            if rule.subcommand.is_none()
+                && rule.flags_all.is_empty()
+                && rule.operand_prefix.is_none()
+            {
                 return Err(ContractError::Validation(format!(
-                    "규칙 {}에 매칭 조건(flags_all 또는 operand_prefix)이 없음",
+                    "규칙 {}에 매칭 조건(subcommand, flags_all 또는 operand_prefix)이 없음",
                     rule.id
                 )));
             }
